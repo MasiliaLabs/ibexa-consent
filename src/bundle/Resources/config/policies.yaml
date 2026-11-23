@@ -1,0 +1,5 @@
+# The cookie consent of the front sites. "manage" changes the policy, the texts and the services of a site; an editor only reaches the
+# sites of the admin siteaccess he works in (see Masilia\IbexaConsent\Access\SiteScope).
+masilia_consent:
+    view: ~
+    manage: ~

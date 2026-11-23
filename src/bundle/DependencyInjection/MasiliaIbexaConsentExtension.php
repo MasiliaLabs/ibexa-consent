@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\Bundle\IbexaConsent\DependencyInjection;
+
+use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+
+final class MasiliaIbexaConsentExtension extends Extension implements PrependExtensionInterface
+{
+    public function getAlias(): string
+    {
+        return 'masilia_ibexa_consent';
+    }
+
+    public function prepend(ContainerBuilder $container): void
+    {
+        $container->prependExtensionConfig('doctrine', [
+            'orm' => [
+                'mappings' => [
+                    'MasiliaIbexaConsent' => [
+                        'type' => 'attribute',
+                        'is_bundle' => false,
+                        'dir' => __DIR__ . '/../../lib/Persistence/Entity',
+                        'prefix' => 'Masilia\IbexaConsent\Persistence\Entity',
+                        'alias' => 'MasiliaIbexaConsent',
+                    ],
+                ],
+            ],
+        ]);
+        $container->prependExtensionConfig('doctrine_migrations', [
+            'migrations_paths' => [
+                'Masilia\\Bundle\\IbexaConsent\\Migrations' => __DIR__ . '/../Migrations',
+            ],
+        ]);
+    }
+
+    public function load(array $configs, ContainerBuilder $container): void
+    {
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        $loader->load('services.yaml');
+    }
+}
