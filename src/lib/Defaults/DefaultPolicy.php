@@ -19,9 +19,9 @@ final class DefaultPolicy
     public static function policyTexts(): array
     {
         return [
-            'en' => ['title' => 'We value your privacy', 'text' => 'We use cookies to make this site work and, with your consent, to measure its use and improve it.', 'accept' => 'Accept all', 'reject' => 'Reject all', 'customize' => 'Customize', 'save' => 'Save my choices', 'manage' => 'Manage cookies'],
-            'fr' => ['title' => 'Votre vie privée compte', 'text' => 'Nous utilisons des cookies pour faire fonctionner ce site et, avec votre accord, pour mesurer son utilisation et l’améliorer.', 'accept' => 'Tout accepter', 'reject' => 'Tout refuser', 'customize' => 'Personnaliser', 'save' => 'Enregistrer mes choix', 'manage' => 'Gérer les cookies'],
-            'ar' => ['title' => 'خصوصيتك تهمنا', 'text' => 'نستخدم ملفات تعريف الارتباط لتشغيل هذا الموقع، وبموافقتك لقياس استخدامه وتحسينه.', 'accept' => 'قبول الكل', 'reject' => 'رفض الكل', 'customize' => 'تخصيص', 'save' => 'حفظ اختياراتي', 'manage' => 'إدارة ملفات تعريف الارتباط'],
+            'en' => ['title' => 'We value your privacy', 'text' => 'We use cookies to make this site work and, with your consent, to measure its use and improve it.', 'accept' => 'Accept all', 'reject' => 'Reject all', 'customize' => 'Customize', 'save' => 'Save my choices', 'manage' => 'Manage cookies', 'close' => 'Close'],
+            'fr' => ['title' => 'Votre vie privée compte', 'text' => 'Nous utilisons des cookies pour faire fonctionner ce site et, avec votre accord, pour mesurer son utilisation et l’améliorer.', 'accept' => 'Tout accepter', 'reject' => 'Tout refuser', 'customize' => 'Personnaliser', 'save' => 'Enregistrer mes choix', 'manage' => 'Gérer les cookies', 'close' => 'Fermer'],
+            'ar' => ['title' => 'خصوصيتك تهمنا', 'text' => 'نستخدم ملفات تعريف الارتباط لتشغيل هذا الموقع، وبموافقتك لقياس استخدامه وتحسينه.', 'accept' => 'قبول الكل', 'reject' => 'رفض الكل', 'customize' => 'تخصيص', 'save' => 'حفظ اختياراتي', 'manage' => 'إدارة ملفات تعريف الارتباط', 'close' => 'إغلاق'],
         ];
     }
 

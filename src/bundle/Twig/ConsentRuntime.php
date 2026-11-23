@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\Bundle\IbexaConsent\Twig;
+
+use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\IbexaConsent\Config\ConfigBuilder;
+use Masilia\IbexaConsent\Gate\ConsentGate;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Twig\Environment;
+use Twig\Extension\RuntimeExtensionInterface;
+
+final class ConsentRuntime implements RuntimeExtensionInterface
+{
+    /** The markup of the banner and the panel: a design overrides it (@ibexadesign/masilia_consent/banner.html.twig). */
+    private const TEMPLATE = '@ibexadesign/masilia_consent/banner.html.twig';
+
+    public function __construct(
+        private readonly ConfigBuilder $config,
+        private readonly ConsentGate $gate,
+        private readonly RequestStack $requests,
+        private readonly Environment $twig,
+    ) {
+    }
+
+    /** The configuration as JSON, the banner and the panel; nothing when the site has no published policy. */
+    public function consent(): string
+    {
+        $siteaccess = $this->requests->getCurrentRequest()?->attributes->get('siteaccess');
+        $config = $siteaccess instanceof SiteAccess ? $this->config->build($siteaccess->name) : null;
+        if ($config === null) {
+            return '';
+        }
+
+        return '<script type="application/json" id="masilia-consent-config">'
+            . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+            . '</script>' . $this->twig->render(self::TEMPLATE, ['config' => $config]);
+    }
+
+    /** @param array<string, string> $settings */
+    public function script(string $service, array $settings = [], ?string $category = null): string
+    {
+        return $this->gate->script($service, $settings, $category);
+    }
+
+    /** @param array<string, string> $attributes */
+    public function iframe(string $src, string $category, array $attributes = []): string
+    {
+        return $this->gate->iframe($src, $category, $attributes);
+    }
+
+    public function link(string $label = ''): string
+    {
+        return '<button type="button" class="mc-link" data-masilia-consent-open>' . htmlspecialchars($label !== '' ? $label : 'Cookies', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</button>';
+    }
+}

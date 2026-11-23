@@ -1,0 +1,97 @@
+/* Everything a theme may change is a variable; the markup is the template masilia_consent/banner.html.twig (overridable per design). */
+.mc-banner,
+.mc-prefs {
+    --mc-bg: #fff;
+    --mc-fg: #1b1b1f;
+    --mc-muted: #5b5b66;
+    --mc-accent: #1a56db;
+    --mc-accent-fg: #fff;
+    --mc-border: #d9d9e0;
+    --mc-radius: 12px;
+    --mc-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mc-shadow: 0 8px 32px rgb(0 0 0 / 0.18);
+    --mc-z: 2147483000;
+    --mc-width: 560px;
+    font-family: var(--mc-font);
+    color: var(--mc-fg);
+    box-sizing: border-box;
+}
+.mc-banner *, .mc-prefs * { box-sizing: border-box; }
+.mc-banner[hidden], .mc-prefs[hidden] { display: none; }
+
+.mc-banner {
+    position: fixed;
+    z-index: var(--mc-z);
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: var(--mc-width);
+    margin-inline: auto;
+    padding: 20px;
+    background: var(--mc-bg);
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow);
+}
+.mc-banner[data-position='bottom-left'] { margin-inline: 0 auto; }
+.mc-banner[data-position='bottom-right'] { margin-inline: auto 0; }
+.mc-banner[data-position='top'] { bottom: auto; top: 16px; }
+.mc-banner[data-layout='bar'] { max-width: none; inset-inline: 0; bottom: 0; border-radius: 0; }
+.mc-banner__title { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+.mc-banner__text { margin: 0 0 14px; font-size: 0.92rem; line-height: 1.5; color: var(--mc-muted); }
+.mc-banner__actions, .mc-prefs__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.mc-btn {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 9px 16px;
+    border-radius: calc(var(--mc-radius) - 4px);
+    border: 1px solid var(--mc-border);
+    background: transparent;
+    color: var(--mc-fg);
+    cursor: pointer;
+}
+.mc-btn--primary { background: var(--mc-accent); border-color: var(--mc-accent); color: var(--mc-accent-fg); }
+.mc-btn:focus-visible, .mc-switch input:focus-visible + .mc-switch__track, .mc-link:focus-visible { outline: 3px solid var(--mc-accent); outline-offset: 2px; }
+
+.mc-prefs {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--mc-z) + 1);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgb(0 0 0 / 0.45);
+}
+.mc-prefs__dialog {
+    width: 100%;
+    max-width: var(--mc-width);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 24px;
+    background: var(--mc-bg);
+    border-radius: var(--mc-radius);
+    box-shadow: var(--mc-shadow);
+}
+.mc-prefs__head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.mc-prefs__title { margin: 0 0 6px; font-size: 1.15rem; }
+.mc-prefs__close { border: 0; background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--mc-fg); }
+.mc-prefs__list { list-style: none; margin: 16px 0; padding: 0; }
+.mc-prefs__item { padding: 14px 0; border-top: 1px solid var(--mc-border); }
+.mc-prefs__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
+.mc-prefs__desc { margin: 6px 0 0; font-size: 0.88rem; color: var(--mc-muted); line-height: 1.45; }
+
+.mc-switch { position: relative; display: inline-flex; }
+.mc-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.mc-switch__track { width: 42px; height: 24px; border-radius: 12px; background: var(--mc-border); transition: background 0.15s; position: relative; }
+.mc-switch__track::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: inset-inline-start 0.15s; }
+.mc-switch input:checked + .mc-switch__track { background: var(--mc-accent); }
+.mc-switch input:checked + .mc-switch__track::after { inset-inline-start: 21px; }
+.mc-switch input:disabled { cursor: not-allowed; }
+.mc-switch input:disabled + .mc-switch__track { opacity: 0.6; }
+
+.mc-link { font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+.mc-frame-hold { display: block; width: 100%; padding: 32px 16px; border: 1px dashed var(--mc-border); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-switch__track, .mc-switch__track::after { transition: none; }
+}
