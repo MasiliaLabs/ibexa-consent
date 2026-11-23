@@ -61,6 +61,11 @@ final class ConfigBuilder
                 $services[] = ['id' => $record->provider, 'category' => $record->categoryIdentifier, 'cookies' => $known[$record->provider]->cookies];
             }
 
+            // A cookie the editor declares by hand is removed on withdrawal like the ones of a service.
+            foreach ($this->store->cookies($site->identifier) as $cookie) {
+                $services[] = ['id' => 'cookie', 'category' => $cookie->categoryIdentifier, 'cookies' => [$cookie->pattern]];
+            }
+
             return [
                 'site' => $site->identifier,
                 'siteaccess' => $siteaccess,

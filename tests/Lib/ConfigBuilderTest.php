@@ -55,6 +55,11 @@ final class ConfigBuilderTest extends TestCase
                 return [new ServiceRecord($site, 'ga4', 'analytics', ['id' => 'G-X']), new ServiceRecord($site, 'gone', 'analytics')];
             }
 
+            public function cookies(string $site): array
+            {
+                return [new \Masilia\IbexaConsent\Persistence\Entity\CookieRecord($site, 'my_pref', 'preferences')];
+            }
+
             public function translations(string $kind, string $ownerId): array
             {
                 return $kind === 'policy' ? DefaultPolicy::policyTexts() : DefaultPolicy::categoryTexts()['analytics'];
@@ -80,7 +85,10 @@ final class ConfigBuilderTest extends TestCase
     {
         $config = $this->builder('published')->build('mattcch');
 
-        self::assertSame([['id' => 'ga4', 'category' => 'analytics', 'cookies' => ['_ga', '_ga_*', '_gid', '_gat*']]], $config['services']);
+        self::assertSame([
+            ['id' => 'ga4', 'category' => 'analytics', 'cookies' => ['_ga', '_ga_*', '_gid', '_gat*']],
+            ['id' => 'cookie', 'category' => 'preferences', 'cookies' => ['my_pref']],
+        ], $config['services']);
     }
 
     public function testADraftShowsNothing(): void

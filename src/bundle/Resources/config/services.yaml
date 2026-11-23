@@ -24,3 +24,8 @@ services:
 
     Masilia\Bundle\IbexaConsent\Twig\ConsentExtension: ~
     Masilia\Bundle\IbexaConsent\Twig\ConsentRuntime: ~
+
+    Masilia\IbexaConsent\Policy\PolicyValidator: ~
+    Masilia\IbexaConsent\Policy\PolicyEditor: ~
+    Masilia\IbexaConsent\Policy\PolicyInitializer: ~
+    Masilia\IbexaConsent\Policy\LogRecorder: ~

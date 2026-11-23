@@ -29,6 +29,31 @@ final class ConsentGate
         return array_values(array_map(static fn (ConsentServiceProvider $p) => $p->definition(), $this->providers));
     }
 
+    /**
+     * Is the service known and are its settings valid? The message to show the editor, or null when all is well.
+     *
+     * @param array<string, string> $settings
+     */
+    public function check(string $service, array $settings): ?string
+    {
+        $provider = $this->providers[$service] ?? null;
+        if ($provider === null) {
+            return sprintf('Unknown service "%s".', $service);
+        }
+        foreach ($provider->definition()->requiredSettings as $name) {
+            if (($settings[$name] ?? '') === '') {
+                return sprintf('The setting "%s" is required.', $name);
+            }
+        }
+        try {
+            $provider->script($settings);
+        } catch (\InvalidArgumentException $e) {
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
     /** @param array<string, string> $settings */
     public function script(string $service, array $settings = [], ?string $category = null): string
     {

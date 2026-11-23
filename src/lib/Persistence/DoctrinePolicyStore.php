@@ -6,6 +6,7 @@ namespace Masilia\IbexaConsent\Persistence;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
+use Masilia\IbexaConsent\Persistence\Entity\CookieRecord;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
 use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
@@ -29,6 +30,11 @@ final class DoctrinePolicyStore implements PolicyStore
     public function services(string $site): array
     {
         return $this->em->getRepository(ServiceRecord::class)->findBy(['siteIdentifier' => $site, 'enabled' => true]);
+    }
+
+    public function cookies(string $site): array
+    {
+        return $this->em->getRepository(CookieRecord::class)->findBy(['siteIdentifier' => $site], ['id' => 'ASC']);
     }
 
     public function translations(string $kind, string $ownerId): array

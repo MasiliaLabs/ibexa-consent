@@ -19,6 +19,9 @@ interface PolicyStore
     /** @return list<ServiceRecord> */
     public function services(string $site): array;
 
+    /** @return list<\Masilia\IbexaConsent\Persistence\Entity\CookieRecord> */
+    public function cookies(string $site): array;
+
     /** @return array<string, array<string, string>> ISO code => texts */
     public function translations(string $kind, string $ownerId): array;
 }

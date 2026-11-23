@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaConsent\Tests\Lib;
+
+use Masilia\IbexaConsent\Gate\ConsentGate;
+use Masilia\IbexaConsent\Policy\LogRecorder;
+use Masilia\IbexaConsent\Policy\PolicyValidator;
+use Masilia\IbexaConsent\Provider\Ga4Provider;
+use PHPUnit\Framework\TestCase;
+
+final class PolicyValidatorTest extends TestCase
+{
+    /** @return array<string, mixed> */
+    private function valid(): array
+    {
+        $texts = ['title' => 'T', 'text' => 'X', 'accept' => 'A', 'reject' => 'R'];
+
+        return [
+            'policy' => ['retentionDays' => 180, 'cookieName' => 'masilia_consent', 'style' => ['position' => 'bottom', 'layout' => 'card']],
+            'texts' => ['en' => $texts],
+            'categories' => [
+                ['identifier' => 'necessary', 'required' => true, 'texts' => ['en' => ['name' => 'Necessary']]],
+                ['identifier' => 'analytics', 'required' => false, 'texts' => ['en' => ['name' => 'Analytics']]],
+            ],
+            'services' => [['provider' => 'ga4', 'category' => 'analytics', 'settings' => ['id' => 'G-ABC123'], 'enabled' => true]],
+            'cookies' => [['pattern' => '_pref_*', 'category' => 'analytics']],
+        ];
+    }
+
+    private function validator(): PolicyValidator
+    {
+        return new PolicyValidator(new ConsentGate([new Ga4Provider()]));
+    }
+
+    /** @param array<string, mixed> $body @return list<string> */
+    private function paths(array $body): array
+    {
+        return array_column($this->validator()->validate($body), 'path');
+    }
+
+    public function testAValidDocumentHasNoProblem(): void
+    {
+        self::assertSame([], $this->validator()->validate($this->valid()));
+    }
+
+    public function testTheNecessaryCategoryCannotBeSwitchedOffOrRemoved(): void
+    {
+        $body = $this->valid();
+        $body['categories'][0]['required'] = false;
+        self::assertContains('categories.0.required', $this->paths($body));
+
+        $body['categories'] = [$body['categories'][1]];
+        self::assertContains('categories', $this->paths($body));
+    }
+
+    public function testAServiceWithABadSettingIsReportedOnItsField(): void
+    {
+        $body = $this->valid();
+        $body['services'][0]['settings']['id'] = 'UA-1';
+
+        self::assertSame(['services.0.settings'], $this->paths($body));
+    }
+
+    public function testADisabledServiceIsNotChecked(): void
+    {
+        $body = $this->valid();
+        $body['services'][0]['settings'] = [];
+        $body['services'][0]['enabled'] = false;
+
+        self::assertSame([], $this->paths($body));
+    }
+
+    public function testTextsAreRequiredInEveryLanguageGiven(): void
+    {
+        $body = $this->valid();
+        $body['texts']['fr'] = ['title' => 'T'];
+
+        self::assertEqualsCanonicalizing(['texts.fr.text', 'texts.fr.accept', 'texts.fr.reject'], $this->paths($body));
+    }
+
+    public function testCategoriesCookiesAndPolicyFields(): void
+    {
+        $body = $this->valid();
+        $body['categories'][] = ['identifier' => 'Bad Id', 'texts' => []];
+        $body['cookies'][0]['category'] = 'nope';
+        $body['policy']['retentionDays'] = 0;
+        $body['policy']['style']['position'] = 'middle';
+
+        self::assertEqualsCanonicalizing(['categories.2.identifier', 'cookies.0.category', 'policy.retentionDays', 'policy.style.position'], $this->paths($body));
+    }
+
+    public function testTheAddressIsTruncated(): void
+    {
+        self::assertSame('203.0.113.0', LogRecorder::truncate('203.0.113.77'));
+        self::assertSame('2001:db8:1::', LogRecorder::truncate('2001:db8:1:2:3:4:5:6'));
+        self::assertNull(LogRecorder::truncate('not an ip'));
+        self::assertNull(LogRecorder::truncate(null));
+    }
+}
