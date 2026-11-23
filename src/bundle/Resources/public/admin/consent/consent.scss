@@ -1,0 +1,62 @@
+// The cookies page. The components are the kit's (@masilia-admin-kit/kit); here is the layout of the page itself.
+@use '@masilia-admin-kit/kit';
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-consent-react {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    padding: calculateRem(8px) 0 calculateRem(32px);
+    color: ibexa.$ibexa-color-dark;
+    font-size: ibexa.$ibexa-text-font-size;
+}
+
+.masilia-consent-language {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: calculateRem(16px);
+}
+
+.masilia-consent-form {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    max-width: calculateRem(720px);
+    padding-top: calculateRem(16px);
+}
+
+.masilia-consent-card {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(8px);
+    padding: calculateRem(16px);
+    border: 1px solid ibexa.$ibexa-color-light;
+    border-radius: calculateRem(8px);
+
+    legend {
+        float: none;
+        width: auto;
+        padding: 0 calculateRem(8px);
+        font-size: ibexa.$ibexa-text-font-size;
+        font-weight: 600;
+    }
+}
+
+.masilia-consent-add {
+    display: flex;
+    align-items: flex-end;
+    gap: calculateRem(16px);
+}
+
+.masilia-consent-actions {
+    display: flex;
+    gap: calculateRem(16px);
+}
+
+.masilia-consent-muted,
+.masilia-consent-status {
+    margin: 0;
+    color: ibexa.$ibexa-color-dark-400;
+}

@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="menu.consent" resname="menu.consent">
+        <source>Cookies</source>
+        <target>Cookies</target>
+        <note>key: menu.consent</note>
+      </trans-unit>
+      <trans-unit id="ui.title" resname="ui.title">
+        <source>Cookies</source>
+        <target>Cookies</target>
+        <note>key: ui.title</note>
+      </trans-unit>
+      <trans-unit id="breadcrumb.admin" resname="breadcrumb.admin">
+        <source>Admin</source>
+        <target>Admin</target>
+        <note>key: breadcrumb.admin</note>
+      </trans-unit>
+      <trans-unit id="ui.intro" resname="ui.intro">
+        <source>The cookie banner of each site: its texts, categories and services. Scripts of the services stay blocked until the visitor accepts their category.</source>
+        <target>Le bandeau de cookies de chaque site : ses textes, ses catégories et ses services. Les scripts des services restent bloqués tant que le visiteur n’a pas accepté leur catégorie.</target>
+        <note>key: ui.intro</note>
+      </trans-unit>
+      <trans-unit id="ui.loading" resname="ui.loading">
+        <source>Loading…</source>
+        <target>Chargement…</target>
+        <note>key: ui.loading</note>
+      </trans-unit>
+      <trans-unit id="ui.load_failed" resname="ui.load_failed">
+        <source>The cookie policy could not be loaded.</source>
+        <target>La politique de cookies n’a pas pu être chargée.</target>
+        <note>key: ui.load_failed</note>
+      </trans-unit>
+      <trans-unit id="ui.failed" resname="ui.failed">
+        <source>The request failed.</source>
+        <target>La requête a échoué.</target>
+        <note>key: ui.failed</note>
+      </trans-unit>
+      <trans-unit id="ui.no_sites" resname="ui.no_sites">
+        <source>You manage no site from this admin.</source>
+        <target>Vous ne gérez aucun site depuis cette administration.</target>
+        <note>key: ui.no_sites</note>
+      </trans-unit>
+      <trans-unit id="site.label" resname="site.label">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: site.label</note>
+      </trans-unit>
+      <trans-unit id="policy.none" resname="policy.none">
+        <source>This site has no cookie policy yet.</source>
+        <target>Ce site n’a pas encore de politique de cookies.</target>
+        <note>key: policy.none</note>
+      </trans-unit>
+      <trans-unit id="policy.create" resname="policy.create">
+        <source>Create the policy</source>
+        <target>Créer la politique</target>
+        <note>key: policy.create</note>
+      </trans-unit>
+      <trans-unit id="policy.created" resname="policy.created">
+        <source>The policy was created as a draft.</source>
+        <target>La politique a été créée en brouillon.</target>
+        <note>key: policy.created</note>
+      </trans-unit>
+      <trans-unit id="status.draft" resname="status.draft">
+        <source>Draft: the banner is not shown yet</source>
+        <target>Brouillon : le bandeau n’est pas encore affiché</target>
+        <note>key: status.draft</note>
+      </trans-unit>
+      <trans-unit id="status.published" resname="status.published">
+        <source>Published, version %version%</source>
+        <target>Publiée, version %version%</target>
+        <note>key: status.published</note>
+      </trans-unit>
+      <trans-unit id="tab.label" resname="tab.label">
+        <source>Cookie policy</source>
+        <target>Politique de cookies</target>
+        <note>key: tab.label</note>
+      </trans-unit>
+      <trans-unit id="tab.banner" resname="tab.banner">
+        <source>Banner</source>
+        <target>Bandeau</target>
+        <note>key: tab.banner</note>
+      </trans-unit>
+      <trans-unit id="tab.categories" resname="tab.categories">
+        <source>Categories</source>
+        <target>Catégories</target>
+        <note>key: tab.categories</note>
+      </trans-unit>
+      <trans-unit id="tab.services" resname="tab.services">
+        <source>Services</source>
+        <target>Services</target>
+        <note>key: tab.services</note>
+      </trans-unit>
+      <trans-unit id="tab.cookies" resname="tab.cookies">
+        <source>Cookies</source>
+        <target>Cookies</target>
+        <note>key: tab.cookies</note>
+      </trans-unit>
+      <trans-unit id="tab.style" resname="tab.style">
+        <source>Style</source>
+        <target>Style</target>
+        <note>key: tab.style</note>
+      </trans-unit>
+      <trans-unit id="tab.log" resname="tab.log">
+        <source>Log</source>
+        <target>Journal</target>
+        <note>key: tab.log</note>
+      </trans-unit>
+      <trans-unit id="lang.label" resname="lang.label">
+        <source>Language of the texts</source>
+        <target>Langue des textes</target>
+        <note>key: lang.label</note>
+      </trans-unit>
+      <trans-unit id="lang.add" resname="lang.add">
+        <source>Add a language</source>
+        <target>Ajouter une langue</target>
+        <note>key: lang.add</note>
+      </trans-unit>
+      <trans-unit id="lang.add.hint" resname="lang.add.hint">
+        <source>Two or three letters: en, fr, ar…</source>
+        <target>Deux ou trois lettres : en, fr, ar…</target>
+        <note>key: lang.add.hint</note>
+      </trans-unit>
+      <trans-unit id="text.title" resname="text.title">
+        <source>Title</source>
+        <target>Titre</target>
+        <note>key: text.title</note>
+      </trans-unit>
+      <trans-unit id="text.text" resname="text.text">
+        <source>Text</source>
+        <target>Texte</target>
+        <note>key: text.text</note>
+      </trans-unit>
+      <trans-unit id="text.accept" resname="text.accept">
+        <source>“Accept all” button</source>
+        <target>Bouton « Tout accepter »</target>
+        <note>key: text.accept</note>
+      </trans-unit>
+      <trans-unit id="text.reject" resname="text.reject">
+        <source>“Reject all” button</source>
+        <target>Bouton « Tout refuser »</target>
+        <note>key: text.reject</note>
+      </trans-unit>
+      <trans-unit id="text.customize" resname="text.customize">
+        <source>“Customize” button</source>
+        <target>Bouton « Personnaliser »</target>
+        <note>key: text.customize</note>
+      </trans-unit>
+      <trans-unit id="text.save" resname="text.save">
+        <source>“Save my choices” button</source>
+        <target>Bouton « Enregistrer mes choix »</target>
+        <note>key: text.save</note>
+      </trans-unit>
+      <trans-unit id="text.manage" resname="text.manage">
+        <source>Title of the panel and of the link</source>
+        <target>Titre du panneau et du lien</target>
+        <note>key: text.manage</note>
+      </trans-unit>
+      <trans-unit id="text.close" resname="text.close">
+        <source>Label of the close button</source>
+        <target>Libellé du bouton de fermeture</target>
+        <note>key: text.close</note>
+      </trans-unit>
+      <trans-unit id="cat.name" resname="cat.name">
+        <source>Name</source>
+        <target>Nom</target>
+        <note>key: cat.name</note>
+      </trans-unit>
+      <trans-unit id="cat.description" resname="cat.description">
+        <source>Description</source>
+        <target>Description</target>
+        <note>key: cat.description</note>
+      </trans-unit>
+      <trans-unit id="cat.default" resname="cat.default">
+        <source>On by default</source>
+        <target>Activée par défaut</target>
+        <note>key: cat.default</note>
+      </trans-unit>
+      <trans-unit id="cat.required" resname="cat.required">
+        <source>Always on: it cannot be refused.</source>
+        <target>Toujours active : elle ne peut pas être refusée.</target>
+        <note>key: cat.required</note>
+      </trans-unit>
+      <trans-unit id="cat.add" resname="cat.add">
+        <source>Add a category</source>
+        <target>Ajouter une catégorie</target>
+        <note>key: cat.add</note>
+      </trans-unit>
+      <trans-unit id="cat.add.placeholder" resname="cat.add.placeholder">
+        <source>Name of the category</source>
+        <target>Nom de la catégorie</target>
+        <note>key: cat.add.placeholder</note>
+      </trans-unit>
+      <trans-unit id="cat.remove" resname="cat.remove">
+        <source>Remove the category “%name%”</source>
+        <target>Supprimer la catégorie « %name% »</target>
+        <note>key: cat.remove</note>
+      </trans-unit>
+      <trans-unit id="cat.in_use" resname="cat.in_use">
+        <source>Used by a service or a cookie: remove those first.</source>
+        <target>Utilisée par un service ou un cookie : supprimez-les d’abord.</target>
+        <note>key: cat.in_use</note>
+      </trans-unit>
+      <trans-unit id="svc.add" resname="svc.add">
+        <source>Add a service</source>
+        <target>Ajouter un service</target>
+        <note>key: svc.add</note>
+      </trans-unit>
+      <trans-unit id="svc.choose" resname="svc.choose">
+        <source>Choose a service</source>
+        <target>Choisir un service</target>
+        <note>key: svc.choose</note>
+      </trans-unit>
+      <trans-unit id="svc.none" resname="svc.none">
+        <source>No service yet. Add the ones this site loads (analytics, videos…).</source>
+        <target>Aucun service. Ajoutez ceux que ce site charge (mesure d’audience, vidéos…).</target>
+        <note>key: svc.none</note>
+      </trans-unit>
+      <trans-unit id="svc.enabled" resname="svc.enabled">
+        <source>Switched on</source>
+        <target>Activé</target>
+        <note>key: svc.enabled</note>
+      </trans-unit>
+      <trans-unit id="svc.category" resname="svc.category">
+        <source>Category</source>
+        <target>Catégorie</target>
+        <note>key: svc.category</note>
+      </trans-unit>
+      <trans-unit id="svc.setting" resname="svc.setting">
+        <source>Setting “%name%”</source>
+        <target>Réglage « %name% »</target>
+        <note>key: svc.setting</note>
+      </trans-unit>
+      <trans-unit id="svc.remove" resname="svc.remove">
+        <source>Remove the service “%name%”</source>
+        <target>Supprimer le service « %name% »</target>
+        <note>key: svc.remove</note>
+      </trans-unit>
+      <trans-unit id="svc.cookies" resname="svc.cookies">
+        <source>Cookies it sets: %list%</source>
+        <target>Cookies posés : %list%</target>
+        <note>key: svc.cookies</note>
+      </trans-unit>
+      <trans-unit id="ck.add" resname="ck.add">
+        <source>Declare a cookie</source>
+        <target>Déclarer un cookie</target>
+        <note>key: ck.add</note>
+      </trans-unit>
+      <trans-unit id="ck.add.placeholder" resname="ck.add.placeholder">
+        <source>Name or pattern: my_cookie, _pref_*</source>
+        <target>Nom ou motif : mon_cookie, _pref_*</target>
+        <note>key: ck.add.placeholder</note>
+      </trans-unit>
+      <trans-unit id="ck.empty" resname="ck.empty">
+        <source>No cookie declared by hand. The ones of the services above are known already.</source>
+        <target>Aucun cookie déclaré à la main. Ceux des services ci-dessus sont déjà connus.</target>
+        <note>key: ck.empty</note>
+      </trans-unit>
+      <trans-unit id="ck.category" resname="ck.category">
+        <source>Category</source>
+        <target>Catégorie</target>
+        <note>key: ck.category</note>
+      </trans-unit>
+      <trans-unit id="ck.description" resname="ck.description">
+        <source>What it is for</source>
+        <target>À quoi il sert</target>
+        <note>key: ck.description</note>
+      </trans-unit>
+      <trans-unit id="ck.remove" resname="ck.remove">
+        <source>Remove the cookie “%name%”</source>
+        <target>Supprimer le cookie « %name% »</target>
+        <note>key: ck.remove</note>
+      </trans-unit>
+      <trans-unit id="style.position" resname="style.position">
+        <source>Position of the banner</source>
+        <target>Position du bandeau</target>
+        <note>key: style.position</note>
+      </trans-unit>
+      <trans-unit id="pos.bottom" resname="pos.bottom">
+        <source>Bottom</source>
+        <target>Bas</target>
+        <note>key: pos.bottom</note>
+      </trans-unit>
+      <trans-unit id="pos.bottom-left" resname="pos.bottom-left">
+        <source>Bottom left</source>
+        <target>Bas à gauche</target>
+        <note>key: pos.bottom-left</note>
+      </trans-unit>
+      <trans-unit id="pos.bottom-right" resname="pos.bottom-right">
+        <source>Bottom right</source>
+        <target>Bas à droite</target>
+        <note>key: pos.bottom-right</note>
+      </trans-unit>
+      <trans-unit id="pos.top" resname="pos.top">
+        <source>Top</source>
+        <target>Haut</target>
+        <note>key: pos.top</note>
+      </trans-unit>
+      <trans-unit id="style.layout" resname="style.layout">
+        <source>Layout</source>
+        <target>Disposition</target>
+        <note>key: style.layout</note>
+      </trans-unit>
+      <trans-unit id="layout.card" resname="layout.card">
+        <source>Card</source>
+        <target>Carte</target>
+        <note>key: layout.card</note>
+      </trans-unit>
+      <trans-unit id="layout.bar" resname="layout.bar">
+        <source>Bar, full width</source>
+        <target>Barre, pleine largeur</target>
+        <note>key: layout.bar</note>
+      </trans-unit>
+      <trans-unit id="style.retention" resname="style.retention">
+        <source>Days the choice is kept</source>
+        <target>Jours de conservation du choix</target>
+        <note>key: style.retention</note>
+      </trans-unit>
+      <trans-unit id="style.retention.hint" resname="style.retention.hint">
+        <source>After this time the visitor is asked again.</source>
+        <target>Passé ce délai, le visiteur est interrogé de nouveau.</target>
+        <note>key: style.retention.hint</note>
+      </trans-unit>
+      <trans-unit id="style.cookie_name" resname="style.cookie_name">
+        <source>Name of the consent cookie</source>
+        <target>Nom du cookie de consentement</target>
+        <note>key: style.cookie_name</note>
+      </trans-unit>
+      <trans-unit id="style.theme_hint" resname="style.theme_hint">
+        <source>Colours and fonts come from the theme of the site (--mc-* variables).</source>
+        <target>Les couleurs et les polices viennent du thème du site (variables --mc-*).</target>
+        <note>key: style.theme_hint</note>
+      </trans-unit>
+      <trans-unit id="log.empty" resname="log.empty">
+        <source>No choice recorded yet.</source>
+        <target>Aucun choix enregistré pour le moment.</target>
+        <note>key: log.empty</note>
+      </trans-unit>
+      <trans-unit id="log.date" resname="log.date">
+        <source>Date</source>
+        <target>Date</target>
+        <note>key: log.date</note>
+      </trans-unit>
+      <trans-unit id="log.siteaccess" resname="log.siteaccess">
+        <source>Siteaccess</source>
+        <target>Siteaccess</target>
+        <note>key: log.siteaccess</note>
+      </trans-unit>
+      <trans-unit id="log.version" resname="log.version">
+        <source>Version</source>
+        <target>Version</target>
+        <note>key: log.version</note>
+      </trans-unit>
+      <trans-unit id="log.choices" resname="log.choices">
+        <source>Choices</source>
+        <target>Choix</target>
+        <note>key: log.choices</note>
+      </trans-unit>
+      <trans-unit id="log.ip" resname="log.ip">
+        <source>Address (truncated)</source>
+        <target>Adresse (tronquée)</target>
+        <note>key: log.ip</note>
+      </trans-unit>
+      <trans-unit id="log.accepted" resname="log.accepted">
+        <source>accepted</source>
+        <target>accepté</target>
+        <note>key: log.accepted</note>
+      </trans-unit>
+      <trans-unit id="log.refused" resname="log.refused">
+        <source>refused</source>
+        <target>refusé</target>
+        <note>key: log.refused</note>
+      </trans-unit>
+      <trans-unit id="action.save" resname="action.save">
+        <source>Save</source>
+        <target>Enregistrer</target>
+        <note>key: action.save</note>
+      </trans-unit>
+      <trans-unit id="action.saving" resname="action.saving">
+        <source>Saving…</source>
+        <target>Enregistrement…</target>
+        <note>key: action.saving</note>
+      </trans-unit>
+      <trans-unit id="action.publish" resname="action.publish">
+        <source>Publish</source>
+        <target>Publier</target>
+        <note>key: action.publish</note>
+      </trans-unit>
+      <trans-unit id="action.cancel" resname="action.cancel">
+        <source>Cancel</source>
+        <target>Annuler</target>
+        <note>key: action.cancel</note>
+      </trans-unit>
+      <trans-unit id="action.unsaved" resname="action.unsaved">
+        <source>Unsaved changes</source>
+        <target>Modifications non enregistrées</target>
+        <note>key: action.unsaved</note>
+      </trans-unit>
+      <trans-unit id="flash.saved" resname="flash.saved">
+        <source>The policy was saved.</source>
+        <target>La politique a été enregistrée.</target>
+        <note>key: flash.saved</note>
+      </trans-unit>
+      <trans-unit id="flash.published" resname="flash.published">
+        <source>The policy is published.</source>
+        <target>La politique est publiée.</target>
+        <note>key: flash.published</note>
+      </trans-unit>
+      <trans-unit id="publish.title" resname="publish.title">
+        <source>Publish the policy</source>
+        <target>Publier la politique</target>
+        <note>key: publish.title</note>
+      </trans-unit>
+      <trans-unit id="publish.first" resname="publish.first">
+        <source>The banner will be shown on the site.</source>
+        <target>Le bandeau sera affiché sur le site.</target>
+        <note>key: publish.first</note>
+      </trans-unit>
+      <trans-unit id="publish.again" resname="publish.again">
+        <source>This is a new version: every visitor will be asked again.</source>
+        <target>C’est une nouvelle version : tous les visiteurs seront interrogés de nouveau.</target>
+        <note>key: publish.again</note>
+      </trans-unit>
+      <trans-unit id="publish.unsaved" resname="publish.unsaved">
+        <source>Save your changes first.</source>
+        <target>Enregistrez d’abord vos modifications.</target>
+        <note>key: publish.unsaved</note>
+      </trans-unit>
+      <trans-unit id="ids.dropdown.placeholder" resname="ids.dropdown.placeholder">
+        <source>Select an item</source>
+        <target>Sélectionner un élément</target>
+        <note>key: ids.dropdown.placeholder</note>
+      </trans-unit>
+      <trans-unit id="ids.dropdown.search.placeholder" resname="ids.dropdown.search.placeholder">
+        <source>Search…</source>
+        <target>Rechercher…</target>
+        <note>key: ids.dropdown.search.placeholder</note>
+      </trans-unit>
+      <trans-unit id="ids.clear_btn.label" resname="ids.clear_btn.label">
+        <source>Clear</source>
+        <target>Effacer</target>
+        <note>key: ids.clear_btn.label</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

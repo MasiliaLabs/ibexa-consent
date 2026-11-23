@@ -33,6 +33,8 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
                 ],
             ],
         ]);
+        // The texts of the cookies page (React) come from the translation domain of this bundle, published to the scripts of the admin.
+        $container->prependExtensionConfig('bazinga_js_translation', ['active_domains' => ['masilia_ibexa_consent']]);
         $container->prependExtensionConfig('doctrine_migrations', [
             'migrations_paths' => [
                 'Masilia\\Bundle\\IbexaConsent\\Migrations' => __DIR__ . '/../Migrations',

@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { addCategory, addCookie, addService, canRemoveCategory, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, slug, toBody } from './doc';
+import type { SiteDocument } from './types';
+
+function doc(): SiteDocument {
+    return {
+        site: { identifier: 'mattcch_group', name: 'Mattcch' },
+        languages: ['en', 'fr'],
+        exists: true,
+        policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card' } },
+        texts: { en: { title: 'T' } },
+        categories: [
+            { identifier: 'necessary', required: true, defaultEnabled: true, texts: { en: { name: 'Necessary' } } },
+            { identifier: 'analytics', required: false, defaultEnabled: false, texts: { en: { name: 'Analytics' } } },
+        ],
+        services: [],
+        cookies: [],
+        catalogue: [{ identifier: 'ga4', label: 'GA4', category: 'analytics', cookies: ['_ga'], requiredSettings: ['id'] }],
+    };
+}
+
+test('a banner text is set in its language only', () => {
+    const next = setBannerText(doc(), 'fr', 'title', 'Titre');
+    assert.equal(next.texts.fr.title, 'Titre');
+    assert.equal(next.texts.en.title, 'T');
+});
+
+test('a category gets a slug as identifier and the same one twice is ignored', () => {
+    assert.equal(slug('Mesure d’audience'), 'mesure_d_audience');
+    const once = addCategory(doc(), 'fr', 'Réseaux sociaux');
+    assert.equal(once.categories.at(-1)?.identifier, 'reseaux_sociaux');
+    assert.equal(addCategory(once, 'fr', 'Réseaux sociaux').categories.length, once.categories.length);
+});
+
+test('necessary cannot be removed, nor a category that is used', () => {
+    const base = addService(doc(), 'ga4');
+    assert.equal(canRemoveCategory(base, 'necessary'), false);
+    assert.equal(canRemoveCategory(base, 'analytics'), false);
+    assert.equal(removeCategory(base, 'analytics').categories.length, 2);
+    assert.equal(removeCategory(doc(), 'analytics').categories.length, 1);
+});
+
+test('a service starts in its default category with empty required settings', () => {
+    const next = addService(doc(), 'ga4');
+    assert.deepEqual(next.services, [{ provider: 'ga4', category: 'analytics', settings: { id: '' }, enabled: true }]);
+    assert.equal(addService(next, 'ga4').services.length, 1);
+    assert.equal(addService(doc(), 'unknown').services.length, 0);
+});
+
+test('a required category stays on by default', () => {
+    assert.equal(setCategoryDefault(doc(), 'necessary', false).categories[0].defaultEnabled, true);
+    assert.equal(setCategoryDefault(doc(), 'analytics', true).categories[1].defaultEnabled, true);
+});
+
+test('cookies are trimmed and not duplicated', () => {
+    const next = addCookie(doc(), '  _pref_* ');
+    assert.equal(next.cookies[0].pattern, '_pref_*');
+    assert.equal(addCookie(next, '_pref_*').cookies.length, 1);
+    assert.equal(addCookie(doc(), '   ').cookies.length, 0);
+});
+
+test('the retention is a number', () => {
+    assert.equal(setPolicyField(doc(), 'retentionDays', '90').policy?.retentionDays, 90);
+    assert.equal(setPolicyField(doc(), 'retentionDays', 'x').policy?.retentionDays, 0);
+});
+
+test('dirty means the body differs; the catalogue and the status do not count', () => {
+    const saved = doc();
+    assert.equal(isDirty(saved, doc()), false);
+    assert.equal(isDirty(saved, { ...doc(), catalogue: [] }), false);
+    assert.equal(isDirty(saved, setBannerText(doc(), 'en', 'title', 'Other')), true);
+    assert.equal('catalogue' in toBody(saved), false);
+});

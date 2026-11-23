@@ -29,3 +29,9 @@ services:
     Masilia\IbexaConsent\Policy\PolicyEditor: ~
     Masilia\IbexaConsent\Policy\PolicyInitializer: ~
     Masilia\IbexaConsent\Policy\LogRecorder: ~
+
+    Masilia\Bundle\IbexaConsent\Controller\:
+        resource: '../../Controller/'
+        tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaConsent\EventListener\CsrfTokenSubscriber: ~
+    Masilia\Bundle\IbexaConsent\EventListener\MainMenuBuilderListener: ~

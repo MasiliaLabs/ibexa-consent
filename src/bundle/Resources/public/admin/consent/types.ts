@@ -1,0 +1,72 @@
+export type Texts = Record<string, string>;
+export type ByLanguage = Record<string, Texts>;
+
+export interface CategoryDto {
+    identifier: string;
+    required: boolean;
+    defaultEnabled: boolean;
+    texts: ByLanguage;
+}
+
+export interface ServiceDto {
+    provider: string;
+    category: string;
+    settings: Record<string, string>;
+    enabled: boolean;
+}
+
+export interface CookieDto {
+    pattern: string;
+    category: string;
+    provider: string | null;
+    lifetime: string | null;
+    texts: ByLanguage;
+}
+
+export interface CatalogueEntry {
+    identifier: string;
+    label: string;
+    category: string;
+    cookies: string[];
+    requiredSettings: string[];
+}
+
+export interface PolicyDto {
+    version: number;
+    status: 'draft' | 'published';
+    retentionDays: number;
+    cookieName: string;
+    style: { position: string; layout: string };
+}
+
+/** What the API gives for a site, and takes back (the catalogue, the status and the version are read-only). */
+export interface SiteDocument {
+    site: { identifier: string; name: string };
+    languages: string[];
+    exists: boolean;
+    policy: PolicyDto | null;
+    texts: ByLanguage;
+    categories: CategoryDto[];
+    services: ServiceDto[];
+    cookies: CookieDto[];
+    catalogue: CatalogueEntry[];
+}
+
+export interface SiteSummary {
+    identifier: string;
+    name: string;
+    status: string;
+}
+
+export interface SitesData {
+    canManage: boolean;
+    sites: SiteSummary[];
+}
+
+export interface LogEntry {
+    date: string;
+    siteaccess: string;
+    version: number;
+    choices: Record<string, boolean>;
+    ip: string | null;
+}

@@ -1,0 +1,19 @@
+# The pages and the API of the consent are the admin's: no /admin prefix here (the siteaccess gives it), only the siteaccesses of the
+# admin group match.
+masilia_ibexa_consent_admin:
+    resource:
+        path: '../../Controller/'
+        namespace: 'Masilia\Bundle\IbexaConsent\Controller'
+    type: attribute
+    exclude: '../../Controller/Front/'
+    defaults:
+        siteaccess_group_whitelist: '%admin_group_name%'
+
+# The visitor's choice is sent to the front siteaccess that is served.
+masilia_ibexa_consent_front:
+    resource:
+        path: '../../Controller/Front/'
+        namespace: 'Masilia\Bundle\IbexaConsent\Controller\Front'
+    type: attribute
+    defaults:
+        siteaccess_group_whitelist: 'front_group'

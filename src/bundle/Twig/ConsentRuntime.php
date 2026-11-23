@@ -8,6 +8,7 @@ use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -21,6 +22,7 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         private readonly ConsentGate $gate,
         private readonly RequestStack $requests,
         private readonly Environment $twig,
+        private readonly UrlGeneratorInterface $urls,
     ) {
     }
 
@@ -32,6 +34,8 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         if ($config === null) {
             return '';
         }
+
+        $config['logUrl'] = $this->urls->generate('masilia.ibexa_consent.log');
 
         return '<script type="application/json" id="masilia-consent-config">'
             . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
