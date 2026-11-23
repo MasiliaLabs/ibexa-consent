@@ -23,6 +23,31 @@ final class ConfigBuilder
     ) {
     }
 
+    /**
+     * The services the editor switched on for the site, with their settings: what the page holds back until the visitor agrees.
+     *
+     * @return list<array{service: string, category: string, settings: array<string, string>}>
+     */
+    public function services(string $siteaccess): array
+    {
+        foreach ($this->sites->list() as $site) {
+            if ($site->siteaccess($siteaccess) === null || $site->isAdmin($siteaccess)) {
+                continue;
+            }
+            $policy = $this->store->policy($site->identifier);
+            if ($policy === null || $policy->status !== 'published') {
+                return [];
+            }
+
+            return array_map(
+                static fn ($record): array => ['service' => $record->provider, 'category' => $record->categoryIdentifier, 'settings' => array_map('strval', $record->settings)],
+                $this->store->services($site->identifier),
+            );
+        }
+
+        return [];
+    }
+
     /** @return array<string, mixed>|null */
     public function build(string $siteaccess): ?array
     {

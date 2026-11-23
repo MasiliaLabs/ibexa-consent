@@ -1,7 +1,7 @@
 import {
     allChoices, buildCookie, consentModeFor, cookieNames, cookiesToRemove, DENIED_BY_DEFAULT, initialChoices,
     isCurrent, parseCookie, readCookie, serializeCookie, withdrawn,
-} from './core.js';
+} from './core.mjs';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

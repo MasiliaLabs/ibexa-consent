@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
     allChoices, buildCookie, consentModeFor, cookieNames, cookiesToRemove, initialChoices, isCurrent, matchesPattern,
     parseCookie, readCookie, serializeCookie, withdrawn,
-} from '../../src/bundle/Resources/public/front/core.js';
+} from '../../src/bundle/Resources/public/front/core.mjs';
 
 const categories = [
     { id: 'necessary', required: true, default: true },

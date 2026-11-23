@@ -37,9 +37,19 @@ final class ConsentRuntime implements RuntimeExtensionInterface
 
         $config['logUrl'] = $this->urls->generate('masilia.ibexa_consent.log');
 
+        // The services the editor switched on are held back here, inert, until the visitor accepts their category.
+        $held = '';
+        foreach ($this->config->services($siteaccess->name) as $service) {
+            try {
+                $held .= $this->gate->script($service['service'], $service['settings'], $service['category']);
+            } catch (\InvalidArgumentException) {
+                // a setting that is not valid any more must not break the page: the service is simply not loaded
+            }
+        }
+
         return '<script type="application/json" id="masilia-consent-config">'
             . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
-            . '</script>' . $this->twig->render(self::TEMPLATE, ['config' => $config]);
+            . '</script>' . $held . $this->twig->render(self::TEMPLATE, ['config' => $config]);
     }
 
     /** @param array<string, string> $settings */

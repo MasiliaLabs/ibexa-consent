@@ -91,6 +91,16 @@ final class ConfigBuilderTest extends TestCase
         ], $config['services']);
     }
 
+    public function testTheHeldServicesCarryTheirSettings(): void
+    {
+        self::assertSame(
+            [['service' => 'ga4', 'category' => 'analytics', 'settings' => ['id' => 'G-X']], ['service' => 'gone', 'category' => 'analytics', 'settings' => []]],
+            $this->builder('published')->services('mattcch'),
+        );
+        self::assertSame([], $this->builder('draft')->services('mattcch'));
+        self::assertSame([], $this->builder('published')->services('admin_mattcch'));
+    }
+
     public function testADraftShowsNothing(): void
     {
         self::assertNull($this->builder('draft')->build('mattcch'));
