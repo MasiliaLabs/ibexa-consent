@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="role.policy.masilia_consent" resname="role.policy.masilia_consent">
+        <source>Cookie consent</source>
+        <target>Consentement aux cookies</target>
+        <note>key: role.policy.masilia_consent</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_consent.all_functions" resname="role.policy.masilia_consent.all_functions">
+        <source>Cookie consent / All functions</source>
+        <target>Consentement aux cookies / Toutes les fonctions</target>
+        <note>key: role.policy.masilia_consent.all_functions</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_consent.view" resname="role.policy.masilia_consent.view">
+        <source>Cookie consent / View</source>
+        <target>Consentement aux cookies / Consulter</target>
+        <note>key: role.policy.masilia_consent.view</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_consent.manage" resname="role.policy.masilia_consent.manage">
+        <source>Cookie consent / Manage</source>
+        <target>Consentement aux cookies / Gérer</target>
+        <note>key: role.policy.masilia_consent.manage</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -4,3 +4,7 @@ services:
         autoconfigure: true
 
     Masilia\IbexaConsent\Access\SiteScope: ~
+    Masilia\IbexaConsent\Text\TextPicker: ~
+
+    Masilia\Bundle\IbexaConsent\Command\:
+        resource: '../../Command/'
