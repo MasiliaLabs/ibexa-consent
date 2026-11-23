@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\DependencyInjection;
 
+use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -42,6 +43,8 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
     public function load(array $configs, ContainerBuilder $container): void
     {
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        // A package that brings a service (analytics, maps…) only implements the contract: it is tagged here.
+        $container->registerForAutoconfiguration(ConsentServiceProvider::class)->addTag('masilia.consent.service');
         $loader->load('services.yaml');
     }
 }

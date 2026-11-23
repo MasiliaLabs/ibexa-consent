@@ -8,3 +8,18 @@ services:
 
     Masilia\Bundle\IbexaConsent\Command\:
         resource: '../../Command/'
+
+    Masilia\IbexaConsent\Provider\:
+        resource: '../../../lib/Provider/'
+
+    Masilia\IbexaConsent\Gate\ConsentGate:
+        arguments:
+            $providers: !tagged_iterator masilia.consent.service
+
+    Masilia\IbexaConsent\Persistence\DoctrinePolicyStore: ~
+    Masilia\IbexaConsent\Persistence\PolicyStore:
+        alias: Masilia\IbexaConsent\Persistence\DoctrinePolicyStore
+
+    Masilia\IbexaConsent\Config\ConfigBuilder: ~
+
+    Masilia\Bundle\IbexaConsent\Twig\ConsentExtension: ~

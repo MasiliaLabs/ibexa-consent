@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaConsent\Persistence;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
+use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
+use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
+use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
+
+final class DoctrinePolicyStore implements PolicyStore
+{
+    public function __construct(private readonly EntityManagerInterface $em)
+    {
+    }
+
+    public function policy(string $site): ?PolicyRecord
+    {
+        return $this->em->find(PolicyRecord::class, $site);
+    }
+
+    public function categories(string $site): array
+    {
+        return $this->em->getRepository(CategoryRecord::class)->findBy(['siteIdentifier' => $site], ['position' => 'ASC']);
+    }
+
+    public function services(string $site): array
+    {
+        return $this->em->getRepository(ServiceRecord::class)->findBy(['siteIdentifier' => $site, 'enabled' => true]);
+    }
+
+    public function translations(string $kind, string $ownerId): array
+    {
+        $byLanguage = [];
+        foreach ($this->em->getRepository(TranslationRecord::class)->findBy(['ownerKind' => $kind, 'ownerId' => $ownerId]) as $row) {
+            $byLanguage[$row->languageCode] = $row->texts;
+        }
+
+        return $byLanguage;
+    }
+}
