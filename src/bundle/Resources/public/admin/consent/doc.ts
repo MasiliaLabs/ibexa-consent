@@ -14,10 +14,6 @@ export function setBannerText(doc: SiteDocument, language: string, key: string, 
     return { ...doc, texts: withText(doc.texts, language, key, value) };
 }
 
-export function addLanguage(doc: SiteDocument, language: string): SiteDocument {
-    return doc.languages.includes(language) ? doc : { ...doc, languages: [...doc.languages, language] };
-}
-
 export function setPolicyField(doc: SiteDocument, field: 'retentionDays' | 'cookieName', value: string): SiteDocument {
     if (doc.policy === null) return doc;
     const policy = field === 'retentionDays' ? { ...doc.policy, retentionDays: Number.parseInt(value, 10) || 0 } : { ...doc.policy, cookieName: value };

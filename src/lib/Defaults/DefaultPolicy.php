@@ -51,4 +51,37 @@ final class DefaultPolicy
             ],
         ];
     }
+
+    /**
+     * The texts of the banner for the given languages: English, French and Arabic have their own, any other language gets the English.
+     *
+     * @param list<string> $languages ISO codes
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function policyTextsFor(array $languages): array
+    {
+        $all = self::policyTexts();
+
+        return array_combine($languages, array_map(static fn (string $language): array => $all[$language] ?? $all['en'], $languages)) ?: [];
+    }
+
+    /**
+     * The texts of each default category for the given languages, with the same fallback.
+     *
+     * @param list<string> $languages ISO codes
+     *
+     * @return array<string, array<string, array<string, string>>> category identifier => ISO code => name and description
+     */
+    public static function categoryTextsFor(array $languages): array
+    {
+        $texts = [];
+        foreach (self::categoryTexts() as $category => $byLanguage) {
+            foreach ($languages as $language) {
+                $texts[$category][$language] = $byLanguage[$language] ?? $byLanguage['en'];
+            }
+        }
+
+        return $texts;
+    }
 }

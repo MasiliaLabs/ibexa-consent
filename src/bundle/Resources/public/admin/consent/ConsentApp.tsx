@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { DropdownField } from '@masilia-admin-kit/Dropdown';
-import { TextField } from '@masilia-admin-kit/Field';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { iconPath } from '@masilia-admin-kit/icons';
 import { AssetsProvider, Button, Tag, TranslatorProvider } from '@masilia-admin-kit/ids';
@@ -12,7 +11,7 @@ import { Spinner } from '@masilia-admin-kit/Spinner';
 import { TableHeader } from '@masilia-admin-kit/Table';
 import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
-import { addLanguage, isDirty } from './doc';
+import { isDirty } from './doc';
 import { t } from './messages';
 import { BannerTab, CategoriesTab, CookiesTab, LogTab, ServicesTab, StyleTab } from './Tabs';
 import type { LogEntry, SiteDocument, SitesData } from './types';
@@ -35,8 +34,6 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const [problems, setProblems] = useState<FieldProblem[]>([]);
     const [tab, setTab] = useState('banner');
     const [language, setLanguage] = useState('');
-    const [newLanguage, setNewLanguage] = useState('');
-    const [adding, setAdding] = useState(false);
     const [entries, setEntries] = useState<LogEntry[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
@@ -103,7 +100,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const dirty = isDirty(saved, doc);
     const policy = doc?.policy ?? null;
     const siteName = doc?.site.name ?? sites.sites[0].name;
-    const tabProps = doc === null ? null : { doc, language, problems, disabled: !canManage || busy, onChange: setDoc };
+    const tabProps = doc === null ? null : { doc, language, problems, disabled: !canManage || busy, onChange: setDoc, onLanguage: setLanguage };
 
     const state = policy === null
         ? null
@@ -146,26 +143,6 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                 </section>
                 {doc !== null && doc.exists && tabProps !== null ? (
                     <>
-                        <div className="masilia-consent-language">
-                            <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((l) => ({ value: l, label: l }))} onChange={setLanguage} />
-                            {canManage && !adding ? (
-                                <Button type="tertiary" size="small" icon="add" onClick={() => setAdding(true)}>{t('lang.add')}</Button>
-                            ) : null}
-                            {canManage && adding ? (
-                                <>
-                                    <TextField label={t('lang.add')} value={newLanguage} hint={t('lang.add.hint')} autoFocus onChange={setNewLanguage} />
-                                    <Button
-                                        type="secondary"
-                                        size="small"
-                                        disabled={!/^[a-z]{2,3}$/.test(newLanguage)}
-                                        onClick={() => { setDoc(addLanguage(doc, newLanguage)); setLanguage(newLanguage); setNewLanguage(''); setAdding(false); }}
-                                    >
-                                        {t('lang.add')}
-                                    </Button>
-                                    <Button type="tertiary" size="small" onClick={() => { setAdding(false); setNewLanguage(''); }}>{t('action.cancel')}</Button>
-                                </>
-                            ) : null}
-                        </div>
                         <Tabs
                             label={t('tab.label')}
                             active={tab}

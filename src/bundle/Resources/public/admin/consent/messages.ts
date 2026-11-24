@@ -24,8 +24,6 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'tab.style': 'Style',
     'tab.log': 'Log',
     'lang.label': 'Language of the texts',
-    'lang.add': 'Add a language',
-    'lang.add.hint': 'Two or three letters: en, fr, ar…',
     'text.title': 'Title',
     'text.text': 'Text',
     'text.accept': '“Accept all” button',

@@ -112,16 +112,6 @@
         <target>Language of the texts</target>
         <note>key: lang.label</note>
       </trans-unit>
-      <trans-unit id="lang.add" resname="lang.add">
-        <source>Add a language</source>
-        <target>Add a language</target>
-        <note>key: lang.add</note>
-      </trans-unit>
-      <trans-unit id="lang.add.hint" resname="lang.add.hint">
-        <source>Two or three letters: en, fr, ar…</source>
-        <target>Two or three letters: en, fr, ar…</target>
-        <note>key: lang.add.hint</note>
-      </trans-unit>
       <trans-unit id="text.title" resname="text.title">
         <source>Title</source>
         <target>Title</target>

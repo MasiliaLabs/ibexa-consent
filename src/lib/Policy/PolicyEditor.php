@@ -7,7 +7,7 @@ namespace Masilia\IbexaConsent\Policy;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Gate\ConsentGate;
-use Masilia\IbexaConsent\Language\LanguageCodes;
+use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
 use Masilia\IbexaConsent\Persistence\Entity\CookieRecord;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
@@ -31,19 +31,9 @@ final class PolicyEditor
         $policy = $this->store->policy($site->identifier);
         $texts = $policy === null ? [] : $this->store->translations('policy', $site->identifier);
 
-        $languages = [];
-        foreach ($site->siteaccesses as $siteaccess) {
-            foreach ($siteaccess->languages as $code) {
-                $languages[LanguageCodes::toIso($code)] = true;
-            }
-        }
-        foreach (array_keys($texts) as $iso) {
-            $languages[$iso] = true;
-        }
-
         return [
             'site' => ['identifier' => $site->identifier, 'name' => $site->name],
-            'languages' => array_keys($languages),
+            'languages' => SiteLanguages::of($site),
             'exists' => $policy !== null,
             'policy' => $policy === null ? null : [
                 'version' => $policy->version,

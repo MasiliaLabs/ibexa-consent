@@ -33,18 +33,17 @@
     }
 }
 
-.masilia-consent-language {
+.masilia-consent-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: calculateRem(16px);
-    margin: calculateRem(16px) 0;
+    padding-bottom: calculateRem(16px);
+    border-bottom: 1px solid ibexa.$ibexa-color-light;
 
-    // The field leaves room for an error under it that this row never shows: it would push the buttons below the dropdown
-    .ibexa-form-error,
-    .masilia-kit-field { margin-bottom: 0; }
-
+    // The field leaves room for an error under it that a toolbar never shows
     .ibexa-form-error { display: none; }
+    .masilia-kit-field { margin-bottom: 0; }
 }
 
 .masilia-consent-form {

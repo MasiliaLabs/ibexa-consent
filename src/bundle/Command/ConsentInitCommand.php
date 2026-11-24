@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\Command;
 
 use Masilia\Contracts\IbexaSites\SiteRegistry;
+use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -30,18 +31,19 @@ final class ConsentInitCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $identifier = (string) $input->getArgument('site');
-        if ($this->sites->find($identifier) === null) {
+        $site = $this->sites->find($identifier);
+        if ($site === null) {
             $io->error(sprintf('There is no site "%s" in the registry.', $identifier));
 
             return Command::FAILURE;
         }
-        if (!$this->initializer->initialize($identifier)) {
+        if (!$this->initializer->initialize($identifier, SiteLanguages::of($site))) {
             $io->note(sprintf('The site "%s" already has a policy: nothing changed.', $identifier));
 
             return Command::SUCCESS;
         }
 
-        $io->success(sprintf('Policy of "%s" created as a draft, with 4 categories.', $identifier));
+        $io->success(sprintf('Policy of "%s" created as a draft, with 4 categories, texts in %s.', $identifier, implode(', ', SiteLanguages::of($site))));
 
         return Command::SUCCESS;
     }

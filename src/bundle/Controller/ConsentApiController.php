@@ -10,6 +10,7 @@ use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\Contracts\IbexaConsent\SiteNotAllowed;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
+use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\LogRecorder;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
@@ -76,7 +77,7 @@ final class ConsentApiController extends Controller
         } catch (SiteNotAllowed $e) {
             return $this->forbidden($e);
         }
-        $this->initializer->initialize($entry->identifier);
+        $this->initializer->initialize($entry->identifier, SiteLanguages::of($entry));
 
         return new JsonResponse($this->editor->read($entry));
     }

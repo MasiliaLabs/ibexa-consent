@@ -24,10 +24,38 @@ export interface TabProps {
     problems: FieldProblem[];
     disabled: boolean;
     onChange: (doc: SiteDocument) => void;
+    onLanguage: (language: string) => void;
 }
 
 const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
 const REQUIRED_KEYS: readonly string[] = ['title', 'text', 'accept', 'reject'];
+
+/** The name of a language in the language of the admin: "French (fr)". */
+function languageLabel(code: string): string {
+    try {
+        const name = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'language' }).of(code);
+
+        return name !== undefined && name !== code ? `${name} (${code})` : code;
+    } catch {
+        return code;
+    }
+}
+
+/**
+ * The language the texts of the tab are written in, among the languages of the site. It leads the tab, as the toolbar of a tab does on
+ * the AI settings page. A site with one language only says which.
+ */
+function LanguageBar({ doc, language, onLanguage }: Pick<TabProps, 'doc' | 'language' | 'onLanguage'>): React.ReactElement {
+    return (
+        <div className="masilia-consent-toolbar">
+            {doc.languages.length > 1 ? (
+                <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((code) => ({ value: code, label: languageLabel(code) }))} onChange={onLanguage} />
+            ) : (
+                <Tag type="neutral" size="small">{languageLabel(language)}</Tag>
+            )}
+        </div>
+    );
+}
 
 /** A section opens by itself when one of its fields has a problem to show. */
 function hasProblem(problems: FieldProblem[], prefix: string): boolean {
@@ -45,11 +73,12 @@ function Title({ name, children, summary }: { name: string; children?: React.Rea
     );
 }
 
-export function BannerTab({ doc, language, problems, disabled, onChange }: TabProps): React.ReactElement {
+export function BannerTab({ doc, language, problems, disabled, onChange, onLanguage }: TabProps): React.ReactElement {
     const texts = doc.texts[language] ?? {};
 
     return (
         <div className="masilia-consent-form">
+            <LanguageBar doc={doc} language={language} onLanguage={onLanguage} />
             <TableHeader plain headline={t('tab.banner')} />
             {BANNER_KEYS.map((key) => (
                 <TextField
@@ -66,11 +95,12 @@ export function BannerTab({ doc, language, problems, disabled, onChange }: TabPr
     );
 }
 
-export function CategoriesTab({ doc, language, problems, disabled, onChange }: TabProps): React.ReactElement {
+export function CategoriesTab({ doc, language, problems, disabled, onChange, onLanguage }: TabProps): React.ReactElement {
     const [name, setName] = useState('');
 
     return (
         <div className="masilia-consent-form">
+            <LanguageBar doc={doc} language={language} onLanguage={onLanguage} />
             <TableHeader
                 headline={t('tab.categories')}
                 count={doc.categories.length}
@@ -204,12 +234,13 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
     );
 }
 
-export function CookiesTab({ doc, language, problems, disabled, onChange }: TabProps): React.ReactElement {
+export function CookiesTab({ doc, language, problems, disabled, onChange, onLanguage }: TabProps): React.ReactElement {
     const [pattern, setPattern] = useState('');
     const categories = doc.categories.map((c) => ({ value: c.identifier, label: c.texts[language]?.name ?? c.identifier }));
 
     return (
         <div className="masilia-consent-form">
+            <LanguageBar doc={doc} language={language} onLanguage={onLanguage} />
             <TableHeader
                 headline={t('tab.cookies')}
                 count={doc.cookies.length}
