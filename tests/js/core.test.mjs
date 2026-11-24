@@ -55,6 +55,7 @@ test('withdrawn lists what was accepted and is not any more', () => {
 test('the cookie string is read and built', () => {
     assert.equal(readCookie('a=1; masilia_consent=%7B%22v%22%3A1%7D', 'masilia_consent'), '{"v":1}');
     assert.equal(readCookie('a=1', 'b'), null);
+    assert.equal(readCookie('masilia_consent=%E0%A4%A', 'masilia_consent'), null);
     assert.deepEqual(cookieNames('a=1; b=2;'), ['a', 'b']);
     const built = buildCookie('c', '{"v":1}', { days: 2, domain: 'example.org', secure: true });
     assert.match(built, /^c=%7B%22v%22%3A1%7D; Max-Age=172800; Path=\/; SameSite=Lax; Domain=example\.org; Secure$/);

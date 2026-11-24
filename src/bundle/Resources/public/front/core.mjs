@@ -56,7 +56,13 @@ export function withdrawn(before, after) {
 export function readCookie(cookieString, name) {
     for (const part of cookieString.split(';')) {
         const index = part.indexOf('=');
-        if (index > -1 && part.slice(0, index).trim() === name) return decodeURIComponent(part.slice(index + 1).trim());
+        if (index > -1 && part.slice(0, index).trim() === name) {
+            try {
+                return decodeURIComponent(part.slice(index + 1).trim());
+            } catch (e) {
+                return null; // a badly encoded cookie is a cookie that was never given
+            }
+        }
     }
     return null;
 }

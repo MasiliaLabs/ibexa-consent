@@ -47,8 +47,8 @@ function CategoryDetails({ category, texts }) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {cookies.map((cookie) => (
-                                    <tr key={cookie.name}>
+                                {cookies.map((cookie, index) => (
+                                    <tr key={`${cookie.provider}:${cookie.name}:${index}`}>
                                         <td><code>{cookie.name}</code></td>
                                         <td>{cookie.provider}</td>
                                         <td>{cookie.purpose}</td>
@@ -79,7 +79,9 @@ export function PreferencesModal({ config, choices, onClose, onSave }) {
         if (first) first.focus();
 
         return () => {
-            if (opener && opener.focus) opener.focus();
+            // The button that opened the panel is gone when the banner closed with it: the link that reopens the panel is the next best place.
+            const back = opener && opener.isConnected ? opener : document.querySelector('[data-masilia-consent-open]');
+            if (back && back.focus) back.focus();
         };
     }, []);
 
@@ -143,7 +145,6 @@ export function PreferencesModal({ config, choices, onClose, onSave }) {
                                 role="tab"
                                 id={`masilia-consent-tab-${id}`}
                                 aria-selected={active === id}
-                                aria-controls={`masilia-consent-panel-${id}`}
                                 tabIndex={active === id ? 0 : -1}
                                 className={`masilia-consent-modal__tab${active === id ? ' masilia-consent-modal__tab--active' : ''}`}
                                 onClick={() => setActive(id)}

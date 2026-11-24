@@ -24,8 +24,3 @@ export function nextTab(ids, active, key, dir = 'ltr') {
 
     return null;
 }
-
-/** A colour the policy may set: #RRGGBB only, so it can be written in a style attribute without risk. */
-export function safeAccent(value) {
-    return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : null;
-}

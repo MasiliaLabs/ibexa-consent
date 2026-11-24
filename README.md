@@ -45,7 +45,7 @@ A package that sets cookies never prints its script: it implements `Masilia\Cont
 {{ masilia_consent_link('Cookies') }}   {# reopens the panel #}
 ```
 
-Held scripts are `type="text/plain"` and run, without reloading the page, once their category is accepted. Withdrawing a consent removes the cookies of the service and reloads the page. Google Consent Mode v2 is set to denied until the visitor decides.
+Held scripts are `type="text/plain"` and run, without reloading the page, once their category is accepted. Withdrawing a consent removes the cookies of the service and reloads the page (a script that already ran cannot be taken back); accepting never reloads. Google Consent Mode v2 is set to denied until the visitor decides.
 
 In the browser: `window.masiliaConsent.has('analytics')`, `.choices()`, `.open()`, and the event `masilia:consent`.
 
