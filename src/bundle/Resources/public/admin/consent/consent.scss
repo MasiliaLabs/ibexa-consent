@@ -17,12 +17,34 @@
     font-size: ibexa.$ibexa-text-font-size-small;
 }
 
+.masilia-consent-react {
+    // The actions of a header (state, save, publish, add…) sit on one line with a gap, vertically centred
+    .ibexa-table-header__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: calculateRem(8px);
+    }
+
+    // A text field and its button in those actions
+    .masilia-consent-inline-input {
+        height: calculateRem(32px);
+    }
+}
+
 .masilia-consent-language {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: calculateRem(16px);
     margin: calculateRem(16px) 0;
+
+    // The field leaves room for an error under it that this row never shows: it would push the buttons below the dropdown
+    .ibexa-form-error,
+    .masilia-kit-field { margin-bottom: 0; }
+
+    .ibexa-form-error { display: none; }
 }
 
 .masilia-consent-form {

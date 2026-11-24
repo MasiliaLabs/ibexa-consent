@@ -114,6 +114,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     return (
         <TranslatorProvider value={{ trans: (id) => t(id) }}>
             <AssetsProvider value={{ getIconPath: iconPath }}>
+              <div className="masilia-consent-react">
                 {sites.sites.length > 1 ? (
                     <DropdownField label={t('site.label')} value={siteId} options={sites.sites.map((s) => ({ value: s.identifier, label: s.name }))} onChange={setSiteId} />
                 ) : null}
@@ -192,6 +193,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                         {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
                     </ConfirmDialog>
                 ) : null}
+              </div>
             </AssetsProvider>
         </TranslatorProvider>
     );
