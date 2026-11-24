@@ -66,6 +66,6 @@ final class ConsentRuntime implements RuntimeExtensionInterface
 
     public function link(string $label = ''): string
     {
-        return '<button type="button" class="mc-link" data-masilia-consent-open>' . htmlspecialchars($label !== '' ? $label : 'Cookies', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</button>';
+        return '<button type="button" class="masilia-consent-link" data-masilia-consent-open>' . htmlspecialchars($label !== '' ? $label : 'Cookies', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</button>';
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Config;
 
 use Masilia\Contracts\IbexaSites\SiteRegistry;
+use Masilia\IbexaConsent\Defaults\DefaultPolicy;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Persistence\PolicyStore;
 use Masilia\IbexaConsent\Text\TextPicker;
@@ -100,7 +101,7 @@ final class ConfigBuilder
                 'cookieDomain' => $site->sessionCookieDomain,
                 'language' => $banner['language'],
                 'dir' => $banner['dir'],
-                'texts' => $banner['texts'],
+                'texts' => $banner['texts'] + (DefaultPolicy::policyTexts()[$banner['language']] ?? DefaultPolicy::policyTexts()['en']),
                 'style' => $policy->style,
                 'categories' => $categories,
                 'services' => $services,

@@ -1,39 +1,7 @@
-{# The banner and the panel of the cookie consent. Hidden until the script shows them, so the page is the same for every visitor.
-   A design overrides this file as @ibexadesign/masilia_consent/banner.html.twig; the script only needs the ids and the data-mc-* attributes. #}
-<div class="mc-banner" id="masilia-consent-banner" role="dialog" aria-labelledby="mc-title" aria-describedby="mc-text" lang="{{ config.language }}" dir="{{ config.dir }}"
-     data-position="{{ config.style.position|default('bottom') }}" data-layout="{{ config.style.layout|default('card') }}" hidden>
-    <h2 class="mc-banner__title" id="mc-title">{{ config.texts.title|default('') }}</h2>
-    <p class="mc-banner__text" id="mc-text">{{ config.texts.text|default('') }}</p>
-    <div class="mc-banner__actions">
-        <button type="button" class="mc-btn mc-btn--primary" data-mc-action="accept">{{ config.texts.accept|default('') }}</button>
-        <button type="button" class="mc-btn mc-btn--primary" data-mc-action="reject">{{ config.texts.reject|default('') }}</button>
-        <button type="button" class="mc-btn" data-mc-action="customize">{{ config.texts.customize|default('') }}</button>
-    </div>
-</div>
-<div class="mc-prefs" id="masilia-consent-panel" role="dialog" aria-modal="true" aria-labelledby="mc-prefs-title" lang="{{ config.language }}" dir="{{ config.dir }}" hidden>
-    <div class="mc-prefs__dialog">
-        <div class="mc-prefs__head">
-            <h2 class="mc-prefs__title" id="mc-prefs-title">{{ config.texts.manage|default('') }}</h2>
-            <button type="button" class="mc-prefs__close" data-mc-action="close" aria-label="{{ config.texts.close|default('×') }}">×</button>
-        </div>
-        <ul class="mc-prefs__list">
-            {% for category in config.categories %}
-                <li class="mc-prefs__item">
-                    <div class="mc-prefs__row">
-                        <label for="mc-cat-{{ category.id }}">{{ category.name }}</label>
-                        <span class="mc-switch">
-                            <input type="checkbox" id="mc-cat-{{ category.id }}" data-mc-category="{{ category.id }}"{% if category.required %} checked disabled{% endif %}>
-                            <span class="mc-switch__track" aria-hidden="true"></span>
-                        </span>
-                    </div>
-                    {% if category.description %}<p class="mc-prefs__desc">{{ category.description }}</p>{% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-        <div class="mc-prefs__actions">
-            <button type="button" class="mc-btn mc-btn--primary" data-mc-action="save">{{ config.texts.save|default('') }}</button>
-            <button type="button" class="mc-btn" data-mc-action="accept">{{ config.texts.accept|default('') }}</button>
-            <button type="button" class="mc-btn" data-mc-action="reject">{{ config.texts.reject|default('') }}</button>
-        </div>
-    </div>
-</div>
+{# The mount point of the cookie consent (React, see public/front/index.jsx). The banner and the panel are drawn by the script from the
+   configuration printed just before; this markup only carries the style of the policy. A design overrides this file as
+   @ibexadesign/masilia_consent/banner.html.twig to change those attributes. #}
+{% set accent = config.style.accent|default('') %}
+<div id="masilia-consent-root" class="masilia-consent"
+     data-position="{{ config.style.position|default('bottom') }}" data-layout="{{ config.style.layout|default('card') }}" data-theme="{{ config.style.theme|default('light') }}"
+     {% if accent matches '/^#[0-9a-fA-F]{6}$/' %}style="--mc-accent: {{ accent }}"{% endif %}></div>
