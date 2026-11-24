@@ -11,6 +11,7 @@ final class PolicyValidator
 {
     public const POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'];
     public const LAYOUTS = ['card', 'bar'];
+    public const THEMES = ['light', 'dark', 'auto'];
     private const REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'];
 
     public function __construct(private readonly ConsentGate $gate)
@@ -43,6 +44,14 @@ final class PolicyValidator
         }
         if (!in_array($style['layout'] ?? 'card', self::LAYOUTS, true)) {
             $add('policy.style.layout', 'One of: ' . implode(', ', self::LAYOUTS) . '.');
+        }
+
+        if (!in_array($style['theme'] ?? 'light', self::THEMES, true)) {
+            $add('policy.style.theme', 'One of: ' . implode(', ', self::THEMES) . '.');
+        }
+        $accent = $style['accent'] ?? '';
+        if (!is_string($accent) || ($accent !== '' && preg_match('/^#[0-9a-fA-F]{6}$/', $accent) !== 1)) {
+            $add('policy.style.accent', 'A colour like #1A56DB, or empty.');
         }
 
         $texts = is_array($body['texts'] ?? null) ? $body['texts'] : [];

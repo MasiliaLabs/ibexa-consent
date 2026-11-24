@@ -13,6 +13,7 @@ final readonly class ServiceDefinition
      * @param string       $category        Category the service belongs to by default ("analytics")
      * @param list<string> $cookies         Cookies it sets, a name or a pattern ("_ga_*"), removed when the consent is withdrawn
      * @param list<string> $requiredSettings Settings the editor must give ("id")
+     * @param array<string, CookieDetail> $details What the panel says of a cookie, by pattern as in $cookies (optional)
      */
     public function __construct(
         public string $identifier,
@@ -20,6 +21,7 @@ final readonly class ServiceDefinition
         public string $category,
         public array $cookies = [],
         public array $requiredSettings = [],
+        public array $details = [],
     ) {
     }
 }

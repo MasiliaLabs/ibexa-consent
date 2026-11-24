@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addCategory, addCookie, addService, canRemoveCategory, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, slug, toBody } from './doc';
+import { addCategory, addCookie, addService, canRemoveCategory, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -9,7 +9,7 @@ function doc(): SiteDocument {
         site: { identifier: 'mattcch_group', name: 'Mattcch' },
         languages: ['en', 'fr'],
         exists: true,
-        policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card' } },
+        policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card', theme: 'light', accent: '' } },
         texts: { en: { title: 'T' } },
         categories: [
             { identifier: 'necessary', required: true, defaultEnabled: true, texts: { en: { name: 'Necessary' } } },
@@ -72,4 +72,17 @@ test('dirty means the body differs; the catalogue and the status do not count', 
     assert.equal(isDirty(saved, { ...doc(), catalogue: [] }), false);
     assert.equal(isDirty(saved, setBannerText(doc(), 'en', 'title', 'Other')), true);
     assert.equal('catalogue' in toBody(saved), false);
+});
+
+test('theme and accent are part of the style, and changing them makes the document dirty', () => {
+    const next = setStyle(setStyle(doc(), 'theme', 'dark'), 'accent', '#1A56DB');
+    assert.equal(next.policy?.style.theme, 'dark');
+    assert.equal(next.policy?.style.accent, '#1A56DB');
+    assert.equal(isDirty(doc(), next), true);
+});
+
+test('the provider and the lifetime of a cookie are kept', () => {
+    const next = updateCookie(addCookie(doc(), '_pref'), 0, { provider: 'Mattcch', lifetime: '1 year' });
+    assert.equal(next.cookies[0].provider, 'Mattcch');
+    assert.equal(next.cookies[0].lifetime, '1 year');
 });

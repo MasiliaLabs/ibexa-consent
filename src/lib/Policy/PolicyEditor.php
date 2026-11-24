@@ -50,7 +50,7 @@ final class PolicyEditor
                 'status' => $policy->status,
                 'retentionDays' => $policy->retentionDays,
                 'cookieName' => $policy->cookieName,
-                'style' => $policy->style + ['position' => 'bottom', 'layout' => 'card'],
+                'style' => $policy->style + ['position' => 'bottom', 'layout' => 'card', 'theme' => 'light', 'accent' => ''],
             ],
             'texts' => $texts,
             'categories' => array_map(fn (CategoryRecord $c): array => [
@@ -81,10 +81,15 @@ final class PolicyEditor
         $this->em->wrapInTransaction(function () use ($id, $body, $policy): void {
             $policy->retentionDays = (int) $body['policy']['retentionDays'];
             $policy->cookieName = (string) $body['policy']['cookieName'];
-            $policy->style = [
+            $style = [
                 'position' => $body['policy']['style']['position'] ?? 'bottom',
                 'layout' => $body['policy']['style']['layout'] ?? 'card',
+                'theme' => $body['policy']['style']['theme'] ?? 'light',
             ];
+            if (($body['policy']['style']['accent'] ?? '') !== '') {
+                $style['accent'] = $body['policy']['style']['accent'];
+            }
+            $policy->style = $style;
             $policy->updatedAt = new \DateTimeImmutable();
 
             $this->clear($id, ['category' => CategoryRecord::class, 'cookie' => CookieRecord::class], [ServiceRecord::class]);

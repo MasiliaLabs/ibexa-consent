@@ -57,12 +57,19 @@ final class ConfigBuilderTest extends TestCase
 
             public function cookies(string $site): array
             {
-                return [new \Masilia\IbexaConsent\Persistence\Entity\CookieRecord($site, 'my_pref', 'preferences')];
+                $cookie = new \Masilia\IbexaConsent\Persistence\Entity\CookieRecord($site, 'my_pref', 'analytics', 'Mattcch', '1 year');
+                $cookie->id = 4;
+
+                return [$cookie];
             }
 
             public function translations(string $kind, string $ownerId): array
             {
-                return $kind === 'policy' ? DefaultPolicy::policyTexts() : DefaultPolicy::categoryTexts()['analytics'];
+                return match ($kind) {
+                    'policy' => DefaultPolicy::policyTexts(),
+                    'cookie' => ['en' => ['description' => 'Remembers the layout']],
+                    default => DefaultPolicy::categoryTexts()['analytics'],
+                };
             }
         };
 
@@ -79,6 +86,17 @@ final class ConfigBuilderTest extends TestCase
         self::assertSame('Mesure d’audience', $config['categories'][0]['name']);
         self::assertSame(3, $config['version']);
         self::assertSame('mattcch.org', $config['cookieDomain']);
+        self::assertSame('Conserve l’état de la visite', $config['categories'][0]['cookies'][1]['purpose']);
+        self::assertSame('2 ans', $config['categories'][0]['cookies'][1]['expiry']);
+        self::assertSame('Google Analytics 4', $config['categories'][0]['cookies'][1]['provider']);
+    }
+
+    public function testAHandDeclaredCookieIsListedUnderItsCategory(): void
+    {
+        $config = $this->builder('published')->build('mattcch');
+
+        $category = $config['categories'][0];
+        self::assertSame(['name' => 'my_pref', 'provider' => 'Mattcch', 'purpose' => 'Remembers the layout', 'expiry' => '1 year'], $category['cookies'][4]);
     }
 
     public function testTheServicesAreTheKnownOnesWithTheirCookies(): void
@@ -87,7 +105,7 @@ final class ConfigBuilderTest extends TestCase
 
         self::assertSame([
             ['id' => 'ga4', 'category' => 'analytics', 'cookies' => ['_ga', '_ga_*', '_gid', '_gat*']],
-            ['id' => 'cookie', 'category' => 'preferences', 'cookies' => ['my_pref']],
+            ['id' => 'cookie', 'category' => 'analytics', 'cookies' => ['my_pref']],
         ], $config['services']);
     }
 

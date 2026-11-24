@@ -442,6 +442,86 @@
         <target>Effacer</target>
         <note>key: ids.clear_btn.label</note>
       </trans-unit>
+      <trans-unit id="text.intro" resname="text.intro">
+        <source>Introduction of the panel</source>
+        <target>Introduction du panneau</target>
+        <note>key: text.intro</note>
+      </trans-unit>
+      <trans-unit id="text.required" resname="text.required">
+        <source>Badge “Required”</source>
+        <target>Badge « Obligatoire »</target>
+        <note>key: text.required</note>
+      </trans-unit>
+      <trans-unit id="text.overview" resname="text.overview">
+        <source>Name of the overview tab</source>
+        <target>Nom de l’onglet de vue d’ensemble</target>
+        <note>key: text.overview</note>
+      </trans-unit>
+      <trans-unit id="text.cookies_used" resname="text.cookies_used">
+        <source>Title of the cookies table</source>
+        <target>Titre du tableau des cookies</target>
+        <note>key: text.cookies_used</note>
+      </trans-unit>
+      <trans-unit id="text.col_name" resname="text.col_name">
+        <source>Column “Name”</source>
+        <target>Colonne « Nom »</target>
+        <note>key: text.col_name</note>
+      </trans-unit>
+      <trans-unit id="text.col_provider" resname="text.col_provider">
+        <source>Column “Provider”</source>
+        <target>Colonne « Fournisseur »</target>
+        <note>key: text.col_provider</note>
+      </trans-unit>
+      <trans-unit id="text.col_purpose" resname="text.col_purpose">
+        <source>Column “Purpose”</source>
+        <target>Colonne « Usage »</target>
+        <note>key: text.col_purpose</note>
+      </trans-unit>
+      <trans-unit id="text.col_expiry" resname="text.col_expiry">
+        <source>Column “Expiry”</source>
+        <target>Colonne « Durée »</target>
+        <note>key: text.col_expiry</note>
+      </trans-unit>
+      <trans-unit id="style.theme" resname="style.theme">
+        <source>Theme</source>
+        <target>Thème</target>
+        <note>key: style.theme</note>
+      </trans-unit>
+      <trans-unit id="theme.light" resname="theme.light">
+        <source>Light</source>
+        <target>Clair</target>
+        <note>key: theme.light</note>
+      </trans-unit>
+      <trans-unit id="theme.dark" resname="theme.dark">
+        <source>Dark</source>
+        <target>Sombre</target>
+        <note>key: theme.dark</note>
+      </trans-unit>
+      <trans-unit id="theme.auto" resname="theme.auto">
+        <source>Follows the visitor’s device</source>
+        <target>Selon l’appareil du visiteur</target>
+        <note>key: theme.auto</note>
+      </trans-unit>
+      <trans-unit id="style.accent" resname="style.accent">
+        <source>Accent colour</source>
+        <target>Couleur d’accent</target>
+        <note>key: style.accent</note>
+      </trans-unit>
+      <trans-unit id="style.accent.hint" resname="style.accent.hint">
+        <source>#RRGGBB. Empty keeps the colour of the theme.</source>
+        <target>#RRGGBB. Vide : la couleur du thème est conservée.</target>
+        <note>key: style.accent.hint</note>
+      </trans-unit>
+      <trans-unit id="ck.provider" resname="ck.provider">
+        <source>Provider</source>
+        <target>Fournisseur</target>
+        <note>key: ck.provider</note>
+      </trans-unit>
+      <trans-unit id="ck.lifetime" resname="ck.lifetime">
+        <source>Lifetime</source>
+        <target>Durée</target>
+        <note>key: ck.lifetime</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

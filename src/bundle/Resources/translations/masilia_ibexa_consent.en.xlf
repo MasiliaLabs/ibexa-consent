@@ -442,6 +442,86 @@
         <target>Clear</target>
         <note>key: ids.clear_btn.label</note>
       </trans-unit>
+      <trans-unit id="text.intro" resname="text.intro">
+        <source>Introduction of the panel</source>
+        <target>Introduction of the panel</target>
+        <note>key: text.intro</note>
+      </trans-unit>
+      <trans-unit id="text.required" resname="text.required">
+        <source>Badge “Required”</source>
+        <target>Badge “Required”</target>
+        <note>key: text.required</note>
+      </trans-unit>
+      <trans-unit id="text.overview" resname="text.overview">
+        <source>Name of the overview tab</source>
+        <target>Name of the overview tab</target>
+        <note>key: text.overview</note>
+      </trans-unit>
+      <trans-unit id="text.cookies_used" resname="text.cookies_used">
+        <source>Title of the cookies table</source>
+        <target>Title of the cookies table</target>
+        <note>key: text.cookies_used</note>
+      </trans-unit>
+      <trans-unit id="text.col_name" resname="text.col_name">
+        <source>Column “Name”</source>
+        <target>Column “Name”</target>
+        <note>key: text.col_name</note>
+      </trans-unit>
+      <trans-unit id="text.col_provider" resname="text.col_provider">
+        <source>Column “Provider”</source>
+        <target>Column “Provider”</target>
+        <note>key: text.col_provider</note>
+      </trans-unit>
+      <trans-unit id="text.col_purpose" resname="text.col_purpose">
+        <source>Column “Purpose”</source>
+        <target>Column “Purpose”</target>
+        <note>key: text.col_purpose</note>
+      </trans-unit>
+      <trans-unit id="text.col_expiry" resname="text.col_expiry">
+        <source>Column “Expiry”</source>
+        <target>Column “Expiry”</target>
+        <note>key: text.col_expiry</note>
+      </trans-unit>
+      <trans-unit id="style.theme" resname="style.theme">
+        <source>Theme</source>
+        <target>Theme</target>
+        <note>key: style.theme</note>
+      </trans-unit>
+      <trans-unit id="theme.light" resname="theme.light">
+        <source>Light</source>
+        <target>Light</target>
+        <note>key: theme.light</note>
+      </trans-unit>
+      <trans-unit id="theme.dark" resname="theme.dark">
+        <source>Dark</source>
+        <target>Dark</target>
+        <note>key: theme.dark</note>
+      </trans-unit>
+      <trans-unit id="theme.auto" resname="theme.auto">
+        <source>Follows the visitor’s device</source>
+        <target>Follows the visitor’s device</target>
+        <note>key: theme.auto</note>
+      </trans-unit>
+      <trans-unit id="style.accent" resname="style.accent">
+        <source>Accent colour</source>
+        <target>Accent colour</target>
+        <note>key: style.accent</note>
+      </trans-unit>
+      <trans-unit id="style.accent.hint" resname="style.accent.hint">
+        <source>#RRGGBB. Empty keeps the colour of the theme.</source>
+        <target>#RRGGBB. Empty keeps the colour of the theme.</target>
+        <note>key: style.accent.hint</note>
+      </trans-unit>
+      <trans-unit id="ck.provider" resname="ck.provider">
+        <source>Provider</source>
+        <target>Provider</target>
+        <note>key: ck.provider</note>
+      </trans-unit>
+      <trans-unit id="ck.lifetime" resname="ck.lifetime">
+        <source>Lifetime</source>
+        <target>Lifetime</target>
+        <note>key: ck.lifetime</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

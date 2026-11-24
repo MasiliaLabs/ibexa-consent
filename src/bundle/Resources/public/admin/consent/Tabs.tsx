@@ -7,7 +7,7 @@ import { messageFor } from '@masilia-admin-kit/http';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { Notice } from '@masilia-admin-kit/Notice';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, LAYOUTS, POSITIONS, removeCategory, removeCookie, removeService, setBannerText,
+    addCategory, addCookie, addService, canRemoveCategory, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setPolicyField, setServiceSetting, setStyle, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
@@ -21,7 +21,8 @@ export interface TabProps {
     onChange: (doc: SiteDocument) => void;
 }
 
-const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close'] as const;
+const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
+const REQUIRED_KEYS: readonly string[] = ['title', 'text', 'accept', 'reject'];
 
 export function BannerTab({ doc, language, problems, disabled, onChange }: TabProps): React.ReactElement {
     const texts = doc.texts[language] ?? {};
@@ -34,7 +35,7 @@ export function BannerTab({ doc, language, problems, disabled, onChange }: TabPr
                     label={t(`text.${key}`)}
                     value={texts[key] ?? ''}
                     disabled={disabled}
-                    required={key !== 'customize' && key !== 'save' && key !== 'manage' && key !== 'close'}
+                    required={REQUIRED_KEYS.includes(key)}
                     error={messageFor(problems, `texts.${language}.${key}`)}
                     onChange={(value) => onChange(setBannerText(doc, language, key, value))}
                 />
@@ -182,6 +183,8 @@ export function CookiesTab({ doc, language, problems, disabled, onChange }: TabP
                         error={messageFor(problems, `cookies.${index}.category`)}
                         onChange={(value) => onChange(updateCookie(doc, index, { category: value }))}
                     />
+                    <TextField label={t('ck.provider')} value={cookie.provider ?? ''} disabled={disabled} onChange={(value) => onChange(updateCookie(doc, index, { provider: value === '' ? null : value }))} />
+                    <TextField label={t('ck.lifetime')} value={cookie.lifetime ?? ''} disabled={disabled} onChange={(value) => onChange(updateCookie(doc, index, { lifetime: value === '' ? null : value }))} />
                     <TextField label={t('ck.description')} value={cookie.texts[language]?.description ?? ''} disabled={disabled} onChange={(value) => onChange(setCookieText(doc, index, language, value))} />
                     <button type="button" className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" disabled={disabled} onClick={() => onChange(removeCookie(doc, index))}>
                         {t('ck.remove', { name: cookie.pattern })}
@@ -221,6 +224,23 @@ export function StyleTab({ doc, problems, disabled, onChange }: TabProps): React
                 disabled={disabled}
                 error={messageFor(problems, 'policy.style.layout')}
                 onChange={(value) => onChange(setStyle(doc, 'layout', value))}
+            />
+            <DropdownField
+                label={t('style.theme')}
+                value={policy.style.theme}
+                options={THEMES.map((value) => ({ value, label: t(`theme.${value}`) }))}
+                disabled={disabled}
+                error={messageFor(problems, 'policy.style.theme')}
+                onChange={(value) => onChange(setStyle(doc, 'theme', value))}
+            />
+            <TextField
+                label={t('style.accent')}
+                value={policy.style.accent}
+                placeholder="#1A56DB"
+                hint={t('style.accent.hint')}
+                disabled={disabled}
+                error={messageFor(problems, 'policy.style.accent')}
+                onChange={(value) => onChange(setStyle(doc, 'accent', value))}
             />
             <TextField
                 label={t('style.retention')}

@@ -4,6 +4,7 @@ import type { ByLanguage, CategoryDto, CookieDto, ServiceDto, SiteDocument } fro
 
 export const POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'] as const;
 export const LAYOUTS = ['card', 'bar'] as const;
+export const THEMES = ['light', 'dark', 'auto'] as const;
 
 function withText(byLanguage: ByLanguage, language: string, key: string, value: string): ByLanguage {
     return { ...byLanguage, [language]: { ...(byLanguage[language] ?? {}), [key]: value } };
@@ -24,7 +25,7 @@ export function setPolicyField(doc: SiteDocument, field: 'retentionDays' | 'cook
     return { ...doc, policy };
 }
 
-export function setStyle(doc: SiteDocument, field: 'position' | 'layout', value: string): SiteDocument {
+export function setStyle(doc: SiteDocument, field: 'position' | 'layout' | 'theme' | 'accent', value: string): SiteDocument {
     return doc.policy === null ? doc : { ...doc, policy: { ...doc.policy, style: { ...doc.policy.style, [field]: value } } };
 }
 

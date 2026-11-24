@@ -90,6 +90,22 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'ids.dropdown.placeholder': 'Select an item',
     'ids.dropdown.search.placeholder': 'Search…',
     'ids.clear_btn.label': 'Clear',
+    'text.intro': 'Introduction of the panel',
+    'text.required': 'Badge “Required”',
+    'text.overview': 'Name of the overview tab',
+    'text.cookies_used': 'Title of the cookies table',
+    'text.col_name': 'Column “Name”',
+    'text.col_provider': 'Column “Provider”',
+    'text.col_purpose': 'Column “Purpose”',
+    'text.col_expiry': 'Column “Expiry”',
+    'style.theme': 'Theme',
+    'theme.light': 'Light',
+    'theme.dark': 'Dark',
+    'theme.auto': 'Follows the visitor’s device',
+    'style.accent': 'Accent colour',
+    'style.accent.hint': '#RRGGBB. Empty keeps the colour of the theme.',
+    'ck.provider': 'Provider',
+    'ck.lifetime': 'Lifetime',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

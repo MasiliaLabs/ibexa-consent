@@ -36,7 +36,7 @@ export interface PolicyDto {
     status: 'draft' | 'published';
     retentionDays: number;
     cookieName: string;
-    style: { position: string; layout: string };
+    style: { position: string; layout: string; theme: string; accent: string };
 }
 
 /** What the API gives for a site, and takes back (the catalogue, the status and the version are read-only). */

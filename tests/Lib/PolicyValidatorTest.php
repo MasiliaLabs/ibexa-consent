@@ -87,8 +87,19 @@ final class PolicyValidatorTest extends TestCase
         $body['cookies'][0]['category'] = 'nope';
         $body['policy']['retentionDays'] = 0;
         $body['policy']['style']['position'] = 'middle';
+        $body['policy']['style']['theme'] = 'neon';
+        $body['policy']['style']['accent'] = 'red; background:url(x)';
 
-        self::assertEqualsCanonicalizing(['categories.2.identifier', 'cookies.0.category', 'policy.retentionDays', 'policy.style.position'], $this->paths($body));
+        self::assertEqualsCanonicalizing(['categories.2.identifier', 'cookies.0.category', 'policy.retentionDays', 'policy.style.position', 'policy.style.theme', 'policy.style.accent'], $this->paths($body));
+    }
+
+    public function testAnAccentColourIsAHexValueOrEmpty(): void
+    {
+        $body = $this->valid();
+        $body['policy']['style'] += ['theme' => 'dark', 'accent' => '#1A56DB'];
+        self::assertSame([], $this->validator()->validate($body));
+        $body['policy']['style']['accent'] = '';
+        self::assertSame([], $this->validator()->validate($body));
     }
 
     public function testTheAddressIsTruncated(): void
