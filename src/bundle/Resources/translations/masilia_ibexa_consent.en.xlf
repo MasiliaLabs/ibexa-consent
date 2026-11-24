@@ -522,6 +522,21 @@
         <target>Lifetime</target>
         <note>key: ck.lifetime</note>
       </trans-unit>
+      <trans-unit id="cat.required.tag" resname="cat.required.tag">
+        <source>Always on</source>
+        <target>Always on</target>
+        <note>key: cat.required.tag</note>
+      </trans-unit>
+      <trans-unit id="svc.off" resname="svc.off">
+        <source>Off</source>
+        <target>Off</target>
+        <note>key: svc.off</note>
+      </trans-unit>
+      <trans-unit id="ck.untitled" resname="ck.untitled">
+        <source>Cookie</source>
+        <target>Cookie</target>
+        <note>key: ck.untitled</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

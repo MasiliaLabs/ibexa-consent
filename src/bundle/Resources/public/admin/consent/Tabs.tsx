@@ -5,7 +5,12 @@ import { DropdownField } from '@masilia-admin-kit/Dropdown';
 import { TextField } from '@masilia-admin-kit/Field';
 import { messageFor } from '@masilia-admin-kit/http';
 import type { FieldProblem } from '@masilia-admin-kit/http';
+import { IconButton } from '@masilia-admin-kit/IconButton';
+import { Button, Tag } from '@masilia-admin-kit/ids';
 import { Notice } from '@masilia-admin-kit/Notice';
+import { Section } from '@masilia-admin-kit/Section';
+import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
+import type { Column } from '@masilia-admin-kit/Table';
 import {
     addCategory, addCookie, addService, canRemoveCategory, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setPolicyField, setServiceSetting, setStyle, updateCookie, updateService,
@@ -24,11 +29,28 @@ export interface TabProps {
 const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
 const REQUIRED_KEYS: readonly string[] = ['title', 'text', 'accept', 'reject'];
 
+/** A section opens by itself when one of its fields has a problem to show. */
+function hasProblem(problems: FieldProblem[], prefix: string): boolean {
+    return problems.some((problem) => problem.path === prefix || problem.path.startsWith(`${prefix}.`));
+}
+
+/** The title of a section, as the AI settings page writes one: the name, tags, then a muted summary. */
+function Title({ name, children, summary }: { name: string; children?: React.ReactNode; summary?: string }): React.ReactElement {
+    return (
+        <span className="masilia-consent-title">
+            <strong>{name}</strong>
+            {children}
+            {summary !== undefined && summary !== '' ? <span className="masilia-consent-muted">{summary}</span> : null}
+        </span>
+    );
+}
+
 export function BannerTab({ doc, language, problems, disabled, onChange }: TabProps): React.ReactElement {
     const texts = doc.texts[language] ?? {};
 
     return (
         <div className="masilia-consent-form">
+            <TableHeader plain headline={t('tab.banner')} />
             {BANNER_KEYS.map((key) => (
                 <TextField
                     key={`${language}-${key}`}
@@ -49,13 +71,41 @@ export function CategoriesTab({ doc, language, problems, disabled, onChange }: T
 
     return (
         <div className="masilia-consent-form">
+            <TableHeader
+                headline={t('tab.categories')}
+                count={doc.categories.length}
+                actions={(
+                    <>
+                        <input
+                            className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
+                            value={name}
+                            placeholder={t('cat.add.placeholder')}
+                            aria-label={t('cat.add')}
+                            disabled={disabled}
+                            onChange={(event) => setName(event.target.value)}
+                        />
+                        <Button type="secondary" size="small" icon="add" disabled={disabled || name.trim() === ''} onClick={() => { onChange(addCategory(doc, language, name.trim())); setName(''); }}>
+                            {t('cat.add')}
+                        </Button>
+                    </>
+                )}
+            />
             {doc.categories.map((category, index) => {
                 const texts = category.texts[language] ?? {};
+                const label = texts.name ?? category.identifier;
                 const removable = canRemoveCategory(doc, category.identifier);
 
                 return (
-                    <fieldset className="masilia-consent-card" key={category.identifier}>
-                        <legend><code>{category.identifier}</code></legend>
+                    <Section
+                        key={category.identifier}
+                        open={hasProblem(problems, `categories.${index}`)}
+                        title={(
+                            <Title name={label} summary={category.identifier}>
+                                {category.required ? <Tag type="info" size="small">{t('cat.required.tag')}</Tag> : null}
+                                {!category.required && category.defaultEnabled ? <Tag type="neutral" size="small">{t('cat.default')}</Tag> : null}
+                            </Title>
+                        )}
+                    >
                         <TextField
                             label={t('cat.name')}
                             value={texts.name ?? ''}
@@ -77,30 +127,13 @@ export function CategoriesTab({ doc, language, problems, disabled, onChange }: T
                             onChange={(value) => onChange(setCategoryDefault(doc, category.identifier, value))}
                         />
                         {!category.required ? (
-                            <button
-                                type="button"
-                                className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small"
-                                disabled={disabled || !removable}
-                                title={removable ? undefined : t('cat.in_use')}
-                                onClick={() => onChange(removeCategory(doc, category.identifier))}
-                            >
-                                {t('cat.remove', { name: texts.name ?? category.identifier })}
-                            </button>
+                            <div className="masilia-consent-row-actions">
+                                <IconButton icon="trash" label={removable ? t('cat.remove', { name: label }) : t('cat.in_use')} disabled={disabled || !removable} onClick={() => onChange(removeCategory(doc, category.identifier))} />
+                            </div>
                         ) : null}
-                    </fieldset>
+                    </Section>
                 );
             })}
-            <div className="masilia-consent-add">
-                <TextField label={t('cat.add')} value={name} placeholder={t('cat.add.placeholder')} disabled={disabled} onChange={setName} />
-                <button
-                    type="button"
-                    className="btn ibexa-btn ibexa-btn--secondary"
-                    disabled={disabled || name.trim() === ''}
-                    onClick={() => { onChange(addCategory(doc, language, name.trim())); setName(''); }}
-                >
-                    {t('cat.add')}
-                </button>
-            </div>
         </div>
     );
 }
@@ -112,13 +145,35 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
 
     return (
         <div className="masilia-consent-form">
+            <TableHeader
+                headline={t('tab.services')}
+                count={doc.services.length}
+                actions={available.length > 0 ? (
+                    <>
+                        <DropdownField label={t('svc.add')} hideLabel value={choice} options={available.map((entry) => ({ value: entry.identifier, label: entry.label }))} emptyLabel={t('svc.choose')} disabled={disabled} onChange={setChoice} />
+                        <Button type="secondary" size="small" icon="add" disabled={disabled || choice === ''} onClick={() => { onChange(addService(doc, choice)); setChoice(''); }}>
+                            {t('svc.add')}
+                        </Button>
+                    </>
+                ) : undefined}
+            />
             {doc.services.length === 0 ? <Notice>{t('svc.none')}</Notice> : null}
             {doc.services.map((service, index) => {
                 const entry = doc.catalogue.find((c) => c.identifier === service.provider);
+                const label = entry?.label ?? service.provider;
+                const category = categories.find((c) => c.value === service.category)?.label ?? service.category;
 
                 return (
-                    <fieldset className="masilia-consent-card" key={service.provider}>
-                        <legend>{entry?.label ?? service.provider}</legend>
+                    <Section
+                        key={service.provider}
+                        open={hasProblem(problems, `services.${index}`)}
+                        title={(
+                            <Title name={label} summary={entry !== undefined && entry.cookies.length > 0 ? t('svc.cookies', { list: entry.cookies.join(', ') }) : ''}>
+                                <Tag type="neutral" size="small">{category}</Tag>
+                                {!service.enabled ? <Tag type="warning" size="small">{t('svc.off')}</Tag> : null}
+                            </Title>
+                        )}
+                    >
                         <CheckboxField label={t('svc.enabled')} checked={service.enabled} disabled={disabled} onChange={(value) => onChange(updateService(doc, service.provider, { enabled: value }))} />
                         <DropdownField
                             label={t('svc.category')}
@@ -139,28 +194,12 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
                                 onChange={(value) => onChange(setServiceSetting(doc, service.provider, name, value))}
                             />
                         ))}
-                        {entry !== undefined && entry.cookies.length > 0 ? <p className="masilia-consent-muted">{t('svc.cookies', { list: entry.cookies.join(', ') })}</p> : null}
-                        <button type="button" className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" disabled={disabled} onClick={() => onChange(removeService(doc, service.provider))}>
-                            {t('svc.remove', { name: entry?.label ?? service.provider })}
-                        </button>
-                    </fieldset>
+                        <div className="masilia-consent-row-actions">
+                            <IconButton icon="trash" label={t('svc.remove', { name: label })} disabled={disabled} onClick={() => onChange(removeService(doc, service.provider))} />
+                        </div>
+                    </Section>
                 );
             })}
-            {available.length > 0 ? (
-                <div className="masilia-consent-add">
-                    <DropdownField
-                        label={t('svc.add')}
-                        value={choice}
-                        options={available.map((entry) => ({ value: entry.identifier, label: entry.label }))}
-                        emptyLabel={t('svc.choose')}
-                        disabled={disabled}
-                        onChange={setChoice}
-                    />
-                    <button type="button" className="btn ibexa-btn ibexa-btn--secondary" disabled={disabled || choice === ''} onClick={() => { onChange(addService(doc, choice)); setChoice(''); }}>
-                        {t('svc.add')}
-                    </button>
-                </div>
-            ) : null}
         </div>
     );
 }
@@ -171,10 +210,36 @@ export function CookiesTab({ doc, language, problems, disabled, onChange }: TabP
 
     return (
         <div className="masilia-consent-form">
+            <TableHeader
+                headline={t('tab.cookies')}
+                count={doc.cookies.length}
+                actions={(
+                    <>
+                        <input
+                            className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
+                            value={pattern}
+                            placeholder={t('ck.add.placeholder')}
+                            aria-label={t('ck.add')}
+                            disabled={disabled}
+                            onChange={(event) => setPattern(event.target.value)}
+                        />
+                        <Button type="secondary" size="small" icon="add" disabled={disabled || pattern.trim() === ''} onClick={() => { onChange(addCookie(doc, pattern)); setPattern(''); }}>
+                            {t('ck.add')}
+                        </Button>
+                    </>
+                )}
+            />
             {doc.cookies.length === 0 ? <Notice>{t('ck.empty')}</Notice> : null}
             {doc.cookies.map((cookie, index) => (
-                <fieldset className="masilia-consent-card" key={cookie.pattern}>
-                    <legend><code>{cookie.pattern}</code></legend>
+                <Section
+                    key={cookie.pattern}
+                    open={hasProblem(problems, `cookies.${index}`)}
+                    title={(
+                        <Title name={cookie.pattern} summary={[cookie.provider, cookie.lifetime].filter(Boolean).join(' · ')}>
+                            <Tag type="neutral" size="small">{categories.find((c) => c.value === cookie.category)?.label ?? cookie.category}</Tag>
+                        </Title>
+                    )}
+                >
                     <DropdownField
                         label={t('ck.category')}
                         value={cookie.category}
@@ -186,17 +251,11 @@ export function CookiesTab({ doc, language, problems, disabled, onChange }: TabP
                     <TextField label={t('ck.provider')} value={cookie.provider ?? ''} disabled={disabled} onChange={(value) => onChange(updateCookie(doc, index, { provider: value === '' ? null : value }))} />
                     <TextField label={t('ck.lifetime')} value={cookie.lifetime ?? ''} disabled={disabled} onChange={(value) => onChange(updateCookie(doc, index, { lifetime: value === '' ? null : value }))} />
                     <TextField label={t('ck.description')} value={cookie.texts[language]?.description ?? ''} disabled={disabled} onChange={(value) => onChange(setCookieText(doc, index, language, value))} />
-                    <button type="button" className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" disabled={disabled} onClick={() => onChange(removeCookie(doc, index))}>
-                        {t('ck.remove', { name: cookie.pattern })}
-                    </button>
-                </fieldset>
+                    <div className="masilia-consent-row-actions">
+                        <IconButton icon="trash" label={t('ck.remove', { name: cookie.pattern })} disabled={disabled} onClick={() => onChange(removeCookie(doc, index))} />
+                    </div>
+                </Section>
             ))}
-            <div className="masilia-consent-add">
-                <TextField label={t('ck.add')} value={pattern} placeholder={t('ck.add.placeholder')} disabled={disabled} error={messageFor(problems, `cookies.${doc.cookies.length}.pattern`)} onChange={setPattern} />
-                <button type="button" className="btn ibexa-btn ibexa-btn--secondary" disabled={disabled || pattern.trim() === ''} onClick={() => { onChange(addCookie(doc, pattern)); setPattern(''); }}>
-                    {t('ck.add')}
-                </button>
-            </div>
         </div>
     );
 }
@@ -209,6 +268,7 @@ export function StyleTab({ doc, problems, disabled, onChange }: TabProps): React
 
     return (
         <div className="masilia-consent-form">
+            <TableHeader plain headline={t('tab.style')} notice={t('style.theme_hint')} />
             <DropdownField
                 label={t('style.position')}
                 value={policy.style.position}
@@ -260,38 +320,33 @@ export function StyleTab({ doc, problems, disabled, onChange }: TabProps): React
                 error={messageFor(problems, 'policy.cookieName')}
                 onChange={(value) => onChange(setPolicyField(doc, 'cookieName', value))}
             />
-            <Notice>{t('style.theme_hint')}</Notice>
         </div>
     );
 }
 
 export function LogTab({ entries }: { entries: LogEntry[] | null }): React.ReactElement {
-    if (entries === null || entries.length === 0) {
-        return <Notice role="status">{entries === null ? t('ui.loading') : t('log.empty')}</Notice>;
-    }
+    const columns: Column<LogEntry>[] = [
+        { key: 'date', header: t('log.date'), render: (entry) => new Date(entry.date).toLocaleString() },
+        { key: 'siteaccess', header: t('log.siteaccess'), render: (entry) => entry.siteaccess },
+        { key: 'version', header: t('log.version'), render: (entry) => entry.version },
+        {
+            key: 'choices',
+            header: t('log.choices'),
+            render: (entry) => Object.entries(entry.choices).map(([id, value]) => (
+                <Tag key={id} type={value ? 'success' : 'neutral'} size="small">{`${id}: ${value ? t('log.accepted') : t('log.refused')}`}</Tag>
+            )),
+        },
+        { key: 'ip', header: t('log.ip'), render: (entry) => entry.ip ?? '' },
+    ];
 
     return (
-        <table className="table ibexa-table masilia-consent-log">
-            <thead>
-                <tr>
-                    <th>{t('log.date')}</th>
-                    <th>{t('log.siteaccess')}</th>
-                    <th>{t('log.version')}</th>
-                    <th>{t('log.choices')}</th>
-                    <th>{t('log.ip')}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {entries.map((entry, index) => (
-                    <tr key={`${entry.date}-${index}`}>
-                        <td>{new Date(entry.date).toLocaleString()}</td>
-                        <td>{entry.siteaccess}</td>
-                        <td>{entry.version}</td>
-                        <td>{Object.entries(entry.choices).map(([id, value]) => `${id}: ${value ? t('log.accepted') : t('log.refused')}`).join(', ')}</td>
-                        <td>{entry.ip ?? ''}</td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+        <div className="masilia-consent-form masilia-consent-form--wide">
+            <TableHeader headline={t('tab.log')} count={entries?.length} />
+            {entries === null ? (
+                <Notice role="status">{t('ui.loading')}</Notice>
+            ) : (
+                <DataTable columns={columns} rows={entries} rowKey={(entry) => `${entry.date}-${entry.siteaccess}-${entry.ip ?? ''}`} empty={{ info: t('log.empty') }} label={t('tab.log')} />
+            )}
+        </div>
     );
 }

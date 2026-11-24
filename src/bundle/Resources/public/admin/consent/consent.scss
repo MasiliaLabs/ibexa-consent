@@ -1,15 +1,20 @@
-// The cookies page. The components are the kit's (@masilia-admin-kit/kit); here is the layout of the page itself.
+// The cookies page, laid out as the AI settings page: the components are the kit's (@masilia-admin-kit/kit); only what has no
+// equivalent there is here.
 @use '@masilia-admin-kit/kit';
 @use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
 @use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
 
-.masilia-consent-react {
-    display: flex;
-    flex-direction: column;
-    gap: calculateRem(16px);
-    padding: calculateRem(8px) 0 calculateRem(32px);
-    color: ibexa.$ibexa-color-dark;
-    font-size: ibexa.$ibexa-text-font-size;
+// The title of a section: the name, its tags, then a muted summary
+.masilia-consent-title {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calculateRem(8px);
+}
+
+.masilia-consent-muted {
+    color: ibexa.$ibexa-color-dark-400;
+    font-size: ibexa.$ibexa-text-font-size-small;
 }
 
 .masilia-consent-language {
@@ -17,8 +22,7 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: calculateRem(16px);
-
-    .masilia-kit-field { margin-bottom: 0; }
+    margin: calculateRem(16px) 0;
 }
 
 .masilia-consent-form {
@@ -26,57 +30,18 @@
     flex-direction: column;
     gap: calculateRem(16px);
     max-width: calculateRem(720px);
-    padding-top: calculateRem(16px);
-}
 
-.masilia-consent-card {
-    display: flex;
-    flex-direction: column;
-    gap: calculateRem(8px);
-    margin: 0;
-    padding: calculateRem(16px) 0 0;
-    border: 0;
-    border-top: 1px solid ibexa.$ibexa-color-light;
-
-    legend {
-        float: none;
-        width: auto;
-        padding: 0;
-        margin: 0 0 calculateRem(8px);
-        font-size: ibexa.$ibexa-text-font-size;
-        font-weight: 600;
+    &--wide {
+        max-width: none;
     }
 }
 
-// The page is already a card (.ibexa-container): the tabs do not draw a second one around the form.
-.masilia-consent-react {
-    .ibexa-tab-content {
-        margin: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        overflow: visible;
-        background: transparent;
-    }
-
-    .ibexa-tab-content__pane {
-        padding: calculateRem(8px) 0 0;
-    }
+// A text field in the actions of a table header ("add a category")
+.masilia-consent-inline-input {
+    width: calculateRem(240px);
 }
 
-.masilia-consent-add {
+.masilia-consent-row-actions {
     display: flex;
-    align-items: flex-end;
-    gap: calculateRem(16px);
-}
-
-.masilia-consent-actions {
-    display: flex;
-    gap: calculateRem(16px);
-}
-
-.masilia-consent-muted,
-.masilia-consent-status {
-    margin: 0;
-    color: ibexa.$ibexa-color-dark-400;
+    justify-content: flex-end;
 }

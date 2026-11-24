@@ -106,6 +106,9 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'style.accent.hint': '#RRGGBB. Empty keeps the colour of the theme.',
     'ck.provider': 'Provider',
     'ck.lifetime': 'Lifetime',
+    'cat.required.tag': 'Always on',
+    'svc.off': 'Off',
+    'ck.untitled': 'Cookie',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

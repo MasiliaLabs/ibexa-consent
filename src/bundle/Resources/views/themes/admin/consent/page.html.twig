@@ -22,11 +22,7 @@
 {% endblock %}
 
 {% block content %}
-    {# The container of the admin pages (the width, the margins and the card of every list of the admin), then the React application:
-       it loads its data from the JSON API. #}
-    <section class="container ibexa-container">
-        <div id="masilia-consent-root" data-api="{{ path('masilia.ibexa_consent.api.sites') }}"></div>
-    </section>
+    <div id="masilia-consent-root" data-api="{{ path('masilia.ibexa_consent.api.sites') }}"></div>
 {% endblock %}
 
 {% block javascripts %}

@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { AssetsProvider, TranslatorProvider } from '@masilia-admin-kit/ids';
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { DropdownField } from '@masilia-admin-kit/Dropdown';
 import { TextField } from '@masilia-admin-kit/Field';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { iconPath } from '@masilia-admin-kit/icons';
+import { AssetsProvider, Button, Tag, TranslatorProvider } from '@masilia-admin-kit/ids';
 import { notify } from '@masilia-admin-kit/notify';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
+import { TableHeader } from '@masilia-admin-kit/Table';
 import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
 import { addLanguage, isDirty } from './doc';
@@ -21,7 +22,10 @@ interface ConsentAppProps {
     sitesUrl: string;
 }
 
-/** The cookies page: pick a site among the ones of this admin, edit its policy by tab, save, publish. */
+/**
+ * The cookies page, laid out as the AI settings page: a header with the state of the policy and its actions, then the tabs (the one
+ * card of the page), whose repeated items are sections. An editor picks a site among the ones of this admin.
+ */
 export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), apiBase(sitesUrl)), [sitesUrl]);
     const [sites, setSites] = useState<SitesData | null>(null);
@@ -89,7 +93,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
         return <p role="status"><Spinner label={t('ui.loading')} /> {t('ui.loading')}</p>;
     }
     if (failed || sites === null) {
-        return <p className="ibexa-alert ibexa-alert--error" role="alert">{t('ui.load_failed')}</p>;
+        return <div className="ibexa-alert ibexa-alert--error" role="alert">{t('ui.load_failed')}</div>;
     }
     if (sites.sites.length === 0) {
         return <Notice>{t('ui.no_sites')}</Notice>;
@@ -98,96 +102,96 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const canManage = sites.canManage;
     const dirty = isDirty(saved, doc);
     const policy = doc?.policy ?? null;
+    const siteName = doc?.site.name ?? sites.sites[0].name;
     const tabProps = doc === null ? null : { doc, language, problems, disabled: !canManage || busy, onChange: setDoc };
+
+    const state = policy === null
+        ? null
+        : policy.status === 'published'
+            ? <Tag type="success" size="small">{t('status.published', { version: policy.version })}</Tag>
+            : <Tag type="warning" size="small">{t('status.draft')}</Tag>;
 
     return (
         <TranslatorProvider value={{ trans: (id) => t(id) }}>
             <AssetsProvider value={{ getIconPath: iconPath }}>
-                <div className="masilia-consent-react">
-                    <Notice>{t('ui.intro')}</Notice>
-                    {sites.sites.length > 1 ? (
-                        <DropdownField label={t('site.label')} value={siteId} options={sites.sites.map((s) => ({ value: s.identifier, label: s.name }))} onChange={setSiteId} />
-                    ) : (
-                        <p><strong>{sites.sites[0].name}</strong></p>
-                    )}
-                    {doc !== null && !doc.exists ? (
-                        <div className="masilia-consent-empty">
-                            <Notice role="status">{t('policy.none')}</Notice>
-                            {canManage ? (
-                                <button type="button" className="btn ibexa-btn ibexa-btn--primary" disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>
-                                    {t('policy.create')}
-                                </button>
-                            ) : null}
-                        </div>
-                    ) : null}
-                    {doc !== null && doc.exists && policy !== null && tabProps !== null ? (
-                        <>
-                            <p className="masilia-consent-status" role="status">
-                                {policy.status === 'published' ? t('status.published', { version: policy.version }) : t('status.draft')}
-                                {dirty ? ` · ${t('action.unsaved')}` : ''}
-                            </p>
-                            <div className="masilia-consent-language">
-                                <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((l) => ({ value: l, label: l }))} onChange={setLanguage} />
-                                {canManage && !adding ? (
-                                    <button type="button" className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" onClick={() => setAdding(true)}>
-                                        {t('lang.add')}
-                                    </button>
+                {sites.sites.length > 1 ? (
+                    <DropdownField label={t('site.label')} value={siteId} options={sites.sites.map((s) => ({ value: s.identifier, label: s.name }))} onChange={setSiteId} />
+                ) : null}
+                <section aria-label={siteName}>
+                    <TableHeader
+                        plain
+                        headline={siteName}
+                        notice={dirty ? `${t('ui.intro')} · ${t('action.unsaved')}` : t('ui.intro')}
+                        actions={(
+                            <>
+                                {state}
+                                {canManage && doc !== null && !doc.exists ? (
+                                    <Button type="primary" size="small" disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>{t('policy.create')}</Button>
                                 ) : null}
-                                {canManage && adding ? (
+                                {canManage && doc !== null && doc.exists ? (
                                     <>
-                                        <TextField label={t('lang.add')} value={newLanguage} hint={t('lang.add.hint')} autoFocus onChange={setNewLanguage} />
-                                        <button
-                                            type="button"
-                                            className="btn ibexa-btn ibexa-btn--secondary"
-                                            disabled={!/^[a-z]{2,3}$/.test(newLanguage)}
-                                            onClick={() => { setDoc(addLanguage(doc, newLanguage)); setLanguage(newLanguage); setNewLanguage(''); setAdding(false); }}
-                                        >
-                                            {t('lang.add')}
-                                        </button>
-                                        <button type="button" className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" onClick={() => { setAdding(false); setNewLanguage(''); }}>
-                                            {t('action.cancel')}
-                                        </button>
+                                        <Button type="secondary" size="small" disabled={busy || !dirty} onClick={() => doc !== null && void run(() => api.save(doc), t('flash.saved'))}>
+                                            {busy ? t('action.saving') : t('action.save')}
+                                        </Button>
+                                        <Button type="primary" size="small" disabled={busy || dirty} title={dirty ? t('publish.unsaved') : undefined} onClick={() => setConfirming(true)}>
+                                            {t('action.publish')}
+                                        </Button>
                                     </>
                                 ) : null}
-                            </div>
-                            <Tabs
-                                label={t('tab.label')}
-                                active={tab}
-                                onChange={setTab}
-                                tabs={[
-                                    { id: 'banner', label: t('tab.banner'), content: <BannerTab {...tabProps} /> },
-                                    { id: 'categories', label: t('tab.categories'), content: <CategoriesTab {...tabProps} /> },
-                                    { id: 'services', label: t('tab.services'), content: <ServicesTab {...tabProps} /> },
-                                    { id: 'cookies', label: t('tab.cookies'), content: <CookiesTab {...tabProps} /> },
-                                    { id: 'style', label: t('tab.style'), content: <StyleTab {...tabProps} /> },
-                                    { id: 'log', label: t('tab.log'), content: <LogTab entries={entries} /> },
-                                ]}
-                            />
-                            {canManage ? (
-                                <div className="masilia-consent-actions">
-                                    <button type="button" className="btn ibexa-btn ibexa-btn--primary" disabled={busy || !dirty} onClick={() => void run(() => api.save(doc), t('flash.saved'))}>
-                                        {busy ? t('action.saving') : t('action.save')}
-                                    </button>
-                                    <button type="button" className="btn ibexa-btn ibexa-btn--secondary" disabled={busy || dirty} title={dirty ? t('publish.unsaved') : undefined} onClick={() => setConfirming(true)}>
-                                        {t('action.publish')}
-                                    </button>
-                                </div>
+                            </>
+                        )}
+                    />
+                    {doc !== null && !doc.exists ? <Notice role="status">{t('policy.none')}</Notice> : null}
+                </section>
+                {doc !== null && doc.exists && tabProps !== null ? (
+                    <>
+                        <div className="masilia-consent-language">
+                            <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((l) => ({ value: l, label: l }))} onChange={setLanguage} />
+                            {canManage && !adding ? (
+                                <Button type="tertiary" size="small" icon="add" onClick={() => setAdding(true)}>{t('lang.add')}</Button>
                             ) : null}
-                        </>
-                    ) : null}
-                    {confirming ? (
-                        <ConfirmDialog
-                            title={t('publish.title')}
-                            confirmLabel={t('action.publish')}
-                            cancelLabel={t('action.cancel')}
-                            busy={busy}
-                            onCancel={() => setConfirming(false)}
-                            onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published')); }}
-                        >
-                            {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
-                        </ConfirmDialog>
-                    ) : null}
-                </div>
+                            {canManage && adding ? (
+                                <>
+                                    <TextField label={t('lang.add')} value={newLanguage} hint={t('lang.add.hint')} autoFocus onChange={setNewLanguage} />
+                                    <Button
+                                        type="secondary"
+                                        size="small"
+                                        disabled={!/^[a-z]{2,3}$/.test(newLanguage)}
+                                        onClick={() => { setDoc(addLanguage(doc, newLanguage)); setLanguage(newLanguage); setNewLanguage(''); setAdding(false); }}
+                                    >
+                                        {t('lang.add')}
+                                    </Button>
+                                    <Button type="tertiary" size="small" onClick={() => { setAdding(false); setNewLanguage(''); }}>{t('action.cancel')}</Button>
+                                </>
+                            ) : null}
+                        </div>
+                        <Tabs
+                            label={t('tab.label')}
+                            active={tab}
+                            onChange={setTab}
+                            tabs={[
+                                { id: 'banner', label: t('tab.banner'), content: <BannerTab {...tabProps} /> },
+                                { id: 'categories', label: t('tab.categories'), content: <CategoriesTab {...tabProps} /> },
+                                { id: 'services', label: t('tab.services'), content: <ServicesTab {...tabProps} /> },
+                                { id: 'cookies', label: t('tab.cookies'), content: <CookiesTab {...tabProps} /> },
+                                { id: 'style', label: t('tab.style'), content: <StyleTab {...tabProps} /> },
+                                { id: 'log', label: t('tab.log'), content: <LogTab entries={entries} /> },
+                            ]}
+                        />
+                    </>
+                ) : null}
+                {confirming ? (
+                    <ConfirmDialog
+                        title={t('publish.title')}
+                        confirmLabel={t('action.publish')}
+                        cancelLabel={t('action.cancel')}
+                        busy={busy}
+                        onCancel={() => setConfirming(false)}
+                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published')); }}
+                    >
+                        {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
+                    </ConfirmDialog>
+                ) : null}
             </AssetsProvider>
         </TranslatorProvider>
     );
