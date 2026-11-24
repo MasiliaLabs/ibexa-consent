@@ -17,6 +17,8 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: calculateRem(16px);
+
+    .masilia-kit-field { margin-bottom: 0; }
 }
 
 .masilia-consent-form {
@@ -31,16 +33,34 @@
     display: flex;
     flex-direction: column;
     gap: calculateRem(8px);
-    padding: calculateRem(16px);
-    border: 1px solid ibexa.$ibexa-color-light;
-    border-radius: calculateRem(8px);
+    margin: 0;
+    padding: calculateRem(16px) 0 0;
+    border: 0;
+    border-top: 1px solid ibexa.$ibexa-color-light;
 
     legend {
         float: none;
         width: auto;
-        padding: 0 calculateRem(8px);
+        padding: 0;
+        margin: 0 0 calculateRem(8px);
         font-size: ibexa.$ibexa-text-font-size;
         font-weight: 600;
+    }
+}
+
+// The page is already a card (.ibexa-container): the tabs do not draw a second one around the form.
+.masilia-consent-react {
+    .ibexa-tab-content {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+        background: transparent;
+    }
+
+    .ibexa-tab-content__pane {
+        padding: calculateRem(8px) 0 0;
     }
 }
 
