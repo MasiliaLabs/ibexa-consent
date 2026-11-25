@@ -1,7 +1,0 @@
-{# The mount point of the cookie consent (React, see public/front/index.jsx). The banner and the panel are drawn by the script from the
-   configuration printed just before; this markup only carries the style of the policy. A design overrides this file as
-   @ibexadesign/masilia_consent/banner.html.twig to change those attributes. #}
-{% set accent = config.style.accent|default('') %}
-<div id="masilia-consent-root" class="masilia-consent"
-     data-position="{{ config.style.position|default('bottom') }}" data-layout="{{ config.style.layout|default('card') }}" data-theme="{{ config.style.theme|default('light') }}"
-     {% if accent matches '/^#[0-9a-fA-F]{6}$/' %}style="--mc-accent: {{ accent }}"{% endif %}></div>

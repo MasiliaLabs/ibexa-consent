@@ -1,0 +1,43 @@
+{
+    "site": "mattcch_group",
+    "siteaccess": "mattcch",
+    "version": 2,
+    "cookieName": "masilia_consent",
+    "retentionDays": 180,
+    "cookieDomain": null,
+    "language": "en",
+    "dir": "ltr",
+    "texts": {
+        "title": "We value your privacy",
+        "text": "We use cookies to make this site work.",
+        "accept": "Accept all",
+        "reject": "Reject all",
+        "customize": "Customize",
+        "save": "Save my choices",
+        "manage": "Manage cookies",
+        "close": "Close",
+        "intro": "Choose the categories you allow.",
+        "required": "Required",
+        "overview": "Overview",
+        "cookies_used": "Cookies used",
+        "col_name": "Name",
+        "col_provider": "Provider",
+        "col_purpose": "Purpose",
+        "col_expiry": "Expiry"
+    },
+    "style": { "position": "bottom", "layout": "card", "theme": "dark", "accent": "#1A56DB" },
+    "categories": [
+        { "id": "necessary", "required": true, "default": true, "name": "Necessary", "description": "Needed for the site to work.", "cookies": [] },
+        {
+            "id": "analytics", "required": false, "default": false, "name": "Analytics", "description": "Helps us understand the use of the site.",
+            "cookies": [
+                { "name": "_ga", "provider": "Google Analytics 4", "purpose": "Tells visitors apart", "expiry": "2 years" },
+                { "name": "_ga_*", "provider": "Google Analytics 4", "purpose": "Keeps the state of the visit", "expiry": "2 years" }
+            ]
+        },
+        { "id": "marketing", "required": false, "default": false, "name": "Marketing", "description": "Advertising.", "cookies": [] }
+    ],
+    "services": [{ "id": "ga4", "category": "analytics", "cookies": ["_ga", "_ga_*"] }],
+    "logUrl": "/masilia/consent/log",
+    "preview": false
+}

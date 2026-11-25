@@ -1,23 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { activate, holdFrames, removeRefusedCookies, setConsentModeDefault, updateConsentMode } from './activate.js';
-import { buildCookie, isCurrent, parseCookie, readCookie, serializeCookie, withdrawn } from './core.mjs';
+import { sendLog } from '../services/consentApi';
+import { readChoices, readStored, writeChoices } from '../services/cookieStore';
+import { activate, holdFrames, removeRefusedCookies, setConsentModeDefault, updateConsentMode } from '../services/pageGate';
+import { withdrawn } from '../state/choices';
+import type { Choices, ConsentConfig } from '../types/consent.types';
+
+export interface ConsentState {
+    /** null while the visitor has not decided for this version of the policy */
+    choices: Choices | null;
+    panelOpen: boolean;
+    openPanel: () => void;
+    closePanel: () => void;
+    save: (next: Choices) => void;
+}
 
 /** The consent of the visitor: read from the cookie, saved to it, and what each choice does to the page. */
-export function useConsent(config) {
+export function useConsent(config: ConsentConfig): ConsentState {
     // An editor who previews the draft sees the banner as a new visitor does: nothing is read, stored, sent or reloaded.
     const preview = config.preview === true;
-    const stored = useRef(null);
-    const [choices, setChoices] = useState(() => {
-        if (preview) return null;
-        stored.current = parseCookie(readCookie(document.cookie, config.cookieName));
-
-        return isCurrent(stored.current, config.version) ? stored.current.c : null;
-    });
+    const known = useRef<Choices | null>(preview ? null : (readStored(config)?.c ?? null));
+    const [choices, setChoices] = useState<Choices | null>(() => (preview ? null : readChoices(config)));
     const [panelOpen, setPanelOpen] = useState(false);
-    const known = useRef(stored.current ? stored.current.c : {});
 
-    const save = useCallback((next) => {
+    const save = useCallback((next: Choices): void => {
         if (preview) {
             setChoices(next);
             setPanelOpen(false);
@@ -28,11 +34,9 @@ export function useConsent(config) {
         known.current = next;
         setChoices(next);
         setPanelOpen(false);
-        document.cookie = buildCookie(config.cookieName, serializeCookie(config.version, next), {
-            days: config.retentionDays, domain: config.cookieDomain, secure: location.protocol === 'https:',
-        });
-        if (config.logUrl && navigator.sendBeacon) {
-            navigator.sendBeacon(config.logUrl, new Blob([JSON.stringify({ siteaccess: config.siteaccess, version: config.version, choices: next })], { type: 'application/json' }));
+        writeChoices(config, next);
+        if (config.logUrl) {
+            sendLog(config.logUrl, { siteaccess: config.siteaccess, version: config.version, choices: next });
         }
         updateConsentMode(config, next);
         window.dispatchEvent(new CustomEvent('masilia:consent', { detail: { choices: next, version: config.version } }));
@@ -63,9 +67,15 @@ export function useConsent(config) {
     const current = useRef(choices);
     current.current = choices;
     useEffect(() => {
-        window.masiliaConsent = { has: (category) => (current.current ?? {})[category] === true, choices: () => ({ ...(current.current ?? {}) }), open: openPanel };
-        const onClick = (event) => {
-            if (event.target.closest && event.target.closest('[data-masilia-consent-open]')) openPanel();
+        window.masiliaConsent = {
+            has: (category: string): boolean => (current.current ?? {})[category] === true,
+            choices: (): Choices => ({ ...(current.current ?? {}) }),
+            open: openPanel,
+        };
+        const onClick = (event: MouseEvent): void => {
+            if ((event.target as Element | null)?.closest?.('[data-masilia-consent-open]')) {
+                openPanel();
+            }
         };
         document.addEventListener('click', onClick);
 

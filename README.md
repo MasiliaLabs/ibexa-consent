@@ -16,24 +16,37 @@ Register the bundle and import its routes (`@MasiliaIbexaConsentBundle/Resources
 
 ## Front office
 
-The banner is React, started from the Twig of `masilia_consent()` and built by the Encore of the host (React preset in classic runtime, `react` and `react-dom` 19):
+The banner is a small standalone app (TypeScript, the React API on Preact: about 15 kB gzip with its styles). It reads its configuration
+by API (`GET /masilia/consent/config`, cacheable, language of the siteaccess) and keeps the visitor's choice in a cookie of the browser, so
+the HTML of a page is the same for every visitor and Varnish can keep it.
+
+**1. Build it** with the Encore of the host. The package gives a build of its own, named `consent` (one JavaScript and one CSS file, no
+shared runtime chunk). In the `webpack.config.js` of the host, after the config of the project:
 
 ```js
-// webpack.config.js, front config
-const consent = require('./vendor/masilia/ibexa-consent/src/bundle/Resources/encore/masilia.config.js');
-consent.addEntry(Encore, 'masilia-consent');   // before getWebpackConfig()
-// ... const config = Encore.getWebpackConfig();
-consent.patchConfig(config);                   // after it (resolves react from the host when the package is linked)
+const consentConfig = require('./vendor/masilia/ibexa-consent/src/bundle/Resources/encore/consent.config.js');
+module.exports = [ibexaConfig, ...customConfigs, projectConfig, consentConfig(Encore)];
 ```
+
+```bash
+yarn add preact          # optional: the banner is built with Preact when it is there (~15 kB gzip), with the React of the host otherwise (~45 kB)
+yarn encore dev          # or production
+```
+
+The bundle declares the Symfony side itself (the build `consent` of `webpack_encore`): nothing to write in `config/packages/`.
+
+**2. Print it** with one call in the layout of each front theme:
 
 ```twig
-{# layout of a front theme #}
-{{ encore_entry_link_tags('masilia-consent') }}   {# in <head> #}
-{{ masilia_consent() }}                           {# before </body>: configuration, held scripts, mount point #}
-{{ encore_entry_script_tags('masilia-consent') }}
+{{ masilia_consent() }}
 ```
 
-The page is the same for every visitor (the choice is read from the cookie in the browser), so Varnish keeps it.
+It prints the preload of the configuration, the stylesheet and the script of the banner (`<script defer data-masilia-consent data-api="…">`,
+which mounts the app by itself), and the services the editor switched on, held back. Nothing is printed for a site without a published
+policy, and if the configuration cannot be read nothing is shown and everything stays held.
+
+Outside Twig: `MasiliaConsent.mount({ api: '/masilia/consent/config' })`, `MasiliaConsent.mount({ config })` with a configuration you give,
+and the function it returns takes the app away again.
 
 ### Holding the scripts of other packages
 
@@ -57,12 +70,12 @@ Every colour and measure is a CSS variable on `.masilia-consent`:
 .masilia-consent { --mc-accent: #b00020; --mc-radius: 0; --mc-font: "Inter", sans-serif; }
 ```
 
-The policy sets `position` (bottom, bottom-left, bottom-right, top), `layout` (card, bar), `theme` (light, dark, auto) and an accent colour from the admin. To change the mount point itself, override `@ibexadesign/masilia_consent/banner.html.twig` in a design.
+The policy sets `position` (bottom, bottom-left, bottom-right, top), `layout` (card, bar), `theme` (light, dark, auto) and an accent colour from the admin.
 
 ## Tests
 
 ```bash
 vendor/bin/phpunit && vendor/bin/phpstan analyse   # PHP
-npm test                                           # logic of the front (Node)
+npm ci && npm run typecheck && npm test            # the banner: types, logic, and the page as jsdom runs it with the real bundle
 ( cd src/bundle/Resources/public/admin && node --experimental-strip-types --import ./test-hooks/register.mjs --test consent/*.test.ts )
 ```

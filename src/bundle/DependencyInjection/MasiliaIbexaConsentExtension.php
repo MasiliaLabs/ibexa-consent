@@ -33,6 +33,10 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
                 ],
             ],
         ]);
+        // The build of the banner (see Resources/encore/consent.config.js) has its own entrypoints.json: declared here, nothing to add in the project.
+        if ($container->hasExtension('webpack_encore')) {
+            $container->prependExtensionConfig('webpack_encore', ['builds' => ['consent' => '%kernel.project_dir%/public/build/consent']]);
+        }
         // The texts of the cookies page (React) come from the translation domain of this bundle, published to the scripts of the admin.
         $container->prependExtensionConfig('bazinga_js_translation', ['active_domains' => ['masilia_ibexa_consent']]);
         $container->prependExtensionConfig('doctrine_migrations', [

@@ -2,10 +2,29 @@
     "name": "@masilia/ibexa-consent",
     "private": true,
     "scripts": {
-        "test": "node --test tests/js/*.test.mjs"
+        "test": "node --experimental-strip-types --import ./src/bundle/Resources/public/admin/test-hooks/register.mjs --test tests/js/*.test.ts tests/js/*.test.mjs",
+        "typecheck": "tsc -p src/bundle/Resources/public/front/tsconfig.json"
     },
     "peerDependencies": {
+        "preact": "^10.24",
         "react": "^19.0.0",
         "react-dom": "^19.0.0"
+    },
+    "devDependencies": {
+        "esbuild": "^0.24.2",
+        "jsdom": "^25.0.1",
+        "preact": "^10.29.8",
+        "typescript": "^5.9.3"
+    },
+    "peerDependenciesMeta": {
+        "preact": {
+            "optional": true
+        },
+        "react": {
+            "optional": true
+        },
+        "react-dom": {
+            "optional": true
+        }
     }
 }

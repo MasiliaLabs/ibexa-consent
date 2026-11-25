@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
@@ -24,8 +25,11 @@ final class ConfigController
     private const MAX_AGE = 60;
     private const SHARED_MAX_AGE = 300;
 
-    public function __construct(private readonly ConfigBuilder $config, private readonly AuthorizationCheckerInterface $authorization)
-    {
+    public function __construct(
+        private readonly ConfigBuilder $config,
+        private readonly AuthorizationCheckerInterface $authorization,
+        private readonly UrlGeneratorInterface $urls,
+    ) {
     }
 
     #[Route('/masilia/consent/config', name: 'masilia.ibexa_consent.config', methods: ['GET'])]
@@ -41,6 +45,9 @@ final class ConfigController
         if ($config === null) {
             return new JsonResponse(null, Response::HTTP_NOT_FOUND);
         }
+
+        // Where the banner sends the proof of a choice: the same siteaccess as this answer (its prefix included).
+        $config['logUrl'] = $this->urls->generate('masilia.ibexa_consent.log');
 
         $response = new JsonResponse($config);
         $response->headers->set('Content-Type', 'application/json; charset=utf-8');

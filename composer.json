@@ -41,6 +41,7 @@
         "symfony/http-kernel": "^7.4",
         "symfony/routing": "^7.4",
         "symfony/security-core": "^7.4",
+        "symfony/webpack-encore-bundle": "^2.0",
         "symfony/yaml": "^7.4",
         "twig/twig": "^3.8"
     },

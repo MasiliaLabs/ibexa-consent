@@ -40,8 +40,10 @@ jobs:
             - uses: actions/setup-node@v4
               with:
                   node-version: '24'
-            # The logic of the banner (cookie, rules of the choices): Node reads the sources as they are.
+            - run: npm ci
+            # Types of the banner (TypeScript, against Preact), then its tests: the logic, and the page as jsdom runs it with the real bundle.
+            - run: npm run typecheck
             - run: npm test
-            # The admin scripts, same way.
+            # The admin scripts: Node reads the TypeScript sources as they are.
             - run: node --experimental-strip-types --import ./test-hooks/register.mjs --test consent/*.test.ts
               working-directory: src/bundle/Resources/public/admin

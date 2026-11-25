@@ -1,0 +1,103 @@
+/* Banner */
+.masilia-consent-banner {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--mc-z);
+    background: var(--mc-bg);
+    color: var(--mc-fg);
+    box-shadow: var(--mc-shadow);
+    animation: masilia-consent-slide-in 0.3s ease-out;
+}
+
+.masilia-consent-banner--top {
+    top: 0;
+    bottom: auto;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.1);
+    animation-name: masilia-consent-slide-in-top;
+}
+
+/* The card layout: a box in a corner, the bar layout is the full-width banner of the old bundle */
+.masilia-consent-banner--card {
+    inset-inline: 1rem;
+    bottom: 1rem;
+    max-width: 36rem;
+    margin-inline: auto;
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+}
+
+.masilia-consent-banner--card.masilia-consent-banner--top { top: 1rem; bottom: auto; }
+.masilia-consent-banner--card.masilia-consent-banner--bottom-left { margin-inline: 0 auto; inset-inline-start: 1rem; }
+.masilia-consent-banner--card.masilia-consent-banner--bottom-right { margin-inline: auto 0; inset-inline-end: 1rem; }
+
+.masilia-consent-banner__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.masilia-consent-banner--bar .masilia-consent-banner__container {
+    padding-inline: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .masilia-consent-banner--bar .masilia-consent-banner__container {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.masilia-consent-banner__content { display: flex; gap: 1rem; flex: 1; }
+.masilia-consent-banner__icon { flex-shrink: 0; color: var(--mc-accent); }
+.masilia-consent-banner__text { flex: 1; }
+.masilia-consent-banner__title { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.masilia-consent-banner__description { margin: 0; font-size: 0.875rem; line-height: 1.5; opacity: 0.9; }
+.masilia-consent-banner__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+@media (max-width: 767px) {
+    .masilia-consent-banner__actions { width: 100%; }
+    .masilia-consent-banner__button { flex: 1; min-width: 0; }
+}
+
+.masilia-consent-banner__button,
+.masilia-consent-modal__button {
+    padding: 0.625rem 1.25rem;
+    border: none;
+    border-radius: var(--mc-radius-sm);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.masilia-consent-banner__button:focus-visible,
+.masilia-consent-modal__button:focus-visible,
+.masilia-consent-modal__close:focus-visible,
+.masilia-consent-modal__tab:focus-visible,
+.masilia-consent-link:focus-visible,
+.masilia-consent-hold:focus-visible {
+    outline: 2px solid var(--mc-accent, #007bff);
+    outline-offset: 2px;
+}
+
+.masilia-consent-banner__button--primary,
+.masilia-consent-modal__button--primary { background: var(--mc-accent); color: var(--mc-accent-fg); }
+.masilia-consent-banner__button--primary:hover,
+.masilia-consent-modal__button--primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.masilia-consent-banner__button--secondary,
+.masilia-consent-modal__button--secondary { background: transparent; color: currentcolor; border: 1px solid currentcolor; }
+.masilia-consent-banner__button--secondary:hover,
+.masilia-consent-modal__button--secondary:hover { background: color-mix(in srgb, currentcolor 8%, transparent); }
+
+.masilia-consent-banner__button--tertiary { background: transparent; color: var(--mc-accent); text-decoration: underline; }
+.masilia-consent-banner__button--tertiary:hover { opacity: 0.8; }
+.masilia-consent-modal__button--tertiary { background: var(--mc-surface); color: var(--mc-fg); }
+.masilia-consent-modal__button--tertiary:hover { background: var(--mc-surface-hover); }

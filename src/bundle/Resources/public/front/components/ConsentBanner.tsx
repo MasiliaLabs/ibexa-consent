@@ -1,7 +1,16 @@
-import React from 'react';
+import type { Texts } from '../types/consent.types';
 
-/** The banner: icon, title, text and the three actions of the old bundle (reject, customize, accept). */
-export function Banner({ texts, position, layout, onAccept, onReject, onCustomize }) {
+interface ConsentBannerProps {
+    texts: Texts;
+    position: string;
+    layout: string;
+    onAccept: () => void;
+    onReject: () => void;
+    onCustomize: () => void;
+}
+
+/** The banner: icon, title, text and the three actions (reject, customize, accept). */
+export function ConsentBanner({ texts, position, layout, onAccept, onReject, onCustomize }: ConsentBannerProps) {
     return (
         <div
             className={`masilia-consent-banner masilia-consent-banner--${position} masilia-consent-banner--${layout}`}

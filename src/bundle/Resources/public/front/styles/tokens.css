@@ -1,0 +1,53 @@
+/*
+ * The cookie consent of the front sites. Ported from the old consent bundle (banner and preferences panel), with every colour and
+ * measure a variable, so a theme changes the look without touching the markup:
+ *
+ *   .masilia-consent { --mc-accent: #b00020; --mc-radius: 0; --mc-font: "Inter", sans-serif; }
+ *
+ * The root (#masilia-consent-root.masilia-consent) carries data-theme="light|dark|auto"; the policy sets --mc-accent on it.
+ */
+.masilia-consent {
+    --mc-accent: #007bff;
+    --mc-accent-fg: #fff;
+    --mc-bg: #fff;
+    --mc-fg: #1a1a1a;
+    --mc-muted: #6b7280;
+    --mc-border: #e5e7eb;
+    --mc-surface: #f3f4f6;
+    --mc-surface-hover: #e5e7eb;
+    --mc-radius: 0.5rem;
+    --mc-radius-sm: 0.375rem;
+    --mc-font: inherit;
+    --mc-z: 9999;
+    --mc-shadow: 0 -2px 10px rgb(0 0 0 / 0.1);
+    --mc-shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+    --mc-overlay: rgb(0 0 0 / 0.5);
+    font-family: var(--mc-font);
+    color: var(--mc-fg);
+}
+
+.masilia-consent[data-theme='dark'] {
+    --mc-bg: #1a1a1a;
+    --mc-fg: #fff;
+    --mc-muted: #9ca3af;
+    --mc-border: #374151;
+    --mc-surface: #374151;
+    --mc-surface-hover: #4b5563;
+}
+
+@media (prefers-color-scheme: dark) {
+    .masilia-consent[data-theme='auto'] {
+        --mc-bg: #1a1a1a;
+        --mc-fg: #fff;
+        --mc-muted: #9ca3af;
+        --mc-border: #374151;
+        --mc-surface: #374151;
+        --mc-surface-hover: #4b5563;
+    }
+}
+
+.masilia-consent *,
+.masilia-consent *::before,
+.masilia-consent *::after {
+    box-sizing: border-box;
+}

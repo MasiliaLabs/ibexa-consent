@@ -1,0 +1,23 @@
+{
+    "compilerOptions": {
+        "target": "ES2019",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "lib": ["ES2019", "DOM", "DOM.Iterable"],
+        "jsx": "react-jsx",
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "baseUrl": ".",
+        "types": [],
+        "paths": {
+            "react": ["../../../../../node_modules/preact/compat"],
+            "react/jsx-runtime": ["../../../../../node_modules/preact/jsx-runtime"],
+            "react-dom": ["../../../../../node_modules/preact/compat"],
+            "react-dom/client": ["../../../../../node_modules/preact/compat/client"]
+        }
+    },
+    "include": ["./**/*.ts", "./**/*.tsx", "./types/global.d.ts"],
+    "exclude": ["./test"]
+}
