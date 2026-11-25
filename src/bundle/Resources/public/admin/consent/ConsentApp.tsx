@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { DropdownField } from '@masilia-admin-kit/Dropdown';
@@ -13,8 +13,8 @@ import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
 import { isDirty } from './doc';
 import { t } from './messages';
-import { BannerTab, CategoriesTab, CookiesTab, LogTab, ServicesTab, StyleTab } from './Tabs';
-import type { LogEntry, SiteDocument, SitesData } from './types';
+import { BannerTab, CategoriesTab, CookiesTab, LogTab, ServicesTab, StatsTab, StyleTab } from './Tabs';
+import type { LogEntry, SiteDocument, SitesData, StatsData } from './types';
 
 interface ConsentAppProps {
     /** The address of the `sites` route of the API, as the page's siteaccess builds it */
@@ -40,7 +40,10 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const [busy, setBusy] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [discarding, setDiscarding] = useState(false);
-    const [publishProblems, setPublishProblems] = useState<FieldProblem[]>([]);
+    const [alert, setAlert] = useState<{ title: string; problems: FieldProblem[] } | null>(null);
+    const [stats, setStats] = useState<StatsData | null>(null);
+    const [importing, setImporting] = useState<{ file: string; payload: unknown } | null>(null);
+    const fileInput = useRef<HTMLInputElement>(null);
 
     const show = useCallback((next: SiteDocument): void => {
         setSaved(next);
@@ -75,17 +78,35 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
         }
     }, [api, tab, siteId, saved?.exists]);
 
-    const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string, publishing = false): Promise<void> => {
+    useEffect(() => {
+        if (tab === 'stats' && siteId !== '' && saved?.exists === true) {
+            setStats(null);
+            void api.stats(siteId, 30).then((result) => setStats(result.ok ? result.data : { from: '', to: '', decisions: 0, categories: [], days: [] }));
+        }
+    }, [api, tab, siteId, saved?.exists]);
+
+    const chooseFile = async (file: File | undefined): Promise<void> => {
+        if (file === undefined) {
+            return;
+        }
+        try {
+            setImporting({ file: file.name, payload: JSON.parse(await file.text()) as unknown });
+        } catch {
+            notify('error', t('import.unreadable'));
+        }
+    };
+
+    const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string, failureTitle?: string): Promise<void> => {
         setBusy(true);
         const result = await action();
         setBusy(false);
         if (result.ok) {
             show(result.data);
-            setPublishProblems([]);
+            setAlert(null);
             notify('success', flash);
         } else {
             setProblems(result.problems);
-            setPublishProblems(publishing ? result.problems : []);
+            setAlert(failureTitle === undefined ? null : { title: failureTitle, problems: result.problems });
             notify('error', result.message);
         }
     };
@@ -146,6 +167,9 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                                 )) : null}
                                 {canManage && doc !== null && doc.exists ? (
                                     <>
+                                        <a className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href={api.exportUrl(siteId)} download={`consent-${siteId}.json`}>{t('action.export')}</a>
+                                        <Button type="tertiary" size="small" disabled={busy} onClick={() => fileInput.current?.click()}>{t('action.import')}</Button>
+                                        <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(event) => { void chooseFile(event.target.files?.[0]); event.target.value = ''; }} />
                                         {published !== null && changed ? (
                                             <Button type="tertiary" size="small" disabled={busy} onClick={() => setDiscarding(true)}>{t('action.discard')}</Button>
                                         ) : null}
@@ -161,10 +185,10 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                         )}
                     />
                     {doc !== null && !doc.exists ? <Notice role="status">{t('policy.none')}</Notice> : null}
-                    {publishProblems.length > 0 ? (
+                    {alert !== null && alert.problems.length > 0 ? (
                         <div className="ibexa-alert ibexa-alert--error" role="alert">
-                            <strong>{t('publish.cannot')}</strong>
-                            <ul>{publishProblems.map((problem) => <li key={`${problem.path}-${problem.message}`}><code>{problem.path}</code> {problem.message}</li>)}</ul>
+                            <strong>{alert.title}</strong>
+                            <ul>{alert.problems.map((problem) => <li key={`${problem.path}-${problem.message}`}><code>{problem.path}</code> {problem.message}</li>)}</ul>
                         </div>
                     ) : null}
                 </section>
@@ -180,10 +204,24 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                                 { id: 'services', label: t('tab.services'), content: <ServicesTab {...tabProps} /> },
                                 { id: 'cookies', label: t('tab.cookies'), content: <CookiesTab {...tabProps} /> },
                                 { id: 'style', label: t('tab.style'), content: <StyleTab {...tabProps} /> },
+                                { id: 'stats', label: t('tab.stats'), content: <StatsTab doc={doc} language={language} stats={stats} /> },
                                 { id: 'log', label: t('tab.log'), content: <LogTab entries={entries} /> },
                             ]}
                         />
                     </>
+                ) : null}
+                {importing !== null ? (
+                    <ConfirmDialog
+                        title={t('import.confirm.title')}
+                        confirmLabel={t('action.import')}
+                        cancelLabel={t('action.cancel')}
+                        danger
+                        busy={busy}
+                        onCancel={() => setImporting(null)}
+                        onConfirm={() => { const payload = importing.payload; setImporting(null); void run(() => api.import(siteId, payload), t('flash.imported'), t('import.cannot')); }}
+                    >
+                        {t('import.confirm.body', { file: importing.file })}
+                    </ConfirmDialog>
                 ) : null}
                 {discarding ? (
                     <ConfirmDialog
@@ -205,7 +243,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                         cancelLabel={t('action.cancel')}
                         busy={busy}
                         onCancel={() => setConfirming(false)}
-                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published'), true); }}
+                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published'), t('publish.cannot')); }}
                     >
                         {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
                     </ConfirmDialog>

@@ -14,7 +14,10 @@ use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\LogRecorder;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
+use Masilia\IbexaConsent\Policy\PolicyPorter;
 use Masilia\IbexaConsent\Policy\PolicyPublisher;
+use Masilia\IbexaConsent\Persistence\StatStore;
+use Masilia\IbexaConsent\Stats\StatsSummary;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,6 +40,8 @@ final class ConsentApiController extends Controller
         private readonly PolicyValidator $validator,
         private readonly PolicyInitializer $initializer,
         private readonly PolicyPublisher $publisher,
+        private readonly PolicyPorter $porter,
+        private readonly StatStore $stats,
         private readonly LogRecorder $log,
     ) {
     }
@@ -125,6 +130,48 @@ final class ConsentApiController extends Controller
     {
 
         return new JsonResponse(['entries' => $this->log->recent($site->identifier, $request->query->getInt('limit', 100))]);
+    }
+
+    /** The counts of the choices over the last days (30 by default), per category and per day. */
+    #[Route('/sites/{site}/stats', name: self::ROUTE_PREFIX . 'stats', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
+    public function stats(Request $request, #[MapSite] Site $site): JsonResponse
+    {
+        $days = max(1, min($request->query->getInt('days', 30), 365));
+        $to = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $from = $to->modify(sprintf('-%d days', $days - 1));
+
+        return new JsonResponse(StatsSummary::of($this->stats->between($site->identifier, $from, $to), $from, $to));
+    }
+
+    /** The working copy as a file the editor keeps or imports on another site or environment. */
+    #[Route('/sites/{site}/export', name: self::ROUTE_PREFIX . 'export', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
+    public function export(#[MapSite] Site $site): JsonResponse
+    {
+        $payload = $this->porter->export($site);
+        if ($payload === null) {
+            return $this->error('no_policy', 'This site has no policy to export.', Response::HTTP_CONFLICT);
+        }
+        $response = new JsonResponse($payload, Response::HTTP_OK, [], false);
+        $response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $response->headers->set('Content-Disposition', sprintf('attachment; filename="consent-%s.json"', $site->identifier));
+
+        return $response;
+    }
+
+    #[Route('/sites/{site}/import', name: self::ROUTE_PREFIX . 'import', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
+    public function import(Request $request, #[MapSite(function: 'manage')] Site $site): JsonResponse
+    {
+        $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
+        $payload = json_decode($request->getContent(), true);
+        if (!is_array($payload)) {
+            return $this->error('invalid_body', 'The body must be an exported document.', Response::HTTP_BAD_REQUEST);
+        }
+        $problems = $this->porter->import($site, $payload);
+        if ($problems !== []) {
+            return $this->error('invalid', 'The document cannot be used as it is.', Response::HTTP_UNPROCESSABLE_ENTITY, $problems);
+        }
+
+        return new JsonResponse($this->editor->read($site));
     }
 
     private function adminSiteaccess(Request $request): string

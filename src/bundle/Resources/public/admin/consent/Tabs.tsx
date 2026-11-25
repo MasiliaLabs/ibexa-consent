@@ -16,7 +16,8 @@ import {
     setCategoryDefault, setCategoryText, setCookieText, setPolicyField, setServiceSetting, setStyle, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
-import type { LogEntry, SiteDocument } from './types';
+import { StatTile } from '@masilia-admin-kit/StatTile';
+import type { LogEntry, SiteDocument, StatsData } from './types';
 
 export interface TabProps {
     doc: SiteDocument;
@@ -395,6 +396,43 @@ export function LogTab({ entries }: { entries: LogEntry[] | null }): React.React
             ) : (
                 <DataTable columns={columns} rows={entries} rowKey={(entry) => `${entry.date}-${entry.siteaccess}-${entry.ip ?? ''}`} empty={{ info: t('log.empty') }} label={t('tab.log')} />
             )}
+        </div>
+    );
+}
+
+/** What the visitors chose: the number of choices, the rate of acceptance of each category, and the choices of each day. The counts hold no trace of a visitor. */
+export function StatsTab({ doc, language, stats }: { doc: SiteDocument; language: string; stats: StatsData | null }): React.ReactElement {
+    if (stats === null) {
+        return <Notice role="status">{t('ui.loading')}</Notice>;
+    }
+    const name = (id: string): string => doc.categories.find((c) => c.identifier === id)?.texts[language]?.name ?? id;
+    const columns: Column<StatsData['categories'][number]>[] = [
+        { key: 'category', header: t('stats.category'), render: (row) => name(row.id) },
+        { key: 'accepted', header: t('stats.accepted'), render: (row) => row.accepted },
+        { key: 'refused', header: t('stats.refused'), render: (row) => row.refused },
+        { key: 'rate', header: t('stats.rate'), render: (row) => (
+            <span className="masilia-consent-rate"><span className="masilia-consent-rate__bar"><span style={{ width: `${row.rate}%` }} /></span>{row.rate}%</span>
+        ) },
+    ];
+    const peak = Math.max(1, ...stats.days.map((d) => d.decisions));
+
+    return (
+        <div className="masilia-consent-form masilia-consent-form--wide">
+            <TableHeader headline={t('tab.stats')} notice={t('stats.period', { days: stats.days.length })} />
+            <div className="masilia-consent-tiles">
+                <StatTile value={stats.decisions} label={t('stats.decisions')} />
+                {stats.categories.map((category) => <StatTile key={category.id} value={`${category.rate}%`} label={`${name(category.id)} · ${t('stats.rate')}`} />)}
+            </div>
+            {stats.decisions === 0 ? <Notice>{t('stats.empty')}</Notice> : null}
+            <DataTable columns={columns} rows={stats.categories} rowKey={(row) => row.id} empty={{ info: t('stats.empty') }} label={t('tab.stats')} />
+            <TableHeader plain headline={t('stats.days')} />
+            <div className="masilia-consent-days" role="img" aria-label={t('stats.days')}>
+                {stats.days.map((d) => (
+                    <span key={d.day} className="masilia-consent-days__bar" title={`${d.day}: ${d.decisions}`}>
+                        <span style={{ height: `${(d.decisions / peak) * 100}%` }} />
+                    </span>
+                ))}
+            </div>
         </div>
     );
 }

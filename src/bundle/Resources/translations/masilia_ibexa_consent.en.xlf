@@ -597,6 +597,86 @@
         <target>Name (chat, newsletter…)</target>
         <note>key: svc.instance.placeholder</note>
       </trans-unit>
+      <trans-unit id="tab.stats" resname="tab.stats">
+        <source>Statistics</source>
+        <target>Statistics</target>
+        <note>key: tab.stats</note>
+      </trans-unit>
+      <trans-unit id="stats.decisions" resname="stats.decisions">
+        <source>Choices made</source>
+        <target>Choices made</target>
+        <note>key: stats.decisions</note>
+      </trans-unit>
+      <trans-unit id="stats.period" resname="stats.period">
+        <source>Last %days% days</source>
+        <target>Last %days% days</target>
+        <note>key: stats.period</note>
+      </trans-unit>
+      <trans-unit id="stats.rate" resname="stats.rate">
+        <source>Accepted</source>
+        <target>Accepted</target>
+        <note>key: stats.rate</note>
+      </trans-unit>
+      <trans-unit id="stats.category" resname="stats.category">
+        <source>Category</source>
+        <target>Category</target>
+        <note>key: stats.category</note>
+      </trans-unit>
+      <trans-unit id="stats.accepted" resname="stats.accepted">
+        <source>Accepted</source>
+        <target>Accepted</target>
+        <note>key: stats.accepted</note>
+      </trans-unit>
+      <trans-unit id="stats.refused" resname="stats.refused">
+        <source>Refused</source>
+        <target>Refused</target>
+        <note>key: stats.refused</note>
+      </trans-unit>
+      <trans-unit id="stats.days" resname="stats.days">
+        <source>Choices per day</source>
+        <target>Choices per day</target>
+        <note>key: stats.days</note>
+      </trans-unit>
+      <trans-unit id="stats.empty" resname="stats.empty">
+        <source>No choice counted yet. The counts keep no trace of the visitors.</source>
+        <target>No choice counted yet. The counts keep no trace of the visitors.</target>
+        <note>key: stats.empty</note>
+      </trans-unit>
+      <trans-unit id="action.export" resname="action.export">
+        <source>Export</source>
+        <target>Export</target>
+        <note>key: action.export</note>
+      </trans-unit>
+      <trans-unit id="action.import" resname="action.import">
+        <source>Import</source>
+        <target>Import</target>
+        <note>key: action.import</note>
+      </trans-unit>
+      <trans-unit id="import.confirm.title" resname="import.confirm.title">
+        <source>Replace the working copy</source>
+        <target>Replace the working copy</target>
+        <note>key: import.confirm.title</note>
+      </trans-unit>
+      <trans-unit id="import.confirm.body" resname="import.confirm.body">
+        <source>The working copy of this site is replaced by the file “%file%”. Nothing is published until you publish.</source>
+        <target>The working copy of this site is replaced by the file “%file%”. Nothing is published until you publish.</target>
+        <note>key: import.confirm.body</note>
+      </trans-unit>
+      <trans-unit id="import.cannot" resname="import.cannot">
+        <source>The file cannot be used as it is:</source>
+        <target>The file cannot be used as it is:</target>
+        <note>key: import.cannot</note>
+      </trans-unit>
+      <trans-unit id="import.unreadable" resname="import.unreadable">
+        <source>This file is not a JSON document.</source>
+        <target>This file is not a JSON document.</target>
+        <note>key: import.unreadable</note>
+      </trans-unit>
+      <trans-unit id="flash.imported" resname="flash.imported">
+        <source>The working copy was replaced by the file.</source>
+        <target>The working copy was replaced by the file.</target>
+        <note>key: flash.imported</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

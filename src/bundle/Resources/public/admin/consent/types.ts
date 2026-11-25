@@ -70,6 +70,14 @@ export interface SitesData {
     sites: SiteSummary[];
 }
 
+export interface StatsData {
+    from: string;
+    to: string;
+    decisions: number;
+    categories: { id: string; accepted: number; refused: number; rate: number }[];
+    days: { day: string; decisions: number }[];
+}
+
 export interface LogEntry {
     date: string;
     siteaccess: string;

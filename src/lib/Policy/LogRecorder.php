@@ -6,8 +6,10 @@ namespace Masilia\IbexaConsent\Policy;
 
 use Masilia\Contracts\IbexaConsent\Event\ConsentRecorded;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
+use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 use Masilia\IbexaConsent\Persistence\LogStore;
 use Masilia\IbexaConsent\Persistence\SnapshotStore;
+use Masilia\IbexaConsent\Persistence\StatStore;
 use Masilia\IbexaConsent\Settings\Settings;
 
 /** The proof of a consent: what a visitor chose, for which version of the policy. Nothing else is kept; the address is truncated unless the project says otherwise. */
@@ -17,6 +19,7 @@ final class LogRecorder
         private readonly LogStore $log,
         private readonly SnapshotStore $snapshots,
         private readonly Settings $settings,
+        private readonly StatStore $stats,
     ) {
     }
 
@@ -46,6 +49,14 @@ final class LogRecorder
         $optional = array_filter($categories, static fn (array $c): bool => $c['required'] !== true);
         $accepted = array_filter($optional, static fn (array $c): bool => ($clean[$c['id']] ?? false) === true);
         $action = $optional === [] || count($accepted) === count($optional) ? 'accept_all' : ($accepted === [] ? 'reject_all' : 'custom');
+
+        // The counts keep no trace of the visitor: they are kept whatever the log does.
+        $counts = [StatRecord::DECISIONS => ['accepted' => 1, 'refused' => 0]];
+        foreach ($optional as $category) {
+            $yes = ($clean[$category['id']] ?? false) === true;
+            $counts[$category['id']] = ['accepted' => $yes ? 1 : 0, 'refused' => $yes ? 0 : 1];
+        }
+        $this->stats->add($site, new \DateTimeImmutable('today', new \DateTimeZone('UTC')), $version, $counts);
 
         if ($this->settings->logEnabled) {
             $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $action, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));

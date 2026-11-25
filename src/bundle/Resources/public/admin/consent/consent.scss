@@ -62,6 +62,55 @@
     width: calculateRem(240px);
 }
 
+// The figures of the statistics tab
+.masilia-consent-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calculateRem(16px);
+}
+
+.masilia-consent-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: calculateRem(8px);
+
+    &__bar {
+        display: inline-block;
+        width: calculateRem(120px);
+        height: calculateRem(8px);
+        background: ibexa.$ibexa-color-light-300;
+        border-radius: calculateRem(4px);
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            background: ibexa.$ibexa-color-primary;
+        }
+    }
+}
+
+.masilia-consent-days {
+    display: flex;
+    align-items: flex-end;
+    gap: calculateRem(2px);
+    height: calculateRem(96px);
+
+    &__bar {
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        height: 100%;
+        background: ibexa.$ibexa-color-light-300;
+
+        span {
+            display: block;
+            width: 100%;
+            background: ibexa.$ibexa-color-primary;
+        }
+    }
+}
+
 .masilia-consent-row-actions {
     display: flex;
     justify-content: flex-end;

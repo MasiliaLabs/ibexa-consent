@@ -50,6 +50,9 @@ services:
             $cache: '@cache.app'
     Masilia\IbexaConsent\Persistence\SnapshotStore:
         alias: Masilia\IbexaConsent\Persistence\CachingSnapshotStore
+    Masilia\IbexaConsent\Persistence\DoctrineStatStore: ~
+    Masilia\IbexaConsent\Persistence\StatStore:
+        alias: Masilia\IbexaConsent\Persistence\DoctrineStatStore
     Masilia\IbexaConsent\Persistence\DoctrineLogStore: ~
     Masilia\IbexaConsent\Persistence\LogStore:
         alias: Masilia\IbexaConsent\Persistence\DoctrineLogStore
@@ -68,6 +71,7 @@ services:
     Masilia\IbexaConsent\Policy\PolicyDocuments: ~
     Masilia\IbexaConsent\Snapshot\SnapshotBuilder: ~
     Masilia\IbexaConsent\Policy\PolicyPublisher: ~
+    Masilia\IbexaConsent\Policy\PolicyPorter: ~
     Masilia\IbexaConsent\Policy\PolicyEditor: ~
     Masilia\IbexaConsent\Policy\PolicyInitializer: ~
     Masilia\IbexaConsent\Policy\LogRecorder: ~

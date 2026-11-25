@@ -12,7 +12,7 @@ final class Version20261123000000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create the masilia_consent_* tables (policy, category, service, cookie, translation, log, snapshot) when they do not exist yet.';
+        return 'Create the masilia_consent_* tables (policy, category, service, cookie, translation, log, snapshot, stat) when they do not exist yet.';
     }
 
     public function up(Schema $schema): void
@@ -93,6 +93,18 @@ final class Version20261123000000 extends AbstractMigration
                 PRIMARY KEY(id)
             $tail
             SQL);
+        // Daily counts of the choices (numbers only: they survive the purge of the log).
+        $this->addSql(<<<SQL
+            CREATE TABLE IF NOT EXISTS masilia_consent_stat (
+                site_identifier VARCHAR(190) NOT NULL,
+                day DATE NOT NULL COMMENT '(DC2Type:date_immutable)',
+                version INT NOT NULL,
+                category VARCHAR(60) NOT NULL,
+                accepted INT NOT NULL,
+                refused INT NOT NULL,
+                PRIMARY KEY(site_identifier, day, version, category)
+            $tail
+            SQL);
         // What was published: the document the editor wrote and the configuration the visitors get, frozen at each publication.
         $this->addSql(<<<SQL
             CREATE TABLE IF NOT EXISTS masilia_consent_snapshot (
@@ -110,7 +122,7 @@ final class Version20261123000000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        foreach (['snapshot', 'log', 'translation', 'cookie', 'service', 'category', 'policy'] as $table) {
+        foreach (['stat', 'snapshot', 'log', 'translation', 'cookie', 'service', 'category', 'policy'] as $table) {
             $this->addSql('DROP TABLE IF EXISTS masilia_consent_' . $table);
         }
     }

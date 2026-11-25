@@ -121,6 +121,22 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'log.action.custom': 'Customized',
     'svc.instance': 'Name of this one',
     'svc.instance.placeholder': 'Name (chat, newsletter…)',
+    'tab.stats': 'Statistics',
+    'stats.decisions': 'Choices made',
+    'stats.period': 'Last %days% days',
+    'stats.rate': 'Accepted',
+    'stats.category': 'Category',
+    'stats.accepted': 'Accepted',
+    'stats.refused': 'Refused',
+    'stats.days': 'Choices per day',
+    'stats.empty': 'No choice counted yet. The counts keep no trace of the visitors.',
+    'action.export': 'Export',
+    'action.import': 'Import',
+    'import.confirm.title': 'Replace the working copy',
+    'import.confirm.body': 'The working copy of this site is replaced by the file “%file%”. Nothing is published until you publish.',
+    'import.cannot': 'The file cannot be used as it is:',
+    'import.unreadable': 'This file is not a JSON document.',
+    'flash.imported': 'The working copy was replaced by the file.',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

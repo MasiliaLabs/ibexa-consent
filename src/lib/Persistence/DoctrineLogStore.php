@@ -19,6 +19,11 @@ final class DoctrineLogStore implements LogStore
         $this->em->flush();
     }
 
+    public function purgeOlderThan(\DateTimeImmutable $date): int
+    {
+        return (int) $this->em->createQuery('DELETE ' . LogRecord::class . ' l WHERE l.createdAt < :date')->setParameter('date', $date, 'datetime_immutable')->execute();
+    }
+
     public function recent(string $site, int $limit): array
     {
         return $this->em->getRepository(LogRecord::class)->findBy(['siteIdentifier' => $site], ['id' => 'DESC'], max(1, min($limit, 500)));

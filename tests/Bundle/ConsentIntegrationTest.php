@@ -22,6 +22,7 @@ use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
 use Masilia\IbexaConsent\Tests\Support\Fixtures;
 use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
+use Masilia\IbexaConsent\Tests\Support\InMemoryStats;
 use Masilia\IbexaConsent\Text\TextPicker;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -85,6 +86,11 @@ final class ConsentIntegrationTest extends TestCase
             {
             }
 
+            public function purgeOlderThan(\DateTimeImmutable $date): int
+            {
+                return 0;
+            }
+
             public function recent(string $site, int $limit): array
             {
                 return [];
@@ -95,7 +101,7 @@ final class ConsentIntegrationTest extends TestCase
             $heard = $event;
         });
 
-        return new ConsentLogController($this->registry(), new LogRecorder($store, $this->snapshots(), new Settings()), $events);
+        return new ConsentLogController($this->registry(), new LogRecorder($store, $this->snapshots(), new Settings(), new InMemoryStats()), $events);
     }
 
     private function post(array $body, string $siteaccess = 'mattcch'): Request

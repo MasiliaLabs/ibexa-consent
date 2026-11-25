@@ -128,6 +128,26 @@ Every colour and measure is a CSS variable on `.masilia-consent`:
 
 The policy sets `position` (bottom, bottom-left, bottom-right, top), `layout` (card, bar), `theme` (light, dark, auto) and an accent colour from the admin.
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `masilia:consent:init <site>` | Creates the policy of a site as a draft (4 categories, texts for the languages of the site). |
+| `masilia:consent:publish <site>` | Publishes the working copy: freezes it as a snapshot, raises the version (visitors are asked again). |
+| `masilia:consent:export <site> [file]` | Exports the working copy (settings, texts of every language, categories, services, cookies, style) as JSON. |
+| `masilia:consent:import <file> --site=<id> [--publish]` | Replaces the working copy by an exported document, creating the policy when needed. This is how what an editor wrote in development reaches production. |
+| `masilia:consent:purge-log [--days=N]` | Removes the log entries older than `log.retention_days` (the daily counts are kept). |
+
+The same export and import are buttons of the admin page, next to Save and Publish. The configuration of the bundle (`masilia_ibexa_consent`):
+
+```yaml
+masilia_ibexa_consent:
+    cookie: { name: masilia_consent, retention_days: 180 }   # defaults of a new policy
+    log:    { enabled: true, retention_days: 365, anonymize_ip: true }
+```
+
+The statistics tab counts the choices per category and per day without keeping anything about the visitors.
+
 ## Tests
 
 ```bash

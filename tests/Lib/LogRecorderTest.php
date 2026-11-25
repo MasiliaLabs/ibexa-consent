@@ -17,12 +17,15 @@ use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
 use Masilia\IbexaConsent\Tests\Support\Fixtures;
 use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
+use Masilia\IbexaConsent\Tests\Support\InMemoryStats;
+use Masilia\IbexaConsent\Stats\StatsSummary;
 use PHPUnit\Framework\TestCase;
 
 final class LogRecorderTest extends TestCase
 {
     /** @var list<LogRecord> */
     private array $kept = [];
+    private InMemoryStats $stats;
 
     private function recorder(Settings $settings = new Settings(), int $version = 3): LogRecorder
     {
@@ -39,13 +42,20 @@ final class LogRecorderTest extends TestCase
                 $this->kept[] = $entry;
             }
 
+            public function purgeOlderThan(\DateTimeImmutable $date): int
+            {
+                return 0;
+            }
+
             public function recent(string $site, int $limit): array
             {
                 return $this->kept;
             }
         };
 
-        return new LogRecorder($store, $snapshots, $settings);
+        $this->stats = new InMemoryStats();
+
+        return new LogRecorder($store, $snapshots, $settings, $this->stats);
     }
 
     public function testTheActionIsWorkedOutFromTheChoicesNotTrustedFromTheVisitor(): void
@@ -81,6 +91,32 @@ final class LogRecorderTest extends TestCase
         $this->recorder(new Settings(anonymizeIp: false))->record('mattcch_group', 'mattcch', 3, ['necessary' => true, 'analytics' => true], '203.0.113.77');
 
         self::assertSame('203.0.113.77', $this->kept[0]->ip);
+    }
+
+    public function testEveryDecisionIsCountedPerCategoryEvenWithTheLogOff(): void
+    {
+        $recorder = $this->recorder(new Settings(logEnabled: false));
+        $recorder->record('mattcch_group', 'mattcch', 3, ['necessary' => true, 'analytics' => true], null);
+        $recorder->record('mattcch_group', 'mattcch', 3, ['necessary' => true, 'analytics' => false], null);
+        $recorder->record('mattcch_group', 'mattcch', 3, ['necessary' => true, 'analytics' => true], null);
+
+        $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $summary = StatsSummary::of($this->stats->between('mattcch_group', $today->modify('-6 days'), $today), $today->modify('-6 days'), $today);
+
+        self::assertSame(3, $summary['decisions']);
+        self::assertSame([['id' => 'analytics', 'accepted' => 2, 'refused' => 1, 'rate' => 66.7]], $summary['categories'], 'a required category is not counted: it cannot be refused');
+        self::assertCount(7, $summary['days'], 'a day without decisions is there, with zero');
+        self::assertSame(3, $summary['days'][6]['decisions']);
+        self::assertSame(0, $summary['days'][0]['decisions']);
+        self::assertSame([], $this->kept, 'nothing about the visitors is kept');
+    }
+
+    public function testAnInvalidChoiceIsNotCounted(): void
+    {
+        $recorder = $this->recorder();
+        $recorder->record('mattcch_group', 'mattcch', 99, ['necessary' => true], null);
+
+        self::assertSame([], $this->stats->rows);
     }
 
     public function testTheCookieIsReadForTheVersionItWasGivenFor(): void
