@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Provider;
 
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
-use Masilia\Contracts\IbexaConsent\CookieDetail;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
@@ -14,12 +13,12 @@ final class Ga4Provider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition
     {
-        return new ServiceDefinition('ga4', 'Google Analytics 4', 'analytics', ['_ga', '_ga_*', '_gid', '_gat*'], ['id'], [
-            '_ga' => new CookieDetail(['en' => 'Tells visitors apart to count them once', 'fr' => 'Distingue les visiteurs pour les compter une fois', 'ar' => 'يميز بين الزوار لعدّهم مرة واحدة'], ['en' => '2 years', 'fr' => '2 ans', 'ar' => 'سنتان']),
-            '_ga_*' => new CookieDetail(['en' => 'Keeps the state of the visit', 'fr' => 'Conserve l’état de la visite', 'ar' => 'يحفظ حالة الزيارة'], ['en' => '2 years', 'fr' => '2 ans', 'ar' => 'سنتان']),
-            '_gid' => new CookieDetail(['en' => 'Tells visitors apart over a day', 'fr' => 'Distingue les visiteurs sur une journée', 'ar' => 'يميز بين الزوار خلال يوم'], ['en' => '24 hours', 'fr' => '24 heures', 'ar' => '24 ساعة']),
-            '_gat*' => new CookieDetail(['en' => 'Limits the number of requests', 'fr' => 'Limite le nombre de requêtes', 'ar' => 'يحد من عدد الطلبات'], ['en' => '1 minute', 'fr' => '1 minute', 'ar' => 'دقيقة']),
-        ]);
+        return new ServiceDefinition('ga4', 'Google Analytics 4', 'analytics', ['_ga', '_ga_*', '_gid', '_gat*'], ['id'], Details::of([
+            '_ga' => ['Tells visitors apart to count them once', 'Distingue les visiteurs pour les compter une fois', 'يميز بين الزوار لعدّهم مرة واحدة', '2 years', '2 ans', 'سنتان'],
+            '_ga_*' => ['Keeps the state of the visit', 'Conserve l’état de la visite', 'يحفظ حالة الزيارة', '2 years', '2 ans', 'سنتان'],
+            '_gid' => ['Tells visitors apart over a day', 'Distingue les visiteurs sur une journée', 'يميز بين الزوار خلال يوم', '24 hours', '24 heures', '24 ساعة'],
+            '_gat*' => ['Limits the number of requests', 'Limite le nombre de requêtes', 'يحد من عدد الطلبات', '1 minute', '1 minute', 'دقيقة'],
+        ]), [], false);
     }
 
     public function script(array $settings): ScriptSpec

@@ -54,7 +54,7 @@ final class PolicyEditor
             'services' => $document['services'] ?? [],
             'cookies' => $document['cookies'] ?? [],
             'catalogue' => array_map(static fn ($d): array => [
-                'identifier' => $d->identifier, 'label' => $d->label, 'category' => $d->category, 'cookies' => $d->cookies, 'requiredSettings' => $d->requiredSettings,
+                'identifier' => $d->identifier, 'label' => $d->label, 'category' => $d->category, 'cookies' => $d->cookies, 'requiredSettings' => $d->requiredSettings, 'multiple' => $d->multiple,
             ], $this->gate->catalogue()),
         ];
     }

@@ -60,7 +60,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
                 $this->replaceTexts('category', (string) $record->id, $category['texts'] ?? []);
             }
             foreach ($body['services'] ?? [] as $service) {
-                $this->em->persist(new ServiceRecord($site, $service['provider'], $service['category'], array_map('strval', $service['settings'] ?? []), ($service['enabled'] ?? true) === true));
+                $this->em->persist(new ServiceRecord($site, $service['provider'], $service['category'], array_map('strval', $service['settings'] ?? []), ($service['enabled'] ?? true) === true, (string) ($service['instance'] ?? '')));
             }
             foreach ($body['cookies'] ?? [] as $cookie) {
                 $record = new CookieRecord($site, $cookie['pattern'], $cookie['category'], $cookie['provider'] ?? null, $cookie['lifetime'] ?? null);

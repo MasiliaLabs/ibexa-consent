@@ -15,7 +15,9 @@ interface ConsentServiceProvider
     /**
      * @param array<string, string> $settings What the editor gave, by name
      *
+     * @return ScriptSpec|null null for a service with no script of its own (frames and cookies only)
+     *
      * @throws \InvalidArgumentException when a required setting is missing or not valid
      */
-    public function script(array $settings): ScriptSpec;
+    public function script(array $settings): ?ScriptSpec;
 }

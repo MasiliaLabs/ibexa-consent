@@ -102,6 +102,10 @@ final class PolicyValidator
             $add('categories', 'The category "necessary" is required.');
         }
 
+        $multiple = [];
+        foreach ($this->gate->catalogue() as $definition) {
+            $multiple[$definition->identifier] = $definition->multiple;
+        }
         $seen = [];
         foreach (is_array($body['services'] ?? null) ? $body['services'] : [] as $i => $service) {
             $provider = is_array($service) ? ($service['provider'] ?? null) : null;
@@ -109,10 +113,15 @@ final class PolicyValidator
                 $add("services.$i.provider", 'A service is needed.');
                 continue;
             }
-            if (in_array($provider, $seen, true)) {
+            $instance = $service['instance'] ?? '';
+            if (!is_string($instance) || ($multiple[$provider] ?? false ? preg_match('/^[a-z0-9][a-z0-9_-]{0,39}$/', $instance) !== 1 : $instance !== '')) {
+                $add("services.$i.instance", ($multiple[$provider] ?? false) ? 'A short name: lower case letters, digits, "_" and "-".' : 'This service is added once.');
+            }
+            $key = $provider . '#' . (is_string($instance) ? $instance : '');
+            if (in_array($key, $seen, true)) {
                 $add("services.$i.provider", 'This service is already listed.');
             }
-            $seen[] = $provider;
+            $seen[] = $key;
             if (!in_array($service['category'] ?? null, $identifiers, true)) {
                 $add("services.$i.category", 'Choose one of the categories.');
             }

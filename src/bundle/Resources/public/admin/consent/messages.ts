@@ -119,6 +119,8 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'log.action.accept_all': 'Accepted all',
     'log.action.reject_all': 'Rejected all',
     'log.action.custom': 'Customized',
+    'svc.instance': 'Name of this one',
+    'svc.instance.placeholder': 'Name (chat, newsletter…)',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

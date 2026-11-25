@@ -14,6 +14,8 @@ final readonly class ServiceDefinition
      * @param list<string> $cookies         Cookies it sets, a name or a pattern ("_ga_*"), removed when the consent is withdrawn
      * @param list<string> $requiredSettings Settings the editor must give ("id")
      * @param array<string, CookieDetail> $details What the panel says of a cookie, by pattern as in $cookies (optional)
+     * @param list<string> $storage         Keys of localStorage / sessionStorage the service uses, removed with its cookies on withdrawal
+     * @param bool         $multiple        The editor may add the service several times to a site (two measures, two widgets), each with its own name
      */
     public function __construct(
         public string $identifier,
@@ -22,6 +24,8 @@ final readonly class ServiceDefinition
         public array $cookies = [],
         public array $requiredSettings = [],
         public array $details = [],
+        public array $storage = [],
+        public bool $multiple = false,
     ) {
     }
 }

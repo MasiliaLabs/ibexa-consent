@@ -10,6 +10,8 @@ export interface CategoryDto {
 
 export interface ServiceDto {
     provider: string;
+    /** The name of this one among several of the same provider ("" for a provider added once) */
+    instance: string;
     category: string;
     settings: Record<string, string>;
     enabled: boolean;
@@ -29,6 +31,8 @@ export interface CatalogueEntry {
     category: string;
     cookies: string[];
     requiredSettings: string[];
+    /** The editor may add it several times, each with its own name */
+    multiple: boolean;
 }
 
 export interface PolicyDto {

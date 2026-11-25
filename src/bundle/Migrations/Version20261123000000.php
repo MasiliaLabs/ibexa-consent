@@ -50,10 +50,11 @@ final class Version20261123000000 extends AbstractMigration
                 id INT AUTO_INCREMENT NOT NULL,
                 site_identifier VARCHAR(190) NOT NULL,
                 provider VARCHAR(60) NOT NULL,
+                instance VARCHAR(40) NOT NULL DEFAULT '',
                 category_identifier VARCHAR(60) NOT NULL,
                 settings JSON NOT NULL,
                 enabled TINYINT(1) NOT NULL,
-                UNIQUE INDEX masilia_consent_service_uniq (site_identifier, provider),
+                UNIQUE INDEX masilia_consent_service_uniq (site_identifier, provider, instance),
                 PRIMARY KEY(id)
             $tail
             SQL);

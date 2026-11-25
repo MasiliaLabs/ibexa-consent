@@ -69,7 +69,7 @@ final class ConfigBuilderTest extends TestCase
 
     public function testTheHeldServicesCarryTheirSettingsForTheServerOnly(): void
     {
-        self::assertSame([['service' => 'ga4', 'category' => 'analytics', 'settings' => ['id' => 'G-ABC123']]], $this->builder()->services('mattcch'));
+        self::assertSame([['service' => 'ga4', 'instance' => '', 'category' => 'analytics', 'settings' => ['id' => 'G-ABC123']]], $this->builder()->services('mattcch'));
     }
 
     public function testASiteNeverPublishedShowsNothingButItsDraftCanBePreviewed(): void

@@ -45,7 +45,7 @@ final class ConfigBuilder
      * The services switched on for the site, with their settings: what the page holds back until the visitor agrees. The settings are
      * for the server only, they are not part of the configuration the browser gets.
      *
-     * @return list<array{service: string, category: string, settings: array<string, string>}>
+     * @return list<array{service: string, instance: string, category: string, settings: array<string, string>}>
      */
     public function services(string $siteaccess, bool $draft = false): array
     {
@@ -58,7 +58,7 @@ final class ConfigBuilder
         $held = [];
         foreach ($config['services'] as $service) {
             if ($service['id'] !== 'cookie') {
-                $held[] = ['service' => $service['id'], 'category' => $service['category'], 'settings' => $service['settings']];
+                $held[] = ['service' => $service['id'], 'instance' => $service['instance'] ?? '', 'category' => $service['category'], 'settings' => $service['settings']];
             }
         }
 
@@ -107,7 +107,7 @@ final class ConfigBuilder
             'texts' => $banner['texts'] + (DefaultPolicy::policyTexts()[$banner['language']] ?? DefaultPolicy::policyTexts()['en']),
             'style' => (object) $config['style'],
             'categories' => $categories,
-            'services' => array_map(static fn (array $s): array => ['id' => $s['id'], 'category' => $s['category'], 'cookies' => $s['cookies']], $config['services']),
+            'services' => array_map(static fn (array $s): array => ['id' => $s['id'], 'category' => $s['category'], 'cookies' => $s['cookies'], 'storage' => $s['storage'] ?? []], $config['services']),
             'preview' => $draft,
         ];
     }

@@ -38,9 +38,11 @@ final class SnapshotBuilder
             }
             $services[] = [
                 'id' => $service['provider'],
+                'instance' => $service['instance'] ?? '',
                 'label' => $definition->label,
                 'category' => $service['category'],
                 'cookies' => $definition->cookies,
+                'storage' => $definition->storage,
                 'settings' => array_map('strval', $service['settings'] ?? []),
             ];
             foreach ($definition->cookies as $pattern) {
@@ -55,7 +57,7 @@ final class SnapshotBuilder
         }
         // A cookie the editor declares by hand is listed, and removed on withdrawal, like the ones of a service.
         foreach ($document['cookies'] as $cookie) {
-            $services[] = ['id' => 'cookie', 'label' => $cookie['pattern'], 'category' => $cookie['category'], 'cookies' => [$cookie['pattern']], 'settings' => []];
+            $services[] = ['id' => 'cookie', 'instance' => '', 'label' => $cookie['pattern'], 'category' => $cookie['category'], 'cookies' => [$cookie['pattern']], 'storage' => [], 'settings' => []];
             $listed[$cookie['category']][] = [
                 'name' => $cookie['pattern'],
                 'provider' => $cookie['provider'] ?? '',

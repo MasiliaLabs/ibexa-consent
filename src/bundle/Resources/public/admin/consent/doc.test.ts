@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addCategory, addCookie, addService, canRemoveCategory, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
+import { addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -19,7 +19,10 @@ function doc(): SiteDocument {
         ],
         services: [],
         cookies: [],
-        catalogue: [{ identifier: 'ga4', label: 'GA4', category: 'analytics', cookies: ['_ga'], requiredSettings: ['id'] }],
+        catalogue: [
+            { identifier: 'ga4', label: 'GA4', category: 'analytics', cookies: ['_ga'], requiredSettings: ['id'], multiple: false },
+            { identifier: 'custom', label: 'Custom script', category: 'marketing', cookies: [], requiredSettings: ['src'], multiple: true },
+        ],
     };
 }
 
@@ -46,7 +49,7 @@ test('necessary cannot be removed, nor a category that is used', () => {
 
 test('a service starts in its default category with empty required settings', () => {
     const next = addService(doc(), 'ga4');
-    assert.deepEqual(next.services, [{ provider: 'ga4', category: 'analytics', settings: { id: '' }, enabled: true }]);
+    assert.deepEqual(next.services, [{ provider: 'ga4', instance: '', category: 'analytics', settings: { id: '' }, enabled: true }]);
     assert.equal(addService(next, 'ga4').services.length, 1);
     assert.equal(addService(doc(), 'unknown').services.length, 0);
 });
@@ -87,4 +90,25 @@ test('the provider and the lifetime of a cookie are kept', () => {
     const next = updateCookie(addCookie(doc(), '_pref'), 0, { provider: 'Mattcch', lifetime: '1 year' });
     assert.equal(next.cookies[0].provider, 'Mattcch');
     assert.equal(next.cookies[0].lifetime, '1 year');
+});
+
+test('a provider that allows several is added with a name, each name once', () => {
+    const one = addService(doc(), 'custom', 'Chat Widget');
+    assert.equal(one.services[0].instance, 'chat_widget');
+    assert.equal(one.services[0].category, 'analytics', 'a category a visitor can refuse when the default one is not on the site, never necessary');
+    assert.equal(addService(one, 'custom', 'chat widget').services.length, 1, 'the same name twice');
+    assert.equal(addService(one, 'custom', 'Maps').services.length, 2);
+    assert.equal(addService(doc(), 'custom', '   ').services.length, 0, 'a name is needed');
+    assert.equal(addService(doc(), 'ga4', 'ignored').services[0].instance, '', 'a provider added once has no name');
+});
+
+test('a service is changed or removed by its key, not its provider alone', () => {
+    const two = addService(addService(doc(), 'custom', 'chat'), 'custom', 'maps');
+    const [chat, maps] = two.services.map(serviceKey);
+    assert.deepEqual([chat, maps], ['custom#chat', 'custom#maps']);
+
+    const set = setServiceSetting(two, maps, 'src', 'https://cdn.example.org/m.js');
+    assert.equal(set.services[0].settings.src, '');
+    assert.equal(set.services[1].settings.src, 'https://cdn.example.org/m.js');
+    assert.deepEqual(removeService(set, chat).services.map(serviceKey), ['custom#maps']);
 });

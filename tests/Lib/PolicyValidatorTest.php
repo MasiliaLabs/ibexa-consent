@@ -7,6 +7,7 @@ namespace Masilia\IbexaConsent\Tests\Lib;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Policy\LogRecorder;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
+use Masilia\IbexaConsent\Provider\CustomServiceProvider;
 use Masilia\IbexaConsent\Provider\Ga4Provider;
 use PHPUnit\Framework\TestCase;
 
@@ -31,7 +32,7 @@ final class PolicyValidatorTest extends TestCase
 
     private function validator(): PolicyValidator
     {
-        return new PolicyValidator(new ConsentGate([new Ga4Provider()]));
+        return new PolicyValidator(new ConsentGate([new Ga4Provider(), new CustomServiceProvider()]));
     }
 
     /** @param array<string, mixed> $body @return list<string> */
@@ -100,6 +101,25 @@ final class PolicyValidatorTest extends TestCase
         self::assertSame([], $this->validator()->validate($body));
         $body['policy']['style']['accent'] = '';
         self::assertSame([], $this->validator()->validate($body));
+    }
+
+    public function testAProviderThatAllowsSeveralNeedsAnInstanceNameAndOthersDoNot(): void
+    {
+        $body = $this->valid();
+        $body['services'] = [
+            ['provider' => 'custom', 'instance' => 'chat', 'category' => 'analytics', 'settings' => ['src' => 'https://cdn.example.org/a.js'], 'enabled' => true],
+            ['provider' => 'custom', 'instance' => 'maps', 'category' => 'analytics', 'settings' => ['src' => 'https://cdn.example.org/b.js'], 'enabled' => true],
+        ];
+        self::assertSame([], $this->validator()->validate($body), 'two of the same provider, each with its own name');
+
+        $body['services'][1]['instance'] = 'chat';
+        self::assertSame(['services.1.provider'], $this->paths($body), 'the same name twice');
+
+        $body['services'][1]['instance'] = '';
+        self::assertSame(['services.1.instance'], $this->paths($body), 'a provider that allows several needs a name');
+
+        $body['services'] = [['provider' => 'ga4', 'instance' => 'second', 'category' => 'analytics', 'settings' => ['id' => 'G-ABC123'], 'enabled' => true]];
+        self::assertSame(['services.0.instance'], $this->paths($body), 'a provider added once has no name');
     }
 
     public function testTheAddressIsTruncated(): void

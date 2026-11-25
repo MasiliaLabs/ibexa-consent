@@ -60,6 +60,9 @@ final class ConsentGate
         $provider = $this->providers[$service] ?? throw new \InvalidArgumentException(sprintf('No consent service "%s" (known: %s).', $service, implode(', ', array_keys($this->providers))));
         $definition = $provider->definition();
         $spec = $provider->script($settings);
+        if ($spec === null) {
+            return '';
+        }
 
         $attributes = sprintf(' type="text/plain" data-consent-category="%s" data-consent-service="%s"', $this->escape($category ?? $definition->category), $this->escape($service));
         if ($spec->src !== null) {

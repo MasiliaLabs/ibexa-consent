@@ -54,26 +54,42 @@ export function setCategoryDefault(doc: SiteDocument, identifier: string, value:
     return { ...doc, categories: doc.categories.map((c) => (c.identifier === identifier && !c.required ? { ...c, defaultEnabled: value } : c)) };
 }
 
-export function addService(doc: SiteDocument, provider: string): SiteDocument {
+/** What tells two services of a site apart: the provider, and the name when the provider is added several times. */
+export function serviceKey(service: { provider: string; instance: string }): string {
+    return `${service.provider}#${service.instance}`;
+}
+
+export function instanceName(name: string): string {
+    return slug(name).slice(0, 40);
+}
+
+/** Adds a service of the catalogue with its category and empty settings. A provider that is added once cannot be added again; one that allows several needs a name that is not used. */
+export function addService(doc: SiteDocument, provider: string, instance = ''): SiteDocument {
     const entry = doc.catalogue.find((c) => c.identifier === provider);
-    if (entry === undefined || doc.services.some((s) => s.provider === provider)) return doc;
-    const category = doc.categories.some((c) => c.identifier === entry.category) ? entry.category : (doc.categories[0]?.identifier ?? entry.category);
-    const settings = Object.fromEntries(entry.requiredSettings.map((name) => [name, '']));
-    const service: ServiceDto = { provider, category, settings, enabled: true };
+    if (entry === undefined) return doc;
+    const name = entry.multiple ? instanceName(instance) : '';
+    if (entry.multiple && name === '') return doc;
+    const candidate = { provider, instance: name };
+    if (doc.services.some((s) => serviceKey(s) === serviceKey(candidate))) return doc;
+    // The category of the provider when the site has it; else the first one a visitor can refuse (never "necessary": it is always on, so
+    // the service would run without consent). The validator refuses a category that does not exist.
+    const category = doc.categories.some((c) => c.identifier === entry.category) ? entry.category : (doc.categories.find((c) => !c.required)?.identifier ?? entry.category);
+    const settings = Object.fromEntries(entry.requiredSettings.map((setting) => [setting, '']));
+    const service: ServiceDto = { provider, instance: name, category, settings, enabled: true };
 
     return { ...doc, services: [...doc.services, service] };
 }
 
-export function updateService(doc: SiteDocument, provider: string, change: Partial<ServiceDto>): SiteDocument {
-    return { ...doc, services: doc.services.map((s) => (s.provider === provider ? { ...s, ...change } : s)) };
+export function updateService(doc: SiteDocument, key: string, change: Partial<ServiceDto>): SiteDocument {
+    return { ...doc, services: doc.services.map((s) => (serviceKey(s) === key ? { ...s, ...change } : s)) };
 }
 
-export function setServiceSetting(doc: SiteDocument, provider: string, name: string, value: string): SiteDocument {
-    return { ...doc, services: doc.services.map((s) => (s.provider === provider ? { ...s, settings: { ...s.settings, [name]: value } } : s)) };
+export function setServiceSetting(doc: SiteDocument, key: string, name: string, value: string): SiteDocument {
+    return { ...doc, services: doc.services.map((s) => (serviceKey(s) === key ? { ...s, settings: { ...s.settings, [name]: value } } : s)) };
 }
 
-export function removeService(doc: SiteDocument, provider: string): SiteDocument {
-    return { ...doc, services: doc.services.filter((s) => s.provider !== provider) };
+export function removeService(doc: SiteDocument, key: string): SiteDocument {
+    return { ...doc, services: doc.services.filter((s) => serviceKey(s) !== key) };
 }
 
 export function addCookie(doc: SiteDocument, pattern: string): SiteDocument {

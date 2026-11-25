@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Provider;
 
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
-use Masilia\Contracts\IbexaConsent\CookieDetail;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
@@ -14,10 +13,10 @@ final class GtmProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition
     {
-        return new ServiceDefinition('gtm', 'Google Tag Manager', 'analytics', ['_ga', '_ga_*'], ['id'], [
-            '_ga' => new CookieDetail(['en' => 'Tells visitors apart to count them once', 'fr' => 'Distingue les visiteurs pour les compter une fois', 'ar' => 'يميز بين الزوار لعدّهم مرة واحدة'], ['en' => '2 years', 'fr' => '2 ans', 'ar' => 'سنتان']),
-            '_ga_*' => new CookieDetail(['en' => 'Keeps the state of the visit', 'fr' => 'Conserve l’état de la visite', 'ar' => 'يحفظ حالة الزيارة'], ['en' => '2 years', 'fr' => '2 ans', 'ar' => 'سنتان']),
-        ]);
+        return new ServiceDefinition('gtm', 'Google Tag Manager', 'analytics', ['_ga', '_ga_*'], ['id'], Details::of([
+            '_ga' => ['Tells visitors apart to count them once', 'Distingue les visiteurs pour les compter une fois', 'يميز بين الزوار لعدّهم مرة واحدة', '2 years', '2 ans', 'سنتان'],
+            '_ga_*' => ['Keeps the state of the visit', 'Conserve l’état de la visite', 'يحفظ حالة الزيارة', '2 years', '2 ans', 'سنتان'],
+        ]), [], false);
     }
 
     public function script(array $settings): ScriptSpec

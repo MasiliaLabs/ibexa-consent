@@ -12,7 +12,7 @@ import { Section } from '@masilia-admin-kit/Section';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import type { Column } from '@masilia-admin-kit/Table';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, setBannerText,
+    addCategory, addCookie, addService, canRemoveCategory, instanceName, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setPolicyField, setServiceSetting, setStyle, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
@@ -170,8 +170,12 @@ export function CategoriesTab({ doc, language, problems, disabled, onChange, onL
 
 export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): React.ReactElement {
     const [choice, setChoice] = useState('');
-    const available = doc.catalogue.filter((entry) => !doc.services.some((s) => s.provider === entry.identifier));
+    const [name, setName] = useState('');
+    // What can still be added: a provider added once only once, one that allows several as often as the editor wants.
+    const available = doc.catalogue.filter((entry) => entry.multiple || !doc.services.some((s) => s.provider === entry.identifier));
+    const chosen = doc.catalogue.find((entry) => entry.identifier === choice);
     const categories = doc.categories.map((c) => ({ value: c.identifier, label: c.texts[doc.languages[0]]?.name ?? c.identifier }));
+    const ready = chosen !== undefined && (!chosen.multiple || (instanceName(name) !== '' && !doc.services.some((s) => serviceKey(s) === serviceKey({ provider: chosen.identifier, instance: instanceName(name) }))));
 
     return (
         <div className="masilia-consent-form">
@@ -181,7 +185,17 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
                 actions={available.length > 0 ? (
                     <>
                         <DropdownField label={t('svc.add')} hideLabel value={choice} options={available.map((entry) => ({ value: entry.identifier, label: entry.label }))} emptyLabel={t('svc.choose')} disabled={disabled} onChange={setChoice} />
-                        <Button type="secondary" size="small" icon="add" disabled={disabled || choice === ''} onClick={() => { onChange(addService(doc, choice)); setChoice(''); }}>
+                        {chosen?.multiple === true ? (
+                            <input
+                                className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
+                                value={name}
+                                placeholder={t('svc.instance.placeholder')}
+                                aria-label={t('svc.instance')}
+                                disabled={disabled}
+                                onChange={(event) => setName(event.target.value)}
+                            />
+                        ) : null}
+                        <Button type="secondary" size="small" icon="add" disabled={disabled || !ready} onClick={() => { onChange(addService(doc, choice, name)); setChoice(''); setName(''); }}>
                             {t('svc.add')}
                         </Button>
                     </>
@@ -190,12 +204,14 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
             {doc.services.length === 0 ? <Notice>{t('svc.none')}</Notice> : null}
             {doc.services.map((service, index) => {
                 const entry = doc.catalogue.find((c) => c.identifier === service.provider);
-                const label = entry?.label ?? service.provider;
+                const base = entry?.label ?? service.provider;
+                const label = service.instance === '' ? base : `${base} · ${service.instance}`;
+                const key = serviceKey(service);
                 const category = categories.find((c) => c.value === service.category)?.label ?? service.category;
 
                 return (
                     <Section
-                        key={service.provider}
+                        key={key}
                         open={hasProblem(problems, `services.${index}`)}
                         title={(
                             <Title name={label} summary={entry !== undefined && entry.cookies.length > 0 ? t('svc.cookies', { list: entry.cookies.join(', ') }) : ''}>
@@ -204,28 +220,28 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
                             </Title>
                         )}
                     >
-                        <CheckboxField label={t('svc.enabled')} checked={service.enabled} disabled={disabled} onChange={(value) => onChange(updateService(doc, service.provider, { enabled: value }))} />
+                        <CheckboxField label={t('svc.enabled')} checked={service.enabled} disabled={disabled} onChange={(value) => onChange(updateService(doc, key, { enabled: value }))} />
                         <DropdownField
                             label={t('svc.category')}
                             value={service.category}
                             options={categories}
                             disabled={disabled}
                             error={messageFor(problems, `services.${index}.category`)}
-                            onChange={(value) => onChange(updateService(doc, service.provider, { category: value }))}
+                            onChange={(value) => onChange(updateService(doc, key, { category: value }))}
                         />
-                        {(entry?.requiredSettings ?? []).map((name) => (
+                        {(entry?.requiredSettings ?? []).map((setting) => (
                             <TextField
-                                key={name}
-                                label={t('svc.setting', { name })}
-                                value={service.settings[name] ?? ''}
+                                key={setting}
+                                label={t('svc.setting', { name: setting })}
+                                value={service.settings[setting] ?? ''}
                                 disabled={disabled}
                                 required
                                 error={messageFor(problems, `services.${index}.settings`)}
-                                onChange={(value) => onChange(setServiceSetting(doc, service.provider, name, value))}
+                                onChange={(value) => onChange(setServiceSetting(doc, key, setting, value))}
                             />
                         ))}
                         <div className="masilia-consent-row-actions">
-                            <IconButton icon="trash" label={t('svc.remove', { name: label })} disabled={disabled} onClick={() => onChange(removeService(doc, service.provider))} />
+                            <IconButton icon="trash" label={t('svc.remove', { name: label })} disabled={disabled} onClick={() => onChange(removeService(doc, key))} />
                         </div>
                     </Section>
                 );

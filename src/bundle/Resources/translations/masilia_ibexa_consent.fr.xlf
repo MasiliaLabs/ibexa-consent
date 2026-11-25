@@ -587,6 +587,16 @@
         <target>Personnalisé</target>
         <note>key: log.action.custom</note>
       </trans-unit>
+      <trans-unit id="svc.instance" resname="svc.instance">
+        <source>Name of this one</source>
+        <target>Nom de celui-ci</target>
+        <note>key: svc.instance</note>
+      </trans-unit>
+      <trans-unit id="svc.instance.placeholder" resname="svc.instance.placeholder">
+        <source>Name (chat, newsletter…)</source>
+        <target>Nom (chat, newsletter…)</target>
+        <note>key: svc.instance.placeholder</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

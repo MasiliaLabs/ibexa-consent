@@ -42,7 +42,7 @@ final class PolicyDocuments
                 'texts' => $this->store->translations('category', (string) $c->id),
             ], $this->store->categories($site->identifier)),
             'services' => array_map(static fn (ServiceRecord $s): array => [
-                'provider' => $s->provider, 'category' => $s->categoryIdentifier, 'settings' => $s->settings, 'enabled' => $s->enabled,
+                'provider' => $s->provider, 'instance' => $s->instance, 'category' => $s->categoryIdentifier, 'settings' => $s->settings, 'enabled' => $s->enabled,
             ], $this->store->allServices($site->identifier)),
             'cookies' => array_map(fn (CookieRecord $c): array => [
                 'pattern' => $c->pattern, 'category' => $c->categoryIdentifier, 'provider' => $c->provider, 'lifetime' => $c->lifetime,
