@@ -19,7 +19,7 @@ function mount(): void {
 
     client.createRoot(container).render(
         <StrictMode>
-            <ConsentApp sitesUrl={container.dataset.api ?? '/api/masilia/consent/sites'} />
+            <ConsentApp sitesUrl={container.dataset.api ?? '/api/masilia/consent/sites'} previewHead={document.getElementById('masilia-consent-preview-head')?.innerHTML ?? ''} />
         </StrictMode>,
     );
 }

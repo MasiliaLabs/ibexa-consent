@@ -22,6 +22,8 @@
 {% endblock %}
 
 {% block content %}
+    {# The stylesheet of the banner as a visitor gets it: the preview is drawn in a frame that loads it (empty when the banner is not built). #}
+    <template id="masilia-consent-preview-head">{{ previewHead|raw }}</template>
     <div id="masilia-consent-root" data-api="{{ path('masilia.ibexa_consent.api.sites') }}"></div>
 {% endblock %}
 

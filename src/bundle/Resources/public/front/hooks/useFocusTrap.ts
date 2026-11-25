@@ -7,10 +7,10 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabi
  * A dialog that keeps the focus: it goes to the first control when the dialog opens, Tab and Shift+Tab stay inside, Escape closes, and the
  * control that opened it gets the focus back (the link that reopens the panel when that control is gone with the banner).
  */
-export function useFocusTrap(container: RefObject<HTMLElement>, onEscape: () => void): void {
+export function useFocusTrap(container: RefObject<HTMLElement | null>, onEscape: () => void, enabled = true): void {
     useEffect(() => {
         const element = container.current;
-        if (element === null) {
+        if (!enabled || element === null) {
             return undefined;
         }
         const opener = document.activeElement as HTMLElement | null;

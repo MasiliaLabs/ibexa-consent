@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /** What the banner reads from the API (GET masilia/consent/config) and keeps in the cookie. The texts are already in the language of the siteaccess. */
 
 export type Choices = Record<string, boolean>;
@@ -23,6 +25,20 @@ export interface Texts {
     policy_label?: string;
     policy_url?: string;
 }
+
+/**
+ * A text of the banner or of the panel, as the components name it when they draw it: a text of the policy, or the name or the
+ * description of a category.
+ */
+export type TextSlot =
+    | { kind: 'text'; key: keyof Texts }
+    | { kind: 'category'; id: string; key: 'name' | 'description' };
+
+/**
+ * How a text is drawn. The visitor gets it as it is (`plainText`); the preview of the admin wraps it so that a click edits it.
+ * The components never look at what it returns.
+ */
+export type RenderText = (slot: TextSlot, value: string) => ReactNode;
 
 export interface CookieInfo {
     name: string;

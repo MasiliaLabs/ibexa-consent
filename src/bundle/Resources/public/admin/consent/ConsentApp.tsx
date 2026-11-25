@@ -13,26 +13,29 @@ import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
 import { isDirty } from './doc';
 import { t } from './messages';
-import { BannerTab, CategoriesTab, CookiesTab, LogTab, ServicesTab, StatsTab, StyleTab } from './Tabs';
+import { PreviewTab } from './PreviewTab';
+import { CategoriesTab, CookiesTab, LogTab, ServicesTab, StatsTab } from './Tabs';
 import type { LogEntry, SiteDocument, SitesData, StatsData } from './types';
 
 interface ConsentAppProps {
     /** The address of the `sites` route of the API, as the page's siteaccess builds it */
     sitesUrl: string;
+    /** The <link> tags of the stylesheet of the banner (empty when it is not built): the preview is drawn with it */
+    previewHead?: string;
 }
 
 /**
  * The cookies page, laid out as the AI settings page: a header with the state of the policy and its actions, then the tabs (the one
  * card of the page), whose repeated items are sections. An editor picks a site among the ones of this admin.
  */
-export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
+export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): React.ReactElement {
     const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), apiBase(sitesUrl)), [sitesUrl]);
     const [sites, setSites] = useState<SitesData | null>(null);
     const [siteId, setSiteId] = useState('');
     const [saved, setSaved] = useState<SiteDocument | null>(null);
     const [doc, setDoc] = useState<SiteDocument | null>(null);
     const [problems, setProblems] = useState<FieldProblem[]>([]);
-    const [tab, setTab] = useState('banner');
+    const [tab, setTab] = useState('appearance');
     const [language, setLanguage] = useState('');
     const [entries, setEntries] = useState<LogEntry[] | null>(null);
     const [loading, setLoading] = useState(true);
@@ -214,11 +217,10 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                             active={tab}
                             onChange={setTab}
                             tabs={[
-                                { id: 'banner', label: t('tab.banner'), content: <BannerTab {...tabProps} /> },
+                                { id: 'appearance', label: t('tab.appearance'), content: <PreviewTab {...tabProps} head={previewHead} /> },
                                 { id: 'categories', label: t('tab.categories'), content: <CategoriesTab {...tabProps} /> },
                                 { id: 'services', label: t('tab.services'), content: <ServicesTab {...tabProps} /> },
                                 { id: 'cookies', label: t('tab.cookies'), content: <CookiesTab {...tabProps} /> },
-                                { id: 'style', label: t('tab.style'), content: <StyleTab {...tabProps} /> },
                                 { id: 'stats', label: t('tab.stats'), content: <StatsTab doc={doc} language={language} stats={stats} days={statsDays} onDays={setStatsDays} /> },
                                 { id: 'log', label: t('tab.log'), content: <LogTab entries={entries} /> },
                             ]}

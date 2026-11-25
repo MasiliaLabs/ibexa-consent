@@ -44,6 +44,11 @@
     // The field leaves room for an error under it that a toolbar never shows
     .ibexa-form-error { display: none; }
     .masilia-kit-field { margin-bottom: 0; }
+
+    // The settings button leads away from the choices of the preview, to the end of the line
+    &__end {
+        margin-inline-start: auto;
+    }
 }
 
 .masilia-consent-form {
@@ -164,4 +169,235 @@
 .masilia-consent-row-actions {
     display: flex;
     justify-content: flex-end;
+}
+
+// The preview of the banner and of the panel: a frame (the page of a visitor), with the windows that edit it laid over it
+.masilia-consent-preview {
+    position: relative;
+
+    &__frame {
+        display: block;
+        width: 100%;
+        height: calculateRem(540px);
+        margin-inline: auto;
+        background: #eef0f3;
+        border: 1px solid ibexa.$ibexa-color-light;
+        border-radius: ibexa.$ibexa-border-radius;
+
+        // the narrow page of a phone: the media queries of the banner apply in it
+        &.is-mobile {
+            width: calculateRem(390px);
+            max-width: 100%;
+        }
+    }
+}
+
+// The window that edits one text, next to the text
+.masilia-consent-slot-editor,
+.masilia-consent-settings {
+    position: absolute;
+    z-index: 5;
+    background: ibexa.$ibexa-color-white;
+    border: 1px solid ibexa.$ibexa-color-light;
+    border-radius: ibexa.$ibexa-border-radius;
+    box-shadow: 0 calculateRem(8px) calculateRem(24px) rgb(0 0 0 / 0.18);
+}
+
+.masilia-consent-slot-editor {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(8px);
+    width: calculateRem(360px);
+    max-width: calc(100% - #{calculateRem(16px)});
+    padding: calculateRem(16px);
+
+    .masilia-kit-field { margin-bottom: 0; }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+// The settings of the banner: a window over the preview that does not hide it all
+.masilia-consent-settings {
+    top: calculateRem(8px);
+    inset-inline-end: calculateRem(8px);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    width: calculateRem(340px);
+    max-width: calc(100% - #{calculateRem(16px)});
+    max-height: calc(100% - #{calculateRem(16px)});
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: calculateRem(4px) calculateRem(8px) calculateRem(4px) calculateRem(16px);
+        border-bottom: 1px solid ibexa.$ibexa-color-light;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: calculateRem(16px);
+        padding: calculateRem(16px);
+        overflow-y: auto;
+
+        .masilia-kit-field { margin-bottom: 0; }
+    }
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: calculateRem(8px);
+        padding-top: calculateRem(16px);
+        border-top: 1px solid ibexa.$ibexa-color-light;
+    }
+}
+
+// A few choices side by side, one picked
+.masilia-consent-seg {
+    display: inline-flex;
+    overflow: hidden;
+    background: ibexa.$ibexa-color-white;
+    border: 1px solid ibexa.$ibexa-color-light-500;
+    border-radius: ibexa.$ibexa-border-radius;
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: calculateRem(6px) calculateRem(12px);
+        font-size: ibexa.$ibexa-text-font-size-small;
+        cursor: pointer;
+        border-inline-start: 1px solid ibexa.$ibexa-color-light-500;
+
+        &:first-child { border-inline-start: 0; }
+
+        input {
+            position: absolute;
+            inset: 0;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        &.is-active {
+            color: ibexa.$ibexa-color-white;
+            background: ibexa.$ibexa-color-primary;
+        }
+
+        &:focus-within {
+            outline: 2px solid ibexa.$ibexa-color-primary-300;
+            outline-offset: calculateRem(-2px);
+        }
+    }
+}
+
+// Where the banner sits: each choice is a small page with the banner drawn in it (the sides follow the reading direction)
+.masilia-consent-pos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calculateRem(8px);
+
+    &__item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calculateRem(4px);
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            inset: 0;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        &.is-active .masilia-consent-pos__tile {
+            border-color: ibexa.$ibexa-color-primary;
+            box-shadow: 0 0 0 1px ibexa.$ibexa-color-primary;
+        }
+
+        &:focus-within .masilia-consent-pos__tile {
+            outline: 2px solid ibexa.$ibexa-color-primary-300;
+            outline-offset: 1px;
+        }
+    }
+
+    &__tile {
+        position: relative;
+        width: 100%;
+        height: calculateRem(40px);
+        overflow: hidden;
+        background: ibexa.$ibexa-color-light-300;
+        border: 1px solid ibexa.$ibexa-color-light-500;
+        border-radius: calculateRem(4px);
+
+        i {
+            position: absolute;
+            background: ibexa.$ibexa-color-dark-400;
+            border-radius: calculateRem(2px);
+        }
+
+        &--bottom i { inset-inline: calculateRem(4px); bottom: calculateRem(4px); height: calculateRem(10px); }
+        &--top i { inset-inline: calculateRem(4px); top: calculateRem(4px); height: calculateRem(10px); }
+        &--bottom-left i { inset-inline-start: calculateRem(4px); bottom: calculateRem(4px); width: 45%; height: calculateRem(14px); }
+        &--bottom-right i { inset-inline-end: calculateRem(4px); bottom: calculateRem(4px); width: 45%; height: calculateRem(14px); }
+    }
+
+    &__label {
+        font-size: ibexa.$ibexa-text-font-size-small;
+        text-align: center;
+    }
+}
+
+// The accent colour: the picker, the code, colours to start from
+.masilia-consent-color {
+    display: flex;
+    align-items: center;
+    gap: calculateRem(8px);
+
+    &__picker {
+        width: calculateRem(40px);
+        height: calculateRem(32px);
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        border: 1px solid ibexa.$ibexa-color-light-500;
+        border-radius: ibexa.$ibexa-border-radius;
+    }
+
+    &__text {
+        max-width: calculateRem(120px);
+        font-family: monospace;
+    }
+}
+
+.masilia-consent-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calculateRem(8px);
+    margin-top: calculateRem(8px);
+
+    &__item {
+        width: calculateRem(24px);
+        height: calculateRem(24px);
+        padding: 0;
+        cursor: pointer;
+        border: 2px solid ibexa.$ibexa-color-white;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px ibexa.$ibexa-color-light-500;
+
+        &.is-active { box-shadow: 0 0 0 2px ibexa.$ibexa-color-primary; }
+
+        &:focus-visible {
+            outline: 2px solid ibexa.$ibexa-color-primary-300;
+            outline-offset: 2px;
+        }
+    }
 }

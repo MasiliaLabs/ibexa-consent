@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useConsent } from '../hooks/useConsent';
 import { useConsentConfig } from '../hooks/useConsentConfig';
 import { allChoices } from '../state/choices';
+import { readableOn } from '../state/color';
 import { safeAccent } from '../state/tabs';
 import type { ConsentConfig } from '../types/consent.types';
 import { ConsentBanner } from './ConsentBanner';
@@ -32,6 +33,7 @@ function Consent({ config, host }: { config: ConsentConfig; host: HTMLElement })
         const accent = safeAccent(config.style.accent);
         if (accent !== null) {
             host.style.setProperty('--mc-accent', accent);
+            host.style.setProperty('--mc-accent-fg', readableOn(accent));
         }
     }, [config, host]);
 

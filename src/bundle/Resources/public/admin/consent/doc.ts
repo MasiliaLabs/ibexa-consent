@@ -8,7 +8,11 @@ export const THEMES = ['light', 'dark', 'auto'] as const;
 export const EMPHASES = ['equal', 'accept'] as const;
 export const REOPENS = ['floating', 'none'] as const;
 
-const REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'] as const;
+/** The texts of the banner and of the panel, in the order of the form. */
+export const TEXT_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'policy_label', 'policy_url', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
+
+/** The ones a policy cannot be published without. */
+export const REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'] as const;
 
 function withText(byLanguage: ByLanguage, language: string, key: string, value: string): ByLanguage {
     return { ...byLanguage, [language]: { ...(byLanguage[language] ?? {}), [key]: value } };

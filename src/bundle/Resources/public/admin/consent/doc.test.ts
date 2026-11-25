@@ -20,8 +20,8 @@ function doc(): SiteDocument {
         services: [],
         cookies: [],
         catalogue: [
-            { identifier: 'ga4', label: 'GA4', category: 'analytics', cookies: ['_ga'], requiredSettings: ['id'], multiple: false },
-            { identifier: 'custom', label: 'Custom script', category: 'marketing', cookies: [], requiredSettings: ['src'], multiple: true },
+            { identifier: 'ga4', label: 'GA4', category: 'analytics', cookies: ['_ga'], requiredSettings: ['id'], multiple: false, storage: [], details: {} },
+            { identifier: 'custom', label: 'Custom script', category: 'marketing', cookies: [], requiredSettings: ['src'], multiple: true, storage: [], details: {} },
         ],
     };
 }

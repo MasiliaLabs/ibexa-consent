@@ -15,6 +15,7 @@ One policy **per site** of the `masilia/ibexa-sites` registry (categories, texts
 - Publishing is refused while a language of the site lacks its texts (title, text, accept, reject, and each category name). Languages come from the site, never typed.
 - Services: Admin > Cookies > Services > Add (catalogue with search): Google Analytics 4, Tag Manager, Matomo, Meta Pixel, Hotjar, LinkedIn Insight, YouTube, Vimeo, Google Maps and **Custom script** (an https address, several allowed, each named). A cookie of the project itself is declared in the Cookies tab.
 - Move a policy between environments: `masilia:consent:export <site> [file]`, `masilia:consent:import <file> --site=<id> [--publish]` (the same as the Export / Import buttons). What an editor wrote in dev reaches prod this way; service settings (an analytics id) may need changing on the target.
+- Admin first tab **Banner and panel**: a preview of the banner / panel / reopen button (frame with the real front stylesheet; needs `yarn encore dev`); click a text to edit it in place, the **Settings** button opens position, layout, theme, accent colour (picker), emphasis, reopen and cookie, applied to the preview as they are set; all texts remain in a form folded under the preview. Still needs Save then Publish.
 - Statistics tab: choices per category and per day (counts only). `masilia:consent:purge-log [--days=N]` removes old log entries.
 - Config (`masilia_ibexa_consent`): `cookie.name`, `cookie.retention_days` (defaults of a new policy), `log.enabled`, `log.retention_days`, `log.anonymize_ip`.
 
@@ -31,6 +32,7 @@ One policy **per site** of the `masilia/ibexa-sites` registry (categories, texts
 - Never type passwords or API keys on the user's behalf.
 
 ## Troubleshooting
+- Preview says "banner is not built": `public/build/consent/entrypoints.json` missing, run `yarn encore dev` (the page loads the stylesheet of that build).
 - No banner: `curl <site>/masilia/consent/config` (404 = not published or an admin siteaccess); `public/build/consent/entrypoints.json` missing = run Encore; `{{ masilia_consent() }}` missing in the layout.
 - Stale text after publishing: the configuration is cached `s-maxage=300` and `max-age=60`; the pages that print held services are cached by Varnish too.
 - `The "…/views/themes/standard" directory does not exist` after an update: delete the non-debug container files `var/cache/<env>/App_Kernel<Env>Container.php*`.

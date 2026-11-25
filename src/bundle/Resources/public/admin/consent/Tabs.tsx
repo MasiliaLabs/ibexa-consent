@@ -13,8 +13,8 @@ import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import { CatalogueDialog } from './Catalogue';
 import type { Column } from '@masilia-admin-kit/Table';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, EMPHASES, incompleteLanguages, instanceName, REOPENS, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
-    setCategoryDefault, setCategoryText, setCookieText, setPolicyField, setServiceSetting, setStyle, updateCookie, updateService,
+    addCategory, addCookie, addService, canRemoveCategory, incompleteLanguages, instanceName, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
+    setCategoryDefault, setCategoryText, setCookieText, setServiceSetting, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
 import { StatTile } from '@masilia-admin-kit/StatTile';
@@ -28,9 +28,6 @@ export interface TabProps {
     onChange: (doc: SiteDocument) => void;
     onLanguage: (language: string) => void;
 }
-
-const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'policy_label', 'policy_url', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
-const REQUIRED_KEYS: readonly string[] = ['title', 'text', 'accept', 'reject'];
 
 /** The name of a language in the language of the admin: "French (fr)". */
 function languageLabel(code: string): string {
@@ -47,22 +44,26 @@ function languageLabel(code: string): string {
  * The language the texts of the tab are written in, among the languages of the site. It leads the tab, as the toolbar of a tab does on
  * the AI settings page. A site with one language only says which.
  */
-function LanguageBar({ doc, language, onLanguage }: Pick<TabProps, 'doc' | 'language' | 'onLanguage'>): React.ReactElement {
+export function LanguageSelect({ doc, language, onLanguage }: Pick<TabProps, 'doc' | 'language' | 'onLanguage'>): React.ReactElement {
     const incomplete = incompleteLanguages(doc);
 
+    return doc.languages.length > 1 ? (
+        <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((code) => ({ value: code, label: incomplete.includes(code) ? `${languageLabel(code)} — ${t('lang.incomplete')}` : languageLabel(code) }))} onChange={onLanguage} />
+    ) : (
+        <Tag type={incomplete.includes(language) ? 'warning' : 'neutral'} size="small">{incomplete.includes(language) ? `${languageLabel(language)} — ${t('lang.incomplete')}` : languageLabel(language)}</Tag>
+    );
+}
+
+function LanguageBar({ doc, language, onLanguage }: Pick<TabProps, 'doc' | 'language' | 'onLanguage'>): React.ReactElement {
     return (
         <div className="masilia-consent-toolbar">
-            {doc.languages.length > 1 ? (
-                <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((code) => ({ value: code, label: incomplete.includes(code) ? `${languageLabel(code)} — ${t('lang.incomplete')}` : languageLabel(code) }))} onChange={onLanguage} />
-            ) : (
-                <Tag type={incomplete.includes(language) ? 'warning' : 'neutral'} size="small">{incomplete.includes(language) ? `${languageLabel(language)} — ${t('lang.incomplete')}` : languageLabel(language)}</Tag>
-            )}
+            <LanguageSelect doc={doc} language={language} onLanguage={onLanguage} />
         </div>
     );
 }
 
 /** A section opens by itself when one of its fields has a problem to show. */
-function hasProblem(problems: FieldProblem[], prefix: string): boolean {
+export function hasProblem(problems: FieldProblem[], prefix: string): boolean {
     return problems.some((problem) => problem.path === prefix || problem.path.startsWith(`${prefix}.`));
 }
 
@@ -78,20 +79,19 @@ function Title({ name, children, summary, lead }: { name: string; children?: Rea
     );
 }
 
-export function BannerTab({ doc, language, problems, disabled, onChange, onLanguage }: TabProps): React.ReactElement {
+/** Every text of the banner and of the panel as a form: what the preview cannot reach by keyboard, and where the validator's problems show. */
+export function TextsForm({ doc, language, problems, disabled, onChange }: Omit<TabProps, 'onLanguage'>): React.ReactElement {
     const texts = doc.texts[language] ?? {};
 
     return (
         <div className="masilia-consent-form">
-            <LanguageBar doc={doc} language={language} onLanguage={onLanguage} />
-            <TableHeader plain headline={t('tab.banner')} />
-            {BANNER_KEYS.map((key) => (
+            {TEXT_KEYS.map((key) => (
                 <TextField
                     key={`${language}-${key}`}
                     label={t(`text.${key}`)}
                     value={texts[key] ?? ''}
                     disabled={disabled}
-                    required={REQUIRED_KEYS.includes(key)}
+                    required={(REQUIRED_TEXTS as readonly string[]).includes(key)}
                     error={messageFor(problems, `texts.${language}.${key}`)}
                     onChange={(value) => onChange(setBannerText(doc, language, key, value))}
                 />
@@ -290,86 +290,6 @@ export function CookiesTab({ doc, language, problems, disabled, onChange, onLang
                     </div>
                 </Section>
             ))}
-        </div>
-    );
-}
-
-export function StyleTab({ doc, problems, disabled, onChange }: TabProps): React.ReactElement {
-    const policy = doc.policy;
-    if (policy === null) {
-        return <></>;
-    }
-
-    return (
-        <div className="masilia-consent-form">
-            <TableHeader plain headline={t('tab.style')} notice={t('style.theme_hint')} />
-            <DropdownField
-                label={t('style.position')}
-                value={policy.style.position}
-                options={POSITIONS.map((value) => ({ value, label: t(`pos.${value}`) }))}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.style.position')}
-                onChange={(value) => onChange(setStyle(doc, 'position', value))}
-            />
-            <DropdownField
-                label={t('style.layout')}
-                value={policy.style.layout}
-                options={LAYOUTS.map((value) => ({ value, label: t(`layout.${value}`) }))}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.style.layout')}
-                onChange={(value) => onChange(setStyle(doc, 'layout', value))}
-            />
-            <DropdownField
-                label={t('style.emphasis')}
-                value={policy.style.emphasis}
-                options={EMPHASES.map((value) => ({ value, label: t(`emphasis.${value}`) }))}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.style.emphasis')}
-                onChange={(value) => onChange(setStyle(doc, 'emphasis', value))}
-            />
-            <DropdownField
-                label={t('style.reopen')}
-                value={policy.style.reopen}
-                options={REOPENS.map((value) => ({ value, label: t(`reopen.${value}`) }))}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.style.reopen')}
-                onChange={(value) => onChange(setStyle(doc, 'reopen', value))}
-            />
-            <DropdownField
-                label={t('style.theme')}
-                value={policy.style.theme}
-                options={THEMES.map((value) => ({ value, label: t(`theme.${value}`) }))}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.style.theme')}
-                onChange={(value) => onChange(setStyle(doc, 'theme', value))}
-            />
-            <TextField
-                label={t('style.accent')}
-                value={policy.style.accent}
-                placeholder="#1A56DB"
-                hint={t('style.accent.hint')}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.style.accent')}
-                onChange={(value) => onChange(setStyle(doc, 'accent', value))}
-            />
-            <TextField
-                label={t('style.retention')}
-                type="number"
-                min="1"
-                max="730"
-                value={String(policy.retentionDays)}
-                hint={t('style.retention.hint')}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.retentionDays')}
-                onChange={(value) => onChange(setPolicyField(doc, 'retentionDays', value))}
-            />
-            <TextField
-                label={t('style.cookie_name')}
-                value={policy.cookieName}
-                disabled={disabled}
-                error={messageFor(problems, 'policy.cookieName')}
-                onChange={(value) => onChange(setPolicyField(doc, 'cookieName', value))}
-            />
         </div>
     );
 }

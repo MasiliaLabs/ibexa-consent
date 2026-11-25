@@ -33,6 +33,10 @@ export interface CatalogueEntry {
     requiredSettings: string[];
     /** The editor may add it several times, each with its own name */
     multiple: boolean;
+    /** Keys of localStorage / sessionStorage the service uses (listed with its cookies) */
+    storage: string[];
+    /** What each cookie or key is for and how long it lives, by language, by name or pattern */
+    details: Record<string, { purpose: Record<string, string>; expiry: Record<string, string> }>;
 }
 
 export interface PolicyDto {

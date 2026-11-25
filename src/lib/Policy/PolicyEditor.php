@@ -53,8 +53,11 @@ final class PolicyEditor
             'categories' => $document['categories'] ?? [],
             'services' => $document['services'] ?? [],
             'cookies' => $document['cookies'] ?? [],
+            // What the admin needs to draw the panel of the visitor: the cookies and keys of each service, and what each is for.
             'catalogue' => array_map(static fn ($d): array => [
                 'identifier' => $d->identifier, 'label' => $d->label, 'category' => $d->category, 'cookies' => $d->cookies, 'requiredSettings' => $d->requiredSettings, 'multiple' => $d->multiple,
+                'storage' => $d->storage,
+                'details' => array_map(static fn ($detail): array => ['purpose' => $detail->purpose, 'expiry' => $detail->expiry], $d->details),
             ], $this->gate->catalogue()),
         ];
     }

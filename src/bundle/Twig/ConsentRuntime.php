@@ -6,6 +6,7 @@ namespace Masilia\Bundle\IbexaConsent\Twig;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
+use Masilia\Bundle\IbexaConsent\Consent\FrontBuild;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\Contracts\IbexaConsent\ConsentReader;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
@@ -15,15 +16,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\WebpackEncoreBundle\Asset\TagRenderer;
-use Symfony\WebpackEncoreBundle\Exception\EntrypointNotFoundException;
 use Twig\Extension\RuntimeExtensionInterface;
 
 final class ConsentRuntime implements RuntimeExtensionInterface
 {
-    /** The entry of the dedicated Encore build of the banner (see Resources/encore/consent.config.js). */
-    private const ENTRY = 'masilia-consent';
-    private const BUILD = 'consent';
-
     public function __construct(
         private readonly ConfigBuilder $config,
         private readonly ConsentGate $gate,
@@ -75,10 +71,10 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         }
 
         try {
-            $assets = $this->tags->renderWebpackLinkTags(self::ENTRY, null, self::BUILD)
-                . $this->tags->renderWebpackScriptTags(self::ENTRY, null, self::BUILD, ['data-masilia-consent' => '', 'data-api' => $api]);
-        } catch (EntrypointNotFoundException $e) {
-            // The build of the banner was not made: the page still works, and what is held stays held (nothing is released without it).
+            $assets = $this->tags->renderWebpackLinkTags(FrontBuild::ENTRY, null, FrontBuild::NAME)
+                . $this->tags->renderWebpackScriptTags(FrontBuild::ENTRY, null, FrontBuild::NAME, ['data-masilia-consent' => '', 'data-api' => $api]);
+        } catch (\InvalidArgumentException $e) {
+            // The build of the banner was not made (no entrypoints.json, or no such entry): the page still works, and what is held stays held (nothing is released without it).
             $this->logger?->warning('The cookie consent banner is not built (yarn encore): ' . $e->getMessage());
             $assets = '';
         }

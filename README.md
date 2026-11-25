@@ -133,6 +133,22 @@ Every colour and measure is a CSS variable on `.masilia-consent`:
 
 The policy sets `position` (bottom, bottom-left, bottom-right, top), `layout` (card, bar), `theme` (light, dark, auto) and an accent colour from the admin.
 
+## Editing
+
+The first tab of the **Cookies** page, **Banner and panel**, shows the banner and the panel as a visitor gets them, drawn from the policy being
+edited (the stylesheet of the real front build, in a frame: the admin's own styles do not reach it). Switch between the banner, the panel and the
+button that is left after the choice, and between a desktop and a phone width.
+
+- **Texts**: click a text in the preview to edit it where it is (a window opens next to it; what you type is in the preview at once). Every text
+  is also in the form folded under the preview, which shows what the validator refuses. The close button and the button that reopens the panel
+  have no text to see: clicking them edits the label read aloud by screen readers. Buttons and links do nothing in the preview.
+- **Settings** (button at the end of the toolbar): position, layout, theme, accent colour (colour picker, `#RRGGBB`, suggestions, a warning when
+  the colour is hard to read on the background), reject / accept emphasis, reopen button, and the consent cookie. Each choice is in the preview
+  as it is made; it still has to be saved and published like a text.
+
+The preview needs the banner to be built (`yarn encore dev`); without it the tab says so. It shows the banner of the package, not the fonts and
+`--mc-*` variables a theme of the site sets.
+
 ## Commands
 
 | Command | What it does |

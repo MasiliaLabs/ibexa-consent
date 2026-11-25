@@ -77,11 +77,6 @@
         <target>Cookie policy</target>
         <note>key: tab.label</note>
       </trans-unit>
-      <trans-unit id="tab.banner" resname="tab.banner">
-        <source>Banner</source>
-        <target>Banner</target>
-        <note>key: tab.banner</note>
-      </trans-unit>
       <trans-unit id="tab.categories" resname="tab.categories">
         <source>Categories</source>
         <target>Categories</target>
@@ -96,11 +91,6 @@
         <source>Cookies</source>
         <target>Cookies</target>
         <note>key: tab.cookies</note>
-      </trans-unit>
-      <trans-unit id="tab.style" resname="tab.style">
-        <source>Style</source>
-        <target>Style</target>
-        <note>key: tab.style</note>
       </trans-unit>
       <trans-unit id="tab.log" resname="tab.log">
         <source>Log</source>
@@ -316,11 +306,6 @@
         <source>Name of the consent cookie</source>
         <target>Name of the consent cookie</target>
         <note>key: style.cookie_name</note>
-      </trans-unit>
-      <trans-unit id="style.theme_hint" resname="style.theme_hint">
-        <source>Colours and fonts come from the theme of the site (--mc-* variables).</source>
-        <target>Colours and fonts come from the theme of the site (--mc-* variables).</target>
-        <note>key: style.theme_hint</note>
       </trans-unit>
       <trans-unit id="log.empty" resname="log.empty">
         <source>No choice recorded yet.</source>
@@ -771,6 +756,176 @@
         <source>Show</source>
         <target>Show</target>
         <note>key: ibexa.expander.label.expand</note>
+      </trans-unit>
+      <trans-unit id="tab.appearance" resname="tab.appearance">
+        <source>Banner and panel</source>
+        <target>Banner and panel</target>
+        <note>key: tab.appearance</note>
+      </trans-unit>
+      <trans-unit id="preview.view" resname="preview.view">
+        <source>View</source>
+        <target>View</target>
+        <note>key: preview.view</note>
+      </trans-unit>
+      <trans-unit id="view.banner" resname="view.banner">
+        <source>Banner</source>
+        <target>Banner</target>
+        <note>key: view.banner</note>
+      </trans-unit>
+      <trans-unit id="view.panel" resname="view.panel">
+        <source>Panel</source>
+        <target>Panel</target>
+        <note>key: view.panel</note>
+      </trans-unit>
+      <trans-unit id="view.reopen" resname="view.reopen">
+        <source>After the choice</source>
+        <target>After the choice</target>
+        <note>key: view.reopen</note>
+      </trans-unit>
+      <trans-unit id="preview.width" resname="preview.width">
+        <source>Width</source>
+        <target>Width</target>
+        <note>key: preview.width</note>
+      </trans-unit>
+      <trans-unit id="width.desktop" resname="width.desktop">
+        <source>Desktop</source>
+        <target>Desktop</target>
+        <note>key: width.desktop</note>
+      </trans-unit>
+      <trans-unit id="width.mobile" resname="width.mobile">
+        <source>Mobile</source>
+        <target>Mobile</target>
+        <note>key: width.mobile</note>
+      </trans-unit>
+      <trans-unit id="preview.settings" resname="preview.settings">
+        <source>Settings</source>
+        <target>Settings</target>
+        <note>key: preview.settings</note>
+      </trans-unit>
+      <trans-unit id="preview.frame" resname="preview.frame">
+        <source>Preview of the cookie banner</source>
+        <target>Preview of the cookie banner</target>
+        <note>key: preview.frame</note>
+      </trans-unit>
+      <trans-unit id="preview.help" resname="preview.help">
+        <source>Click a text to edit it where it is. Buttons do nothing in the preview. The colours and fonts of the theme of the site are not shown.</source>
+        <target>Click a text to edit it where it is. Buttons do nothing in the preview. The colours and fonts of the theme of the site are not shown.</target>
+        <note>key: preview.help</note>
+      </trans-unit>
+      <trans-unit id="preview.not_built" resname="preview.not_built">
+        <source>The banner is not built, so there is no preview: run “yarn encore dev” in the project.</source>
+        <target>The banner is not built, so there is no preview: run “yarn encore dev” in the project.</target>
+        <note>key: preview.not_built</note>
+      </trans-unit>
+      <trans-unit id="preview.reopen_none" resname="preview.reopen_none">
+        <source>The button that reopens the panel is switched off (see Settings).</source>
+        <target>The button that reopens the panel is switched off (see Settings).</target>
+        <note>key: preview.reopen_none</note>
+      </trans-unit>
+      <trans-unit id="preview.all_texts" resname="preview.all_texts">
+        <source>All texts (form)</source>
+        <target>All texts (form)</target>
+        <note>key: preview.all_texts</note>
+      </trans-unit>
+      <trans-unit id="slot.edit" resname="slot.edit">
+        <source>Edit: %label%</source>
+        <target>Edit: %label%</target>
+        <note>key: slot.edit</note>
+      </trans-unit>
+      <trans-unit id="slot.category.name" resname="slot.category.name">
+        <source>Name of the category</source>
+        <target>Name of the category</target>
+        <note>key: slot.category.name</note>
+      </trans-unit>
+      <trans-unit id="slot.category.description" resname="slot.category.description">
+        <source>Description of the category</source>
+        <target>Description of the category</target>
+        <note>key: slot.category.description</note>
+      </trans-unit>
+      <trans-unit id="slot.done" resname="slot.done">
+        <source>Done</source>
+        <target>Done</target>
+        <note>key: slot.done</note>
+      </trans-unit>
+      <trans-unit id="slot.close.hint" resname="slot.close.hint">
+        <source>Not shown on the page: read aloud by screen readers.</source>
+        <target>Not shown on the page: read aloud by screen readers.</target>
+        <note>key: slot.close.hint</note>
+      </trans-unit>
+      <trans-unit id="settings.title" resname="settings.title">
+        <source>Settings</source>
+        <target>Settings</target>
+        <note>key: settings.title</note>
+      </trans-unit>
+      <trans-unit id="settings.close" resname="settings.close">
+        <source>Close the settings</source>
+        <target>Close the settings</target>
+        <note>key: settings.close</note>
+      </trans-unit>
+      <trans-unit id="settings.cookie" resname="settings.cookie">
+        <source>Consent cookie</source>
+        <target>Consent cookie</target>
+        <note>key: settings.cookie</note>
+      </trans-unit>
+      <trans-unit id="theme.light.short" resname="theme.light.short">
+        <source>Light</source>
+        <target>Light</target>
+        <note>key: theme.light.short</note>
+      </trans-unit>
+      <trans-unit id="theme.dark.short" resname="theme.dark.short">
+        <source>Dark</source>
+        <target>Dark</target>
+        <note>key: theme.dark.short</note>
+      </trans-unit>
+      <trans-unit id="theme.auto.short" resname="theme.auto.short">
+        <source>Auto</source>
+        <target>Auto</target>
+        <note>key: theme.auto.short</note>
+      </trans-unit>
+      <trans-unit id="emphasis.equal.short" resname="emphasis.equal.short">
+        <source>Equal</source>
+        <target>Equal</target>
+        <note>key: emphasis.equal.short</note>
+      </trans-unit>
+      <trans-unit id="emphasis.accept.short" resname="emphasis.accept.short">
+        <source>Accept first</source>
+        <target>Accept first</target>
+        <note>key: emphasis.accept.short</note>
+      </trans-unit>
+      <trans-unit id="reopen.floating.short" resname="reopen.floating.short">
+        <source>Floating button</source>
+        <target>Floating button</target>
+        <note>key: reopen.floating.short</note>
+      </trans-unit>
+      <trans-unit id="reopen.none.short" resname="reopen.none.short">
+        <source>None</source>
+        <target>None</target>
+        <note>key: reopen.none.short</note>
+      </trans-unit>
+      <trans-unit id="color.pick" resname="color.pick">
+        <source>Pick a colour</source>
+        <target>Pick a colour</target>
+        <note>key: color.pick</note>
+      </trans-unit>
+      <trans-unit id="color.reset" resname="color.reset">
+        <source>Theme colour</source>
+        <target>Theme colour</target>
+        <note>key: color.reset</note>
+      </trans-unit>
+      <trans-unit id="color.invalid" resname="color.invalid">
+        <source>Write it as #RRGGBB, for instance #1A56DB.</source>
+        <target>Write it as #RRGGBB, for instance #1A56DB.</target>
+        <note>key: color.invalid</note>
+      </trans-unit>
+      <trans-unit id="color.low_contrast" resname="color.low_contrast">
+        <source>Links and text buttons are hard to read on the %themes% background (contrast below 4.5:1). Pick a darker or lighter colour.</source>
+        <target>Links and text buttons are hard to read on the %themes% background (contrast below 4.5:1). Pick a darker or lighter colour.</target>
+        <note>key: color.low_contrast</note>
+      </trans-unit>
+      <trans-unit id="color.swatches" resname="color.swatches">
+        <source>Suggested colours</source>
+        <target>Suggested colours</target>
+        <note>key: color.swatches</note>
       </trans-unit>
     </body>
   </file>

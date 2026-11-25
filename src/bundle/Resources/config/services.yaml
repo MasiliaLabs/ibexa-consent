@@ -65,6 +65,7 @@ services:
     Masilia\IbexaConsent\Cache\CachePurger:
         alias: Masilia\Bundle\IbexaConsent\Cache\IbexaCachePurger
     Masilia\Bundle\IbexaConsent\Cache\ResponseTags: ~
+    Masilia\Bundle\IbexaConsent\Consent\PreviewAssets: ~
     Masilia\Bundle\IbexaConsent\Consent\PreviewGate: ~
     Masilia\Bundle\IbexaConsent\Consent\RequestConsentReader: ~
     Masilia\Contracts\IbexaConsent\ConsentReader:
