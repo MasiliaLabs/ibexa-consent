@@ -45,6 +45,11 @@ It prints the preload of the configuration, the stylesheet and the script of the
 which mounts the app by itself), and the services the editor switched on, held back. Nothing is printed for a site without a published
 policy, and if the configuration cannot be read nothing is shown and everything stays held.
 
+**Cache.** The answer of `GET /masilia/consent/config` and every page that prints held services carry the cache tag
+`masilia-consent-<site>` (`xkey` header). Publishing a policy purges that tag through Ibexa's purge client (Varnish, or the local cache
+in development), so visitors get the new policy at once; the configuration is also kept five minutes in `cache.app` at most. A purge
+that fails is logged and never undoes the publication.
+
 Outside Twig: `MasiliaConsent.mount({ api: '/masilia/consent/config' })`, `MasiliaConsent.mount({ config })` with a configuration you give,
 and the function it returns takes the app away again.
 
