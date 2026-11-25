@@ -58,6 +58,9 @@ services:
 
     Masilia\IbexaConsent\Config\ConfigBuilder: ~
 
+    Masilia\Bundle\IbexaConsent\Consent\RequestConsentReader: ~
+    Masilia\Contracts\IbexaConsent\ConsentReader:
+        alias: Masilia\Bundle\IbexaConsent\Consent\RequestConsentReader
     Masilia\Bundle\IbexaConsent\Twig\ConsentExtension: ~
     Masilia\Bundle\IbexaConsent\Twig\ConsentRuntime: ~
 

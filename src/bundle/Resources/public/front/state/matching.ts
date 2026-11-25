@@ -6,21 +6,30 @@ export function matchesPattern(name: string, pattern: string): boolean {
     return pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern;
 }
 
-/** The cookies present that belong to a service whose category is not accepted. */
-export function cookiesToRemove(names: string[], services: ServiceInfo[], choices: Choices): string[] {
+function toRemove(names: string[], services: ServiceInfo[], choices: Choices, patterns: (service: ServiceInfo) => string[]): string[] {
     const found = new Set<string>();
     for (const service of services) {
         if (choices[service.category] === true) {
             continue;
         }
         for (const name of names) {
-            if (service.cookies.some((pattern) => matchesPattern(name, pattern))) {
+            if (patterns(service).some((pattern) => matchesPattern(name, pattern))) {
                 found.add(name);
             }
         }
     }
 
     return [...found];
+}
+
+/** The cookies present that belong to a service whose category is not accepted. */
+export function cookiesToRemove(names: string[], services: ServiceInfo[], choices: Choices): string[] {
+    return toRemove(names, services, choices, (service) => service.cookies);
+}
+
+/** The keys of localStorage / sessionStorage present that belong to a service whose category is not accepted. */
+export function storageKeysToRemove(keys: string[], services: ServiceInfo[], choices: Choices): string[] {
+    return toRemove(keys, services, choices, (service) => service.storage ?? []);
 }
 
 export type ConsentSignal = 'granted' | 'denied';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Policy;
 
+use Masilia\Contracts\IbexaConsent\Event\ConsentRecorded;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
 use Masilia\IbexaConsent\Persistence\LogStore;
 use Masilia\IbexaConsent\Persistence\SnapshotStore;
@@ -19,23 +20,26 @@ final class LogRecorder
     ) {
     }
 
-    /** @param array<string, mixed> $choices */
-    public function record(string $site, string $siteaccess, int $version, array $choices, ?string $ip): bool
+    /**
+     * Checks a choice against what was published and keeps it in the log (when the log is on).
+     *
+     * @param array<string, mixed> $choices
+     *
+     * @return ConsentRecorded|null null when the choice is not valid: another version than the published one, an unknown category
+     */
+    public function record(string $site, string $siteaccess, int $version, array $choices, ?string $ip): ?ConsentRecorded
     {
-        if (!$this->settings->logEnabled) {
-            return false;
-        }
         // What visitors choose is checked against what was published, not against the working copy.
         $snapshot = $this->snapshots->latest($site);
         if ($snapshot === null || $snapshot->version !== $version) {
-            return false;
+            return null;
         }
         $categories = $snapshot->payload['config']['categories'];
         $known = array_column($categories, 'id');
         $clean = [];
         foreach ($choices as $category => $value) {
             if (!in_array($category, $known, true) || !is_bool($value)) {
-                return false;
+                return null;
             }
             $clean[$category] = $value;
         }
@@ -43,9 +47,11 @@ final class LogRecorder
         $accepted = array_filter($optional, static fn (array $c): bool => ($clean[$c['id']] ?? false) === true);
         $action = $optional === [] || count($accepted) === count($optional) ? 'accept_all' : ($accepted === [] ? 'reject_all' : 'custom');
 
-        $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $action, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));
+        if ($this->settings->logEnabled) {
+            $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $action, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));
+        }
 
-        return true;
+        return new ConsentRecorded($site, $siteaccess, $version, $clean, $action);
     }
 
     /** @return list<array<string, mixed>> */

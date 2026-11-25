@@ -63,6 +63,21 @@ final class ConsentGateTest extends TestCase
         $this->gate()->iframe('javascript:alert(1)', 'marketing');
     }
 
+    public function testABlockIsHeldInATemplateAndCannotCloseIt(): void
+    {
+        $html = $this->gate()->hold('<script src="https://cdn.example.org/w.js"></script></template><p>out</p>', 'marketing');
+
+        self::assertStringStartsWith('<template data-consent-category="marketing">', $html);
+        self::assertSame(1, substr_count($html, '</template>'), 'the markup cannot end the template early');
+    }
+
+    public function testACategoryThatIsNotAnIdentifierIsRefused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->gate()->hold('<p>x</p>', 'a" onload="x');
+    }
+
     public function testGrantedReadsTheCookie(): void
     {
         $gate = $this->gate();

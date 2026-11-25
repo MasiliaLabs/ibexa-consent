@@ -92,6 +92,20 @@ final class ConsentGate
         return $html . '></iframe>';
     }
 
+    /**
+     * A block of markup held back until the category is accepted: it comes out inside a <template>, which the browser neither draws nor
+     * runs, and the banner puts it in the page (its scripts included) once the visitor agrees. For what a layout cannot hold with an
+     * attribute: an embed code, a widget, a map.
+     */
+    public function hold(string $html, string $category): string
+    {
+        if (preg_match('/^[a-z][a-z0-9_]*$/', $category) !== 1) {
+            throw new \InvalidArgumentException('A category is a lower case identifier ("analytics", "marketing").');
+        }
+
+        return sprintf('<template data-consent-category="%s">%s</template>', $this->escape($category), str_ireplace('</template', '<\/template', $html));
+    }
+
     /** Did the visitor agree to the category? Read from the cookie the banner sets ({"v":1,"c":{"analytics":true}}). */
     public function granted(string $category, ?string $cookieValue): bool
     {

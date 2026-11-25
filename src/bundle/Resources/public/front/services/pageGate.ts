@@ -1,5 +1,5 @@
 import { cookieNames } from '../state/cookie';
-import { consentModeFor, cookiesToRemove, DENIED_BY_DEFAULT } from '../state/matching';
+import { consentModeFor, cookiesToRemove, DENIED_BY_DEFAULT, storageKeysToRemove } from '../state/matching';
 import type { Choices, ConsentConfig } from '../types/consent.types';
 
 // What a choice does to the page: held scripts and frames are released, Google's consent mode is told, refused cookies are removed.
@@ -59,6 +59,40 @@ export function activate(choices: Choices): void {
             hold.remove();
         }
     });
+    // Anything else that loads something from outside: images, videos, sources, embeds (data-consent-src), stylesheets (data-consent-href)
+    document.querySelectorAll<HTMLElement>('[data-consent-category][data-consent-src]:not(iframe):not(script)').forEach((element) => {
+        if (choices[element.dataset.consentCategory ?? ''] !== true) {
+            return;
+        }
+        element.setAttribute('src', element.dataset.consentSrc ?? '');
+        element.removeAttribute('data-consent-src');
+        if (element.tagName === 'SOURCE') {
+            (element.parentElement as HTMLMediaElement | null)?.load?.();
+        }
+    });
+    document.querySelectorAll<HTMLElement>('[data-consent-category][data-consent-href]').forEach((element) => {
+        if (choices[element.dataset.consentCategory ?? ''] !== true) {
+            return;
+        }
+        element.setAttribute('href', element.dataset.consentHref ?? '');
+        element.removeAttribute('data-consent-href');
+    });
+    // A held block of markup: it goes into the page, its scripts are made again so that they run
+    document.querySelectorAll<HTMLTemplateElement>('template[data-consent-category]').forEach((block) => {
+        if (choices[block.dataset.consentCategory ?? ''] !== true) {
+            return;
+        }
+        const content = block.content.cloneNode(true) as DocumentFragment;
+        content.querySelectorAll('script').forEach((script) => {
+            const again = document.createElement('script');
+            for (const attribute of Array.from(script.attributes)) {
+                again.setAttribute(attribute.name, attribute.value);
+            }
+            again.text = script.text;
+            script.replaceWith(again);
+        });
+        block.replaceWith(content);
+    });
 }
 
 /** A button before each held frame that opens the panel ("accept to see"). */
@@ -94,4 +128,15 @@ function expire(name: string, config: ConsentConfig): void {
 /** The cookies of the services whose category is not accepted. */
 export function removeRefusedCookies(config: ConsentConfig, choices: Choices): void {
     cookiesToRemove(cookieNames(document.cookie), config.services, choices).forEach((name) => expire(name, config));
+}
+
+/** The keys of localStorage and sessionStorage of the services whose category is not accepted. */
+export function removeRefusedStorage(config: ConsentConfig, choices: Choices): void {
+    for (const storage of [window.localStorage, window.sessionStorage]) {
+        try {
+            storageKeysToRemove(Object.keys(storage), config.services, choices).forEach((key) => storage.removeItem(key));
+        } catch {
+            // storage can be blocked by the browser: there is nothing to remove then
+        }
+    }
 }

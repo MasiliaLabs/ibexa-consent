@@ -48,19 +48,75 @@ policy, and if the configuration cannot be read nothing is shown and everything 
 Outside Twig: `MasiliaConsent.mount({ api: '/masilia/consent/config' })`, `MasiliaConsent.mount({ config })` with a configuration you give,
 and the function it returns takes the app away again.
 
-### Holding the scripts of other packages
+## Integrating with the consent
 
-A package that sets cookies never prints its script: it implements `Masilia\Contracts\IbexaConsent\ConsentServiceProvider` (tag `masilia.consent.service` by autoconfiguration, shown in the catalogue of the admin) or calls the gate:
+### A package that sets cookies (analytics, maps, chat…)
+
+Never print the script: implement `Masilia\Contracts\IbexaConsent\ConsentServiceProvider`. It is found by autoconfiguration (tag
+`masilia.consent.service`) and listed in the catalogue of the admin, where the editor adds it to a site and gives its settings.
+
+```php
+final class AcmeChatProvider implements ConsentServiceProvider
+{
+    public function definition(): ServiceDefinition
+    {
+        return new ServiceDefinition(
+            'acme_chat', 'Acme Chat', 'preferences',
+            cookies: ['acme_*'],                    // names or patterns, removed when the category is withdrawn
+            requiredSettings: ['key'],
+            details: ['acme_*' => new CookieDetail(['en' => 'Keeps the conversation'], ['en' => '1 year'])],  // shown in the panel
+            storage: ['acme_open'],                 // keys of localStorage / sessionStorage removed with the cookies
+            multiple: false,                        // true: the editor may add it several times, each with its own name
+        );
+    }
+
+    public function script(array $settings): ?ScriptSpec  // null: no script of its own (frames and cookies only)
+    {
+        // throw \InvalidArgumentException for a setting that is not valid: it is shown to the editor, never printed
+        return new ScriptSpec(src: 'https://chat.acme.example/widget.js', inline: 'window.acmeKey = ' . json_encode($settings['key']) . ';', async: true);
+    }
+}
+```
+
+Provided: Google Analytics 4, Google Tag Manager, Matomo, Meta Pixel, Hotjar, LinkedIn Insight, YouTube, Vimeo, Google Maps and a
+**Custom script** (an https address, added by the editor, as many times as needed).
+
+### Features of the project that use cookies, storage or third parties
+
+Hold back what loads or runs, and let the browser decide; the page stays the same for every visitor.
 
 ```twig
+{# a frame, a script #}
 {{ masilia_consent_script('ga4', {id: 'G-XXXXXXXXXX'}) }}
 {{ masilia_consent_iframe('https://www.youtube.com/embed/ID', 'marketing', {title: 'Video'}) }}
+
+{# any block of markup: an embed code, a widget, a map (its scripts run once released) #}
+{% apply masilia_consent_hold('marketing') %}
+    <script src="https://tiles.example.org/map.js"></script>
+    <div id="map"></div>
+{% endapply %}
+
+{# any element that loads something #}
+<img data-consent-category="marketing" data-consent-src="https://tracker.example.org/p.gif" alt="">
+<link rel="stylesheet" data-consent-category="preferences" data-consent-href="https://fonts.example.org/f.css">
+
 {{ masilia_consent_link('Cookies') }}   {# reopens the panel #}
 ```
 
-Held scripts are `type="text/plain"` and run, without reloading the page, once their category is accepted. Withdrawing a consent removes the cookies of the service and reloads the page (a script that already ran cannot be taken back); accepting never reloads. Google Consent Mode v2 is set to denied until the visitor decides.
+What the project itself stores (a cookie, a `localStorage` key) is declared the same way: a small provider with no script
+(`script()` returns `null`) for the cookies and the `storage` keys, or a cookie declared by hand in the "Cookies" tab of the admin.
 
-In the browser: `window.masiliaConsent.has('analytics')`, `.choices()`, `.open()`, and the event `masilia:consent`.
+In the browser: `window.masiliaConsent.has('analytics')`, `.choices()`, `.open()`,
+`.onChange(callback, {immediate: true})` (returns what takes the listener away), and the event `masilia:consent`.
+It exists as soon as the script runs, before the configuration is fetched.
+
+In PHP: inject `Masilia\Contracts\IbexaConsent\ConsentReader` (`granted('analytics')`, `choices()`; Twig `masilia_consent_granted()`).
+A page that depends on it is no longer the same for every visitor: do not let a shared cache keep it. Listen to
+`Masilia\Contracts\IbexaConsent\Event\ConsentRecorded` (site, siteaccess, version, choices, `accept_all` / `reject_all` / `custom`) to
+react to a choice.
+
+Withdrawing a consent removes the cookies and the storage keys of the services of the category and reloads the page (a script that
+already ran cannot be taken back); accepting never reloads. Google Consent Mode v2 is set to denied until the visitor decides.
 
 ### Theming
 

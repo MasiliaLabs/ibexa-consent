@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 
 import { ConsentRoot } from './components/ConsentRoot';
+import { consentStore } from './services/store';
 import type { MountOptions } from './types/consent.types';
 
 let instance: { root: ReturnType<typeof createRoot>; host: HTMLElement; created: boolean } | null = null;
@@ -37,6 +38,7 @@ export function unmount(): void {
         return;
     }
     instance.root.unmount();
+    consentStore.clear();
     if (instance.created) {
         instance.host.remove();
     }

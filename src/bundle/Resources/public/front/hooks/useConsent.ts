@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { sendLog } from '../services/consentApi';
 import { readChoices, readStored, writeChoices } from '../services/cookieStore';
-import { activate, holdFrames, removeRefusedCookies, setConsentModeDefault, updateConsentMode } from '../services/pageGate';
+import { activate, holdFrames, removeRefusedCookies, removeRefusedStorage, setConsentModeDefault, updateConsentMode } from '../services/pageGate';
+import { consentStore } from '../services/store';
 import { withdrawn } from '../state/choices';
 import type { Choices, ConsentConfig } from '../types/consent.types';
 
@@ -39,10 +40,12 @@ export function useConsent(config: ConsentConfig): ConsentState {
             sendLog(config.logUrl, { siteaccess: config.siteaccess, version: config.version, choices: next });
         }
         updateConsentMode(config, next);
+        consentStore.set(next);
         window.dispatchEvent(new CustomEvent('masilia:consent', { detail: { choices: next, version: config.version } }));
         if (lost.length > 0) {
             // A script that ran cannot be taken back: the cookies go, and the page starts again without it.
             removeRefusedCookies(config, next);
+            removeRefusedStorage(config, next);
             location.reload();
 
             return;
@@ -59,19 +62,14 @@ export function useConsent(config: ConsentConfig): ConsentState {
         if (choices) {
             updateConsentMode(config, choices);
             activate(choices);
+            consentStore.set(choices);
         }
         // once, when the page loads
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const current = useRef(choices);
-    current.current = choices;
     useEffect(() => {
-        window.masiliaConsent = {
-            has: (category: string): boolean => (current.current ?? {})[category] === true,
-            choices: (): Choices => ({ ...(current.current ?? {}) }),
-            open: openPanel,
-        };
+        consentStore.setOpener(openPanel);
         const onClick = (event: MouseEvent): void => {
             if ((event.target as Element | null)?.closest?.('[data-masilia-consent-open]')) {
                 openPanel();
@@ -79,7 +77,10 @@ export function useConsent(config: ConsentConfig): ConsentState {
         };
         document.addEventListener('click', onClick);
 
-        return () => document.removeEventListener('click', onClick);
+        return () => {
+            document.removeEventListener('click', onClick);
+            consentStore.setOpener(null);
+        };
     }, [openPanel]);
 
     return { choices, panelOpen, openPanel, closePanel, save };

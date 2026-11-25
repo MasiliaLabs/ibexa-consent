@@ -30,6 +30,10 @@ before(async () => {
 const PAGE = `<!doctype html><html lang="en"><body><main>
 <script type="text/plain" data-consent-category="analytics" data-consent-service="ga4" data-src="https://www.googletagmanager.com/gtag/js?id=G-TEST" data-async>window.ga4ran = true;</script>
 <iframe data-consent-category="marketing" data-consent-src="https://www.youtube.com/embed/x" title="video"></iframe>
+<img id="pixel" data-consent-category="marketing" data-consent-src="https://tracker.example.org/p.gif" alt="">
+<link id="font" rel="stylesheet" data-consent-category="analytics" data-consent-href="https://fonts.example.org/f.css">
+<video id="clip"><source id="clip-source" data-consent-category="marketing" data-consent-src="https://cdn.example.org/clip.mp4"></video>
+<template id="widget" data-consent-category="marketing"><div id="widget-box">Widget</div><script>window.widgetRan = true;</script></template>
 </main></body></html>`;
 
 /** A page with the banner loaded by its script tag; `answer` is what the API gives (a config, or a status for a failure). */
@@ -129,6 +133,69 @@ test('accepting releases the held scripts and frames without a reload, sets the 
     assert.equal(p.logs.length, 1);
     assert.equal(p.logs[0].to, '/masilia/consent/log');
     assert.equal(p.reloads.count, 0);
+});
+
+test('everything a layout holds back is released once its category is accepted: blocks, images, sources, styles', async () => {
+    const p = await page();
+    await p.until(() => p.one('.masilia-consent-banner'));
+    assert.equal(p.one('#pixel').getAttribute('src'), null, 'held: the browser loads nothing');
+    assert.equal(p.one('#widget-box'), null, 'held: a template is not drawn');
+    assert.ok(p.one('#widget'));
+
+    await p.click(p.one('.masilia-consent-banner__button--primary'));
+
+    assert.equal(p.one('#pixel').getAttribute('src'), 'https://tracker.example.org/p.gif');
+    assert.equal(p.one('#font').getAttribute('href'), 'https://fonts.example.org/f.css');
+    assert.equal(p.one('#clip-source').getAttribute('src'), 'https://cdn.example.org/clip.mp4');
+    assert.ok(p.one('#widget-box'), 'the held block is in the page');
+    assert.equal(p.one('#widget'), null, 'and its template is gone');
+    assert.equal(p.window.widgetRan, true, 'its script ran');
+});
+
+test('only the categories accepted release what they hold', async () => {
+    const p = await page();
+    await p.until(() => p.one('.masilia-consent-banner'));
+    await p.click(p.one('.masilia-consent-banner__button--tertiary'));
+    await p.click(p.all('.masilia-consent-toggle input')[1]); // analytics only
+    await p.click(p.one('.masilia-consent-modal__button--primary'));
+
+    assert.equal(p.live(), 1, 'analytics runs');
+    assert.equal(p.one('#pixel').getAttribute('src'), null, 'marketing stays held');
+    assert.ok(p.one('#widget'));
+});
+
+test('the page can listen to the choices from the moment the script runs, and ask to open the panel', async () => {
+    const p = await page();
+    const heard = [];
+    const off = p.window.masiliaConsent.onChange((c) => heard.push(JSON.parse(JSON.stringify(c))));
+    await p.until(() => p.one('.masilia-consent-banner'));
+    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    assert.deepEqual(heard, [{ necessary: true, analytics: true, marketing: true }]);
+
+    const late = [];
+    p.window.masiliaConsent.onChange((c) => late.push(c), { immediate: true });
+    assert.equal(late.length, 1, 'a late listener is told at once');
+    off();
+    p.window.masiliaConsent.open();
+    await p.wait();
+    assert.ok(p.one('.masilia-consent-modal'), 'open() opens the panel');
+});
+
+test('withdrawing a category also removes the storage keys of its services', async () => {
+    const withStorage = { ...config, services: [{ id: 'chat', category: 'analytics', cookies: [], storage: ['chat_*'] }] };
+    const p = await page(withStorage);
+    await p.until(() => p.one('.masilia-consent-banner'));
+    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    p.window.localStorage.setItem('chat_session', '1');
+    p.window.localStorage.setItem('keep', '1');
+
+    p.window.masiliaConsent.open();
+    await p.wait();
+    await p.click(p.all('.masilia-consent-toggle input')[1]);
+    await p.click(p.one('.masilia-consent-modal__button--primary'));
+
+    assert.equal(p.window.localStorage.getItem('chat_session'), null);
+    assert.equal(p.window.localStorage.getItem('keep'), '1');
 });
 
 test('refusing keeps everything held, and a withdrawn category removes its cookies and reloads', async () => {

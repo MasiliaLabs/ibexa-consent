@@ -6,6 +6,7 @@ namespace Masilia\Bundle\IbexaConsent\Twig;
 
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\Contracts\IbexaConsent\ConsentReader;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Psr\Log\LoggerInterface;
@@ -31,6 +32,7 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         private readonly TagRenderer $tags,
         private readonly UrlGeneratorInterface $urls,
         private readonly AuthorizationCheckerInterface $authorization,
+        private readonly ConsentReader $reader,
         private readonly ?LoggerInterface $logger = null,
     ) {
     }
@@ -79,6 +81,18 @@ final class ConsentRuntime implements RuntimeExtensionInterface
     public function script(string $service, array $settings = [], ?string $category = null): string
     {
         return $this->gate->script($service, $settings, $category);
+    }
+
+    /** Did the visitor of this request accept the category? Not for a page the same for everyone: see ConsentReader. */
+    public function granted(string $category): bool
+    {
+        return $this->reader->granted($category);
+    }
+
+    /** A block of markup held back until the category is accepted: {% apply masilia_consent_hold('marketing') %}…{% endapply %} */
+    public function hold(string $html, string $category): string
+    {
+        return $this->gate->hold($html, $category);
     }
 
     /** @param array<string, string> $attributes */

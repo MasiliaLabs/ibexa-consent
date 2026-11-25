@@ -16,4 +16,5 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 - The log keeps whether the visitor accepted all, rejected all or customized.
 - The banner is a standalone TypeScript app, built by a dedicated Encore build named `consent` that the package configures (`Resources/encore/consent.config.js`): one JavaScript and one CSS file, Preact when `preact` is installed. `{{ masilia_consent() }}` is the only call a layout needs.
 - A "Custom script" service: the editor adds a script by its https address (no code typed in the admin), as many times as needed, each with its own name.
+- For the project and other packages: `{% apply masilia_consent_hold('marketing') %}` and the attributes `data-consent-category` with `data-consent-src` / `data-consent-href` hold back any markup, image, video source or stylesheet; `ConsentReader` (PHP) and `masilia_consent_granted()`; the event `ConsentRecorded`; `window.masiliaConsent.onChange()`; the storage keys of a service are removed on withdrawal.
 

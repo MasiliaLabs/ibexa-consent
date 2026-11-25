@@ -42,6 +42,8 @@ export interface ServiceInfo {
     id: string;
     category: string;
     cookies: string[];
+    /** Keys of localStorage / sessionStorage the service uses: removed with its cookies */
+    storage?: string[];
 }
 
 export interface Style {
@@ -92,4 +94,9 @@ export interface MasiliaConsentApi {
     has(category: string): boolean;
     choices(): Choices;
     open(): void;
+    /**
+     * Calls back with the choices each time the visitor decides (not in a preview). With `immediate`, also now when he has decided
+     * already. Returns what takes the listener away.
+     */
+    onChange(callback: (choices: Choices) => void, options?: { immediate?: boolean }): () => void;
 }
