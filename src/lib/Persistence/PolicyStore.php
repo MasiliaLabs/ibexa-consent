@@ -19,6 +19,9 @@ interface PolicyStore
     /** @return list<ServiceRecord> */
     public function services(string $site): array;
 
+    /** @return list<ServiceRecord> the switched-off ones too: the editor sees what he turned off */
+    public function allServices(string $site): array;
+
     /** @return list<\Masilia\IbexaConsent\Persistence\Entity\CookieRecord> */
     public function cookies(string $site): array;
 

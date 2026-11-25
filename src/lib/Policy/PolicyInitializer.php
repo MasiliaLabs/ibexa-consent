@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Policy;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Defaults\DefaultPolicy;
-use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
-use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
+use Masilia\IbexaConsent\Persistence\PolicyStore;
+use Masilia\IbexaConsent\Persistence\PolicyWriter;
+use Masilia\IbexaConsent\Settings\Settings;
 
-/** The policy a site starts with: draft, four categories, texts in English, French and Arabic. */
+/** The policy a site starts with: draft, four categories, texts for the languages of the site, the cookie settings of the project. */
 final class PolicyInitializer
 {
-    public function __construct(private readonly EntityManagerInterface $em)
-    {
+    public function __construct(
+        private readonly PolicyStore $store,
+        private readonly PolicyWriter $writer,
+        private readonly Settings $settings,
+    ) {
     }
 
     /**
@@ -24,25 +27,21 @@ final class PolicyInitializer
      */
     public function initialize(string $site, array $languages = ['en']): bool
     {
-        if ($this->em->find(PolicyRecord::class, $site) !== null) {
+        if ($this->store->policy($site) !== null) {
             return false;
         }
 
-        $this->em->wrapInTransaction(function () use ($site, $languages): void {
-            $this->em->persist(new PolicyRecord($site));
-            foreach (DefaultPolicy::policyTextsFor($languages) as $language => $texts) {
-                $this->em->persist(new TranslationRecord('policy', $site, $language, $texts));
-            }
-            foreach (DefaultPolicy::CATEGORIES as $position => $definition) {
-                $category = new CategoryRecord($site, $definition['identifier'], $definition['required'], $definition['defaultEnabled'], $position);
-                $this->em->persist($category);
-                $this->em->flush(); // the id of the category owns its translations
-                foreach (DefaultPolicy::categoryTextsFor($languages)[$definition['identifier']] as $language => $texts) {
-                    $this->em->persist(new TranslationRecord('category', (string) $category->id, $language, $texts));
-                }
-            }
-            $this->em->flush();
-        });
+        $categoryTexts = DefaultPolicy::categoryTextsFor($languages);
+        $categories = [];
+        foreach (DefaultPolicy::CATEGORIES as $definition) {
+            $categories[] = $definition + ['texts' => $categoryTexts[$definition['identifier']]];
+        }
+
+        $this->writer->create(
+            new PolicyRecord($site, retentionDays: $this->settings->retentionDays, cookieName: $this->settings->cookieName),
+            DefaultPolicy::policyTextsFor($languages),
+            $categories,
+        );
 
         return true;
     }

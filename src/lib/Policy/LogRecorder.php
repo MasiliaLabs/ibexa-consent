@@ -4,20 +4,27 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Policy;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
+use Masilia\IbexaConsent\Persistence\LogStore;
 use Masilia\IbexaConsent\Persistence\PolicyStore;
+use Masilia\IbexaConsent\Settings\Settings;
 
-/** The proof of a consent: what a visitor chose, for which version of the policy. The address is truncated, nothing else is kept. */
+/** The proof of a consent: what a visitor chose, for which version of the policy. Nothing else is kept; the address is truncated unless the project says otherwise. */
 final class LogRecorder
 {
-    public function __construct(private readonly EntityManagerInterface $em, private readonly PolicyStore $store)
-    {
+    public function __construct(
+        private readonly LogStore $log,
+        private readonly PolicyStore $store,
+        private readonly Settings $settings,
+    ) {
     }
 
     /** @param array<string, mixed> $choices */
     public function record(string $site, string $siteaccess, int $version, array $choices, ?string $ip): bool
     {
+        if (!$this->settings->logEnabled) {
+            return false;
+        }
         $policy = $this->store->policy($site);
         if ($policy === null || $policy->status !== 'published' || $policy->version !== $version) {
             return false;
@@ -30,8 +37,7 @@ final class LogRecorder
             }
             $clean[$category] = $value;
         }
-        $this->em->persist(new LogRecord($site, $siteaccess, $version, $clean, self::truncate($ip)));
-        $this->em->flush();
+        $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));
 
         return true;
     }
@@ -39,11 +45,9 @@ final class LogRecorder
     /** @return list<array<string, mixed>> */
     public function recent(string $site, int $limit = 100): array
     {
-        $rows = $this->em->getRepository(LogRecord::class)->findBy(['siteIdentifier' => $site], ['id' => 'DESC'], max(1, min($limit, 500)));
-
         return array_map(static fn (LogRecord $r): array => [
             'date' => $r->createdAt->format(DATE_ATOM), 'siteaccess' => $r->siteaccess, 'version' => $r->version, 'choices' => $r->choices, 'ip' => $r->ip,
-        ], $rows);
+        ], $this->log->recent($site, $limit));
     }
 
     public static function truncate(?string $ip): ?string
@@ -63,5 +67,10 @@ final class LogRecorder
         }
 
         return inet_ntop(substr($packed, 0, 6) . str_repeat("\0", 10)) ?: null;
+    }
+
+    private static function valid(?string $ip): ?string
+    {
+        return $ip !== null && filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null;
     }
 }

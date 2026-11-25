@@ -32,6 +32,11 @@ final class DoctrinePolicyStore implements PolicyStore
         return $this->em->getRepository(ServiceRecord::class)->findBy(['siteIdentifier' => $site, 'enabled' => true]);
     }
 
+    public function allServices(string $site): array
+    {
+        return $this->em->getRepository(ServiceRecord::class)->findBy(['siteIdentifier' => $site], ['id' => 'ASC']);
+    }
+
     public function cookies(string $site): array
     {
         return $this->em->getRepository(CookieRecord::class)->findBy(['siteIdentifier' => $site], ['id' => 'ASC']);

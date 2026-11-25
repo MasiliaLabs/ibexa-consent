@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaConsent\Persistence;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
+
+final class DoctrineLogStore implements LogStore
+{
+    public function __construct(private readonly EntityManagerInterface $em)
+    {
+    }
+
+    public function add(LogRecord $entry): void
+    {
+        $this->em->persist($entry);
+        $this->em->flush();
+    }
+
+    public function recent(string $site, int $limit): array
+    {
+        return $this->em->getRepository(LogRecord::class)->findBy(['siteIdentifier' => $site], ['id' => 'DESC'], max(1, min($limit, 500)));
+    }
+}

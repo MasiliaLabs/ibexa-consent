@@ -16,7 +16,21 @@ services:
         arguments:
             $providers: !tagged_iterator masilia.consent.service
 
+    Masilia\IbexaConsent\Settings\Settings:
+        arguments:
+            $cookieName: '%masilia_ibexa_consent.cookie.name%'
+            $retentionDays: '%masilia_ibexa_consent.cookie.retention_days%'
+            $logEnabled: '%masilia_ibexa_consent.log.enabled%'
+            $logRetentionDays: '%masilia_ibexa_consent.log.retention_days%'
+            $anonymizeIp: '%masilia_ibexa_consent.log.anonymize_ip%'
+
     Masilia\IbexaConsent\Persistence\DoctrinePolicyStore: ~
+    Masilia\IbexaConsent\Persistence\DoctrinePolicyWriter: ~
+    Masilia\IbexaConsent\Persistence\PolicyWriter:
+        alias: Masilia\IbexaConsent\Persistence\DoctrinePolicyWriter
+    Masilia\IbexaConsent\Persistence\DoctrineLogStore: ~
+    Masilia\IbexaConsent\Persistence\LogStore:
+        alias: Masilia\IbexaConsent\Persistence\DoctrineLogStore
     Masilia\IbexaConsent\Persistence\PolicyStore:
         alias: Masilia\IbexaConsent\Persistence\DoctrinePolicyStore
 
@@ -33,5 +47,7 @@ services:
     Masilia\Bundle\IbexaConsent\Controller\:
         resource: '../../Controller/'
         tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaConsent\Controller\Argument\SiteValueResolver: ~
+    Masilia\Bundle\IbexaConsent\EventListener\SiteNotAllowedListener: ~
     Masilia\Bundle\IbexaConsent\EventListener\CsrfTokenSubscriber: ~
     Masilia\Bundle\IbexaConsent\EventListener\MainMenuBuilderListener: ~

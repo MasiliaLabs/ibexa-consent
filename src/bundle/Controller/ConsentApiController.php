@@ -7,7 +7,7 @@ namespace Masilia\Bundle\IbexaConsent\Controller;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
-use Masilia\Contracts\IbexaConsent\SiteNotAllowed;
+use Masilia\Bundle\IbexaConsent\Controller\Argument\MapSite;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Language\SiteLanguages;
@@ -57,40 +57,24 @@ final class ConsentApiController extends Controller
     }
 
     #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'read', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
-    public function read(Request $request, string $site): JsonResponse
+    public function read(#[MapSite] Site $site): JsonResponse
     {
-        try {
-            $entry = $this->scope->assert($site, $this->adminSiteaccess($request));
-        } catch (SiteNotAllowed $e) {
-            return $this->forbidden($e);
-        }
-
-        return new JsonResponse($this->editor->read($entry));
+        return new JsonResponse($this->editor->read($site));
     }
 
     #[Route('/sites/{site}/init', name: self::ROUTE_PREFIX . 'init', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
-    public function init(Request $request, string $site): JsonResponse
+    public function init(#[MapSite] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
-        try {
-            $entry = $this->scope->assert($site, $this->adminSiteaccess($request));
-        } catch (SiteNotAllowed $e) {
-            return $this->forbidden($e);
-        }
-        $this->initializer->initialize($entry->identifier, SiteLanguages::of($entry));
+        $this->initializer->initialize($site->identifier, SiteLanguages::of($site));
 
-        return new JsonResponse($this->editor->read($entry));
+        return new JsonResponse($this->editor->read($site));
     }
 
     #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'save', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['PUT'])]
-    public function save(Request $request, string $site): JsonResponse
+    public function save(Request $request, #[MapSite] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
-        try {
-            $entry = $this->scope->assert($site, $this->adminSiteaccess($request));
-        } catch (SiteNotAllowed $e) {
-            return $this->forbidden($e);
-        }
         $body = json_decode($request->getContent(), true);
         if (!is_array($body)) {
             return $this->error('invalid_body', 'The body must be a JSON document.', Response::HTTP_BAD_REQUEST);
@@ -99,41 +83,31 @@ final class ConsentApiController extends Controller
         if ($problems !== []) {
             return $this->error('invalid', 'The policy has problems.', Response::HTTP_UNPROCESSABLE_ENTITY, $problems);
         }
-        if (!$this->editor->read($entry)['exists']) {
+        if (!$this->editor->read($site)['exists']) {
             return $this->error('no_policy', 'This site has no policy yet: create it first.', Response::HTTP_CONFLICT);
         }
-        $this->editor->save($entry, $body);
+        $this->editor->save($site, $body);
 
-        return new JsonResponse($this->editor->read($entry));
+        return new JsonResponse($this->editor->read($site));
     }
 
     #[Route('/sites/{site}/publish', name: self::ROUTE_PREFIX . 'publish', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
-    public function publish(Request $request, string $site): JsonResponse
+    public function publish(#[MapSite] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
-        try {
-            $entry = $this->scope->assert($site, $this->adminSiteaccess($request));
-        } catch (SiteNotAllowed $e) {
-            return $this->forbidden($e);
-        }
-        if (!$this->editor->read($entry)['exists']) {
+        if (!$this->editor->read($site)['exists']) {
             return $this->error('no_policy', 'This site has no policy yet: create it first.', Response::HTTP_CONFLICT);
         }
-        $this->editor->publish($entry);
+        $this->editor->publish($site);
 
-        return new JsonResponse($this->editor->read($entry));
+        return new JsonResponse($this->editor->read($site));
     }
 
     #[Route('/sites/{site}/log', name: self::ROUTE_PREFIX . 'log', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
-    public function log(Request $request, string $site): JsonResponse
+    public function log(Request $request, #[MapSite] Site $site): JsonResponse
     {
-        try {
-            $entry = $this->scope->assert($site, $this->adminSiteaccess($request));
-        } catch (SiteNotAllowed $e) {
-            return $this->forbidden($e);
-        }
 
-        return new JsonResponse(['entries' => $this->log->recent($entry->identifier, $request->query->getInt('limit', 100))]);
+        return new JsonResponse(['entries' => $this->log->recent($site->identifier, $request->query->getInt('limit', 100))]);
     }
 
     private function adminSiteaccess(Request $request): string
@@ -141,11 +115,6 @@ final class ConsentApiController extends Controller
         $siteaccess = $request->attributes->get('siteaccess');
 
         return $siteaccess instanceof SiteAccess ? $siteaccess->name : '';
-    }
-
-    private function forbidden(SiteNotAllowed $e): JsonResponse
-    {
-        return $this->error('forbidden_site', $e->getMessage(), Response::HTTP_FORBIDDEN);
     }
 
     /** @param list<array{path: string, message: string}> $problems */

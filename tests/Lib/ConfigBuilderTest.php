@@ -55,6 +55,11 @@ final class ConfigBuilderTest extends TestCase
                 return [new ServiceRecord($site, 'ga4', 'analytics', ['id' => 'G-X']), new ServiceRecord($site, 'gone', 'analytics')];
             }
 
+            public function allServices(string $site): array
+            {
+                return $this->services($site);
+            }
+
             public function cookies(string $site): array
             {
                 $cookie = new \Masilia\IbexaConsent\Persistence\Entity\CookieRecord($site, 'my_pref', 'analytics', 'Mattcch', '1 year');

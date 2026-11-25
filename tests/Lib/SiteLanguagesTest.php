@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteStatus;
@@ -14,6 +12,7 @@ use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\PolicyStore;
+use Masilia\IbexaConsent\Persistence\PolicyWriter;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use PHPUnit\Framework\TestCase;
 
@@ -73,6 +72,11 @@ final class SiteLanguagesTest extends TestCase
                 return [];
             }
 
+            public function allServices(string $site): array
+            {
+                return $this->services($site);
+            }
+
             public function cookies(string $site): array
             {
                 return [];
@@ -83,11 +87,7 @@ final class SiteLanguagesTest extends TestCase
                 return $kind === 'policy' ? DefaultPolicy::policyTexts() : [];
             }
         };
-        $repository = $this->createStub(EntityRepository::class);
-        $repository->method('findBy')->willReturn([]);
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturn($repository);
-        $editor = new PolicyEditor($em, $store, new ConsentGate([]));
+        $editor = new PolicyEditor($store, $this->createStub(PolicyWriter::class), new ConsentGate([]));
 
         $document = $editor->read($this->site(['mattcch' => ['eng-GB'], 'mattcch_fr' => ['fre-FR', 'eng-GB']]));
 

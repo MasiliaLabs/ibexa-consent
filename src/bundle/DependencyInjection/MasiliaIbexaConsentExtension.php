@@ -48,5 +48,12 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
         // A package that brings a service (analytics, maps…) only implements the contract: it is tagged here.
         $container->registerForAutoconfiguration(ConsentServiceProvider::class)->addTag('masilia.consent.service');
         $loader->load('services.yaml');
+
+        $config = $this->processConfiguration(new Configuration(), $configs);
+        $container->setParameter('masilia_ibexa_consent.cookie.name', $config['cookie']['name']);
+        $container->setParameter('masilia_ibexa_consent.cookie.retention_days', $config['cookie']['retention_days']);
+        $container->setParameter('masilia_ibexa_consent.log.enabled', $config['log']['enabled']);
+        $container->setParameter('masilia_ibexa_consent.log.retention_days', $config['log']['retention_days']);
+        $container->setParameter('masilia_ibexa_consent.log.anonymize_ip', $config['log']['anonymize_ip']);
     }
 }
