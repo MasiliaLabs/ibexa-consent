@@ -23,10 +23,10 @@
     {% endif %}
 {% endblock %}
 
-{% block title %}{{ 'ui.title'|trans }}{% endblock %}
+{% block title %}{{ site is not null ? site.name : 'ui.title'|trans }}{% endblock %}
 
 {% block header %}
-    {% include '@ibexadesign/ui/page_title.html.twig' with { title: 'ui.title'|trans } %}
+    {% include '@ibexadesign/ui/page_title.html.twig' with { title: site is not null ? site.name : 'ui.title'|trans } %}
 {% endblock %}
 
 {% block content %}

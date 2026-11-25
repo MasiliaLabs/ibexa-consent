@@ -116,14 +116,14 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
         {
             key: 'published',
             header: t('column.published'),
-            render: (row) => (row.published === null ? '—' : new Date(row.published.at).toLocaleDateString()),
+            render: (row) => (row.published === null ? '—' : new Date(row.published.at).toLocaleDateString(document.documentElement.lang || undefined)),
         },
         {
             key: 'actions',
             header: <span className="masilia-kit-sr-only">{t('column.actions')}</span>,
             actions: true,
             render: (row) => (!row.policy.exists && row.canManage ? (
-                <Button type="primary" size="small" disabled={creating !== ''} onClick={() => void create(row)}>
+                <Button type="primary" size="small" ariaLabel={`${t('action.create_policy')}: ${row.name}`} disabled={creating !== ''} onClick={() => void create(row)}>
                     {creating === row.identifier ? t('action.saving') : t('action.create_policy')}
                 </Button>
             ) : (
