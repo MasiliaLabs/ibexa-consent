@@ -677,6 +677,91 @@
         <target>The working copy was replaced by the file.</target>
         <note>key: flash.imported</note>
       </trans-unit>
+      <trans-unit id="lang.incomplete" resname="lang.incomplete">
+        <source>texts missing</source>
+        <target>texts missing</target>
+        <note>key: lang.incomplete</note>
+      </trans-unit>
+      <trans-unit id="text.policy_label" resname="text.policy_label">
+        <source>Label of the link to the policy of privacy</source>
+        <target>Label of the link to the policy of privacy</target>
+        <note>key: text.policy_label</note>
+      </trans-unit>
+      <trans-unit id="text.policy_url" resname="text.policy_url">
+        <source>Address of the policy of privacy (https://… or /privacy)</source>
+        <target>Address of the policy of privacy (https://… or /privacy)</target>
+        <note>key: text.policy_url</note>
+      </trans-unit>
+      <trans-unit id="style.emphasis" resname="style.emphasis">
+        <source>Reject and accept</source>
+        <target>Reject and accept</target>
+        <note>key: style.emphasis</note>
+      </trans-unit>
+      <trans-unit id="emphasis.equal" resname="emphasis.equal">
+        <source>As visible as each other (recommended)</source>
+        <target>As visible as each other (recommended)</target>
+        <note>key: emphasis.equal</note>
+      </trans-unit>
+      <trans-unit id="emphasis.accept" resname="emphasis.accept">
+        <source>Accepting is the main button</source>
+        <target>Accepting is the main button</target>
+        <note>key: emphasis.accept</note>
+      </trans-unit>
+      <trans-unit id="style.reopen" resname="style.reopen">
+        <source>Button to change the choice</source>
+        <target>Button to change the choice</target>
+        <note>key: style.reopen</note>
+      </trans-unit>
+      <trans-unit id="reopen.floating" resname="reopen.floating">
+        <source>A small button stays on the page</source>
+        <target>A small button stays on the page</target>
+        <note>key: reopen.floating</note>
+      </trans-unit>
+      <trans-unit id="reopen.none" resname="reopen.none">
+        <source>None</source>
+        <target>None</target>
+        <note>key: reopen.none</note>
+      </trans-unit>
+      <trans-unit id="catalogue.title" resname="catalogue.title">
+        <source>Add a service</source>
+        <target>Add a service</target>
+        <note>key: catalogue.title</note>
+      </trans-unit>
+      <trans-unit id="catalogue.search" resname="catalogue.search">
+        <source>Search a service or a cookie…</source>
+        <target>Search a service or a cookie…</target>
+        <note>key: catalogue.search</note>
+      </trans-unit>
+      <trans-unit id="catalogue.clear" resname="catalogue.clear">
+        <source>Clear the search</source>
+        <target>Clear the search</target>
+        <note>key: catalogue.clear</note>
+      </trans-unit>
+      <trans-unit id="catalogue.all" resname="catalogue.all">
+        <source>All categories</source>
+        <target>All categories</target>
+        <note>key: catalogue.all</note>
+      </trans-unit>
+      <trans-unit id="catalogue.empty" resname="catalogue.empty">
+        <source>No service matches.</source>
+        <target>No service matches.</target>
+        <note>key: catalogue.empty</note>
+      </trans-unit>
+      <trans-unit id="catalogue.add" resname="catalogue.add">
+        <source>Add</source>
+        <target>Add</target>
+        <note>key: catalogue.add</note>
+      </trans-unit>
+      <trans-unit id="catalogue.close" resname="catalogue.close">
+        <source>Close</source>
+        <target>Close</target>
+        <note>key: catalogue.close</note>
+      </trans-unit>
+      <trans-unit id="leave.warning" resname="leave.warning">
+        <source>You have unsaved changes.</source>
+        <target>You have unsaved changes.</target>
+        <note>key: leave.warning</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

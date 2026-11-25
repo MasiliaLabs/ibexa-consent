@@ -32,7 +32,7 @@ final class PolicyDocuments
             'policy' => [
                 'retentionDays' => $policy->retentionDays,
                 'cookieName' => $policy->cookieName,
-                'style' => $policy->style + ['position' => 'bottom', 'layout' => 'card', 'theme' => 'light', 'accent' => ''],
+                'style' => $policy->style + ['position' => 'bottom', 'layout' => 'card', 'theme' => 'light', 'accent' => '', 'emphasis' => 'equal', 'reopen' => 'floating'],
             ],
             'texts' => $this->store->translations('policy', $site->identifier),
             'categories' => array_map(fn (CategoryRecord $c): array => [

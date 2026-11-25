@@ -12,6 +12,8 @@ final class PolicyValidator
     public const POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'];
     public const LAYOUTS = ['card', 'bar'];
     public const THEMES = ['light', 'dark', 'auto'];
+    public const EMPHASES = ['equal', 'accept'];
+    public const REOPENS = ['floating', 'none'];
     private const REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'];
 
     public function __construct(private readonly ConsentGate $gate)
@@ -46,6 +48,12 @@ final class PolicyValidator
             $add('policy.style.layout', 'One of: ' . implode(', ', self::LAYOUTS) . '.');
         }
 
+        if (!in_array($style['emphasis'] ?? 'equal', self::EMPHASES, true)) {
+            $add('policy.style.emphasis', 'One of: ' . implode(', ', self::EMPHASES) . '.');
+        }
+        if (!in_array($style['reopen'] ?? 'floating', self::REOPENS, true)) {
+            $add('policy.style.reopen', 'One of: ' . implode(', ', self::REOPENS) . '.');
+        }
         if (!in_array($style['theme'] ?? 'light', self::THEMES, true)) {
             $add('policy.style.theme', 'One of: ' . implode(', ', self::THEMES) . '.');
         }
@@ -67,6 +75,10 @@ final class PolicyValidator
                 if (!is_string($values[$key] ?? null) || trim($values[$key]) === '') {
                     $add("texts.$language.$key", 'This text is required.');
                 }
+            }
+            // The link to the policy of privacy: an https address, or a path of the site; never anything else (no "javascript:")
+            if (is_string($values['policy_url'] ?? null) && $values['policy_url'] !== '' && preg_match('#^(https://[^\s"<>\\\\]+|/(?![/\\\\])[^\s"<>\\\\]*)$#', $values['policy_url']) !== 1) {
+                $add("texts.$language.policy_url", 'An https address, or a path of the site ("/privacy").');
             }
             foreach ($values as $key => $value) {
                 if (!is_string($value) || mb_strlen($value) > 2000) {

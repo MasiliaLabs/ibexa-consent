@@ -137,6 +137,23 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'import.cannot': 'The file cannot be used as it is:',
     'import.unreadable': 'This file is not a JSON document.',
     'flash.imported': 'The working copy was replaced by the file.',
+    'lang.incomplete': 'texts missing',
+    'text.policy_label': 'Label of the link to the policy of privacy',
+    'text.policy_url': 'Address of the policy of privacy (https://… or /privacy)',
+    'style.emphasis': 'Reject and accept',
+    'emphasis.equal': 'As visible as each other (recommended)',
+    'emphasis.accept': 'Accepting is the main button',
+    'style.reopen': 'Button to change the choice',
+    'reopen.floating': 'A small button stays on the page',
+    'reopen.none': 'None',
+    'catalogue.title': 'Add a service',
+    'catalogue.search': 'Search a service or a cookie…',
+    'catalogue.clear': 'Clear the search',
+    'catalogue.all': 'All categories',
+    'catalogue.empty': 'No service matches.',
+    'catalogue.add': 'Add',
+    'catalogue.close': 'Close',
+    'leave.warning': 'You have unsaved changes.',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

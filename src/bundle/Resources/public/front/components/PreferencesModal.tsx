@@ -20,6 +20,7 @@ interface PreferencesModalProps {
 /** The panel of preferences: an overview with one switch per category, a tab per category with its cookies. */
 export function PreferencesModal({ config, choices, onClose, onSave }: PreferencesModalProps) {
     const { categories, texts, dir } = config;
+    const emphasis = config.style.emphasis || 'equal';
     const [selected, setSelected] = useState<Choices>(() => choices ?? initialChoices(categories));
     const [active, setActive] = useState(OVERVIEW);
     const dialog = useRef<HTMLDivElement>(null);
@@ -84,7 +85,12 @@ export function PreferencesModal({ config, choices, onClose, onSave }: Preferenc
                     <div role="tabpanel" aria-labelledby={`masilia-consent-tab-${active}`} className="masilia-consent-modal__panel">
                         {category === undefined ? (
                             <>
-                                {texts.intro ? <p className="masilia-consent-modal__description">{texts.intro}</p> : null}
+                                {texts.intro ? (
+                                    <p className="masilia-consent-modal__description">
+                                        {texts.intro}
+                                        {texts.policy_url ? <> <a className="masilia-consent-banner__link" href={texts.policy_url}>{texts.policy_label || texts.policy_url}</a></> : null}
+                                    </p>
+                                ) : null}
                                 <div className="masilia-consent-modal__categories">
                                     {categories.map((c) => (
                                         <CategoryToggle
@@ -104,9 +110,9 @@ export function PreferencesModal({ config, choices, onClose, onSave }: Preferenc
                 </div>
 
                 <div className="masilia-consent-modal__footer">
-                    <button type="button" className="masilia-consent-modal__button masilia-consent-modal__button--secondary" onClick={() => onSave(allChoices(categories, false))}>{texts.reject}</button>
-                    <button type="button" className="masilia-consent-modal__button masilia-consent-modal__button--tertiary" onClick={() => onSave(allChoices(categories, true))}>{texts.accept}</button>
-                    <button type="button" className="masilia-consent-modal__button masilia-consent-modal__button--primary" onClick={() => onSave(selected)}>{texts.save}</button>
+                    <button type="button" data-action="reject" className={`masilia-consent-modal__button masilia-consent-modal__button--${emphasis === 'accept' ? 'secondary' : 'tertiary'}`} onClick={() => onSave(allChoices(categories, false))}>{texts.reject}</button>
+                    <button type="button" data-action="accept" className="masilia-consent-modal__button masilia-consent-modal__button--tertiary" onClick={() => onSave(allChoices(categories, true))}>{texts.accept}</button>
+                    <button type="button" data-action="save" className="masilia-consent-modal__button masilia-consent-modal__button--primary" onClick={() => onSave(selected)}>{texts.save}</button>
                 </div>
             </div>
         </div>

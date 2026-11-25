@@ -94,6 +94,32 @@ final class PolicyValidatorTest extends TestCase
         self::assertEqualsCanonicalizing(['categories.2.identifier', 'cookies.0.category', 'policy.retentionDays', 'policy.style.position', 'policy.style.theme', 'policy.style.accent'], $this->paths($body));
     }
 
+    public function testTheNewStyleOptionsAndThePolicyLinkAreChecked(): void
+    {
+        $body = $this->valid();
+        $body['policy']['style'] += ['emphasis' => 'accept', 'reopen' => 'none'];
+        $body['texts']['en']['policy_url'] = 'https://example.org/privacy';
+        self::assertSame([], $this->validator()->validate($body));
+        $body['texts']['en']['policy_url'] = '/privacy';
+        self::assertSame([], $this->validator()->validate($body), 'a path of the site');
+        $body['texts']['en']['policy_url'] = '';
+        self::assertSame([], $this->validator()->validate($body), 'no link');
+
+        $body['policy']['style'] = ['emphasis' => 'loud', 'reopen' => 'sometimes'] + $body['policy']['style'];
+        $body['policy']['style']['emphasis'] = 'loud';
+        $body['policy']['style']['reopen'] = 'sometimes';
+        self::assertEqualsCanonicalizing(['policy.style.emphasis', 'policy.style.reopen'], $this->paths($body));
+    }
+
+    public function testAPolicyLinkThatCouldRunCodeIsRefused(): void
+    {
+        foreach (['javascript:alert(1)', 'http://example.org/p', '//evil.example.org', '/\\evil.example.org', 'data:text/html,x', 'https://a.org/"onclick="x'] as $bad) {
+            $body = $this->valid();
+            $body['texts']['en']['policy_url'] = $bad;
+            self::assertSame(['texts.en.policy_url'], $this->paths($body), $bad);
+        }
+    }
+
     public function testAnAccentColourIsAHexValueOrEmpty(): void
     {
         $body = $this->valid();

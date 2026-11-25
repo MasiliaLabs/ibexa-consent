@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
+import { filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -11,7 +11,7 @@ function doc(): SiteDocument {
         exists: true,
         published: null,
         previews: [],
-        policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card', theme: 'light', accent: '' } },
+        policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card', theme: 'light', accent: '', emphasis: 'equal', reopen: 'floating' } },
         texts: { en: { title: 'T' } },
         categories: [
             { identifier: 'necessary', required: true, defaultEnabled: true, texts: { en: { name: 'Necessary' } } },
@@ -111,4 +111,26 @@ test('a service is changed or removed by its key, not its provider alone', () =>
     assert.equal(set.services[0].settings.src, '');
     assert.equal(set.services[1].settings.src, 'https://cdn.example.org/m.js');
     assert.deepEqual(removeService(set, chat).services.map(serviceKey), ['custom#maps']);
+});
+
+test('a language of the site is incomplete when a required text or the name of a category is missing', () => {
+    const base = doc();
+    base.texts = { en: { title: 'T', text: 'X', accept: 'A', reject: 'R' }, fr: { title: 'T' } };
+    base.categories = base.categories.map((c) => ({ ...c, texts: { en: { name: c.identifier }, fr: { name: c.identifier } } }));
+
+    assert.deepEqual(incompleteLanguages(base), ['fr']);
+    assert.deepEqual(incompleteLanguages({ ...base, texts: { ...base.texts, fr: { ...base.texts.en } } }), []);
+    assert.deepEqual(incompleteLanguages({ ...base, categories: [{ ...base.categories[0], texts: { en: { name: 'x' } } }] }), ['fr'], 'a category without its name in french');
+});
+
+test('the catalogue is searched by name or cookie, filtered by category, and what is added once leaves it', () => {
+    const base = doc();
+    assert.deepEqual(filterCatalogue(base, '', '').map((e) => e.identifier), ['ga4', 'custom']);
+    assert.deepEqual(filterCatalogue(base, 'GA4', '').map((e) => e.identifier), ['ga4']);
+    assert.deepEqual(filterCatalogue(base, '_ga', '').map((e) => e.identifier), ['ga4'], 'by the name of a cookie');
+    assert.deepEqual(filterCatalogue(base, '', 'marketing').map((e) => e.identifier), ['custom']);
+    assert.deepEqual(filterCatalogue(base, 'zzz', ''), []);
+
+    const added = addService(addService(base, 'ga4'), 'custom', 'chat');
+    assert.deepEqual(filterCatalogue(added, '', '').map((e) => e.identifier), ['custom'], 'ga4 was added once, custom can be added again');
 });

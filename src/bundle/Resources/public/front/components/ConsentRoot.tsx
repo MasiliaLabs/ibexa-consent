@@ -7,6 +7,7 @@ import { safeAccent } from '../state/tabs';
 import type { ConsentConfig } from '../types/consent.types';
 import { ConsentBanner } from './ConsentBanner';
 import { PreferencesModal } from './PreferencesModal';
+import { ReopenButton } from './ReopenButton';
 
 interface ConsentRootProps {
     api?: string;
@@ -41,11 +42,13 @@ function Consent({ config, host }: { config: ConsentConfig; host: HTMLElement })
                     texts={config.texts}
                     position={config.style.position || 'bottom'}
                     layout={config.style.layout || 'card'}
+                    emphasis={config.style.emphasis || 'equal'}
                     onAccept={() => save(allChoices(config.categories, true))}
                     onReject={() => save(allChoices(config.categories, false))}
                     onCustomize={openPanel}
                 />
             ) : null}
+            {choices !== null && !panelOpen && config.preview !== true && config.style.reopen !== 'none' ? <ReopenButton label={config.texts.manage || 'Cookies'} onClick={openPanel} /> : null}
             {panelOpen ? <PreferencesModal config={config} choices={choices} onClose={closePanel} onSave={save} /> : null}
         </div>
     );

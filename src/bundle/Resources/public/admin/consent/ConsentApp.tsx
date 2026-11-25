@@ -96,6 +96,20 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
         }
     };
 
+    const unsaved = isDirty(saved, doc);
+    useEffect(() => {
+        if (!unsaved) {
+            return undefined;
+        }
+        const warn = (event: BeforeUnloadEvent): void => {
+            event.preventDefault();
+            event.returnValue = t('leave.warning');
+        };
+        window.addEventListener('beforeunload', warn);
+
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [unsaved]);
+
     const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string, failureTitle?: string): Promise<void> => {
         setBusy(true);
         const result = await action();

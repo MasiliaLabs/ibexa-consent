@@ -19,6 +19,9 @@ export interface Texts {
     col_provider?: string;
     col_purpose?: string;
     col_expiry?: string;
+    /** The link to the policy of privacy, shown when there is an address */
+    policy_label?: string;
+    policy_url?: string;
 }
 
 export interface CookieInfo {
@@ -51,6 +54,10 @@ export interface Style {
     layout?: string;
     theme?: string;
     accent?: string;
+    /** `equal`: refusing is as visible as accepting (the default); `accept`: accepting is the main button */
+    emphasis?: string;
+    /** `floating`: a small button reopens the panel once the visitor has chosen (the default); `none` */
+    reopen?: string;
 }
 
 export interface ConsentConfig {

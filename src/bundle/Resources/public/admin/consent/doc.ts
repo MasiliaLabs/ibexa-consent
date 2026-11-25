@@ -5,6 +5,10 @@ import type { ByLanguage, CategoryDto, CookieDto, ServiceDto, SiteDocument } fro
 export const POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'] as const;
 export const LAYOUTS = ['card', 'bar'] as const;
 export const THEMES = ['light', 'dark', 'auto'] as const;
+export const EMPHASES = ['equal', 'accept'] as const;
+export const REOPENS = ['floating', 'none'] as const;
+
+const REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'] as const;
 
 function withText(byLanguage: ByLanguage, language: string, key: string, value: string): ByLanguage {
     return { ...byLanguage, [language]: { ...(byLanguage[language] ?? {}), [key]: value } };
@@ -21,7 +25,7 @@ export function setPolicyField(doc: SiteDocument, field: 'retentionDays' | 'cook
     return { ...doc, policy };
 }
 
-export function setStyle(doc: SiteDocument, field: 'position' | 'layout' | 'theme' | 'accent', value: string): SiteDocument {
+export function setStyle(doc: SiteDocument, field: 'position' | 'layout' | 'theme' | 'accent' | 'emphasis' | 'reopen', value: string): SiteDocument {
     return doc.policy === null ? doc : { ...doc, policy: { ...doc.policy, style: { ...doc.policy.style, [field]: value } } };
 }
 
@@ -119,4 +123,27 @@ export function toBody(doc: SiteDocument): Record<string, unknown> {
 
 export function isDirty(saved: SiteDocument | null, current: SiteDocument | null): boolean {
     return saved !== null && current !== null && JSON.stringify(toBody(saved)) !== JSON.stringify(toBody(current));
+}
+
+/** The languages of the site whose texts are not complete: a visitor who speaks one would get another language, and a publication is refused. */
+export function incompleteLanguages(doc: SiteDocument): string[] {
+    return doc.languages.filter((language) => {
+        const texts = doc.texts[language] ?? {};
+        const bannerMissing = REQUIRED_TEXTS.some((key) => (texts[key] ?? '').trim() === '');
+        const categoryMissing = doc.categories.some((category) => (category.texts[language]?.name ?? '').trim() === '');
+
+        return bannerMissing || categoryMissing;
+    });
+}
+
+/** The services of the catalogue that match a search (in the name or the cookies) and a category, the ones already added left out unless they can be added again. */
+export function filterCatalogue(doc: SiteDocument, query: string, category: string): SiteDocument['catalogue'] {
+    const needle = query.trim().toLowerCase();
+
+    return doc.catalogue.filter((entry) => {
+        if (!entry.multiple && doc.services.some((s) => s.provider === entry.identifier)) return false;
+        if (category !== '' && entry.category !== category) return false;
+
+        return needle === '' || entry.label.toLowerCase().includes(needle) || entry.identifier.includes(needle) || entry.cookies.some((cookie) => cookie.toLowerCase().includes(needle));
+    });
 }

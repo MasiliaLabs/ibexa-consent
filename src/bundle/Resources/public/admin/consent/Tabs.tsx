@@ -10,9 +10,10 @@ import { Button, Tag } from '@masilia-admin-kit/ids';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Section } from '@masilia-admin-kit/Section';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
+import { CatalogueDialog } from './Catalogue';
 import type { Column } from '@masilia-admin-kit/Table';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, instanceName, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
+    addCategory, addCookie, addService, canRemoveCategory, EMPHASES, incompleteLanguages, instanceName, REOPENS, LAYOUTS, POSITIONS, THEMES, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setPolicyField, setServiceSetting, setStyle, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
@@ -28,7 +29,7 @@ export interface TabProps {
     onLanguage: (language: string) => void;
 }
 
-const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
+const BANNER_KEYS = ['title', 'text', 'accept', 'reject', 'customize', 'save', 'manage', 'close', 'policy_label', 'policy_url', 'intro', 'required', 'overview', 'cookies_used', 'col_name', 'col_provider', 'col_purpose', 'col_expiry'] as const;
 const REQUIRED_KEYS: readonly string[] = ['title', 'text', 'accept', 'reject'];
 
 /** The name of a language in the language of the admin: "French (fr)". */
@@ -47,12 +48,14 @@ function languageLabel(code: string): string {
  * the AI settings page. A site with one language only says which.
  */
 function LanguageBar({ doc, language, onLanguage }: Pick<TabProps, 'doc' | 'language' | 'onLanguage'>): React.ReactElement {
+    const incomplete = incompleteLanguages(doc);
+
     return (
         <div className="masilia-consent-toolbar">
             {doc.languages.length > 1 ? (
-                <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((code) => ({ value: code, label: languageLabel(code) }))} onChange={onLanguage} />
+                <DropdownField label={t('lang.label')} value={language} options={doc.languages.map((code) => ({ value: code, label: incomplete.includes(code) ? `${languageLabel(code)} — ${t('lang.incomplete')}` : languageLabel(code) }))} onChange={onLanguage} />
             ) : (
-                <Tag type="neutral" size="small">{languageLabel(language)}</Tag>
+                <Tag type={incomplete.includes(language) ? 'warning' : 'neutral'} size="small">{incomplete.includes(language) ? `${languageLabel(language)} — ${t('lang.incomplete')}` : languageLabel(language)}</Tag>
             )}
         </div>
     );
@@ -170,38 +173,17 @@ export function CategoriesTab({ doc, language, problems, disabled, onChange, onL
 }
 
 export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): React.ReactElement {
-    const [choice, setChoice] = useState('');
-    const [name, setName] = useState('');
-    // What can still be added: a provider added once only once, one that allows several as often as the editor wants.
-    const available = doc.catalogue.filter((entry) => entry.multiple || !doc.services.some((s) => s.provider === entry.identifier));
-    const chosen = doc.catalogue.find((entry) => entry.identifier === choice);
+    const [adding, setAdding] = useState(false);
     const categories = doc.categories.map((c) => ({ value: c.identifier, label: c.texts[doc.languages[0]]?.name ?? c.identifier }));
-    const ready = chosen !== undefined && (!chosen.multiple || (instanceName(name) !== '' && !doc.services.some((s) => serviceKey(s) === serviceKey({ provider: chosen.identifier, instance: instanceName(name) }))));
 
     return (
         <div className="masilia-consent-form">
             <TableHeader
                 headline={t('tab.services')}
                 count={doc.services.length}
-                actions={available.length > 0 ? (
-                    <>
-                        <DropdownField label={t('svc.add')} hideLabel value={choice} options={available.map((entry) => ({ value: entry.identifier, label: entry.label }))} emptyLabel={t('svc.choose')} disabled={disabled} onChange={setChoice} />
-                        {chosen?.multiple === true ? (
-                            <input
-                                className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
-                                value={name}
-                                placeholder={t('svc.instance.placeholder')}
-                                aria-label={t('svc.instance')}
-                                disabled={disabled}
-                                onChange={(event) => setName(event.target.value)}
-                            />
-                        ) : null}
-                        <Button type="secondary" size="small" icon="add" disabled={disabled || !ready} onClick={() => { onChange(addService(doc, choice, name)); setChoice(''); setName(''); }}>
-                            {t('svc.add')}
-                        </Button>
-                    </>
-                ) : undefined}
+                actions={<Button type="secondary" size="small" icon="add" disabled={disabled} onClick={() => setAdding(true)}>{t('svc.add')}</Button>}
             />
+            {adding ? <CatalogueDialog doc={doc} onAdd={(provider, instance) => onChange(addService(doc, provider, instance))} onClose={() => setAdding(false)} /> : null}
             {doc.services.length === 0 ? <Notice>{t('svc.none')}</Notice> : null}
             {doc.services.map((service, index) => {
                 const entry = doc.catalogue.find((c) => c.identifier === service.provider);
@@ -332,6 +314,22 @@ export function StyleTab({ doc, problems, disabled, onChange }: TabProps): React
                 disabled={disabled}
                 error={messageFor(problems, 'policy.style.layout')}
                 onChange={(value) => onChange(setStyle(doc, 'layout', value))}
+            />
+            <DropdownField
+                label={t('style.emphasis')}
+                value={policy.style.emphasis}
+                options={EMPHASES.map((value) => ({ value, label: t(`emphasis.${value}`) }))}
+                disabled={disabled}
+                error={messageFor(problems, 'policy.style.emphasis')}
+                onChange={(value) => onChange(setStyle(doc, 'emphasis', value))}
+            />
+            <DropdownField
+                label={t('style.reopen')}
+                value={policy.style.reopen}
+                options={REOPENS.map((value) => ({ value, label: t(`reopen.${value}`) }))}
+                disabled={disabled}
+                error={messageFor(problems, 'policy.style.reopen')}
+                onChange={(value) => onChange(setStyle(doc, 'reopen', value))}
             />
             <DropdownField
                 label={t('style.theme')}

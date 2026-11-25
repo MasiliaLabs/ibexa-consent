@@ -23,7 +23,9 @@
         "col_name": "Name",
         "col_provider": "Provider",
         "col_purpose": "Purpose",
-        "col_expiry": "Expiry"
+        "col_expiry": "Expiry",
+        "policy_label": "Cookie policy",
+        "policy_url": "/privacy"
     },
     "style": { "position": "bottom", "layout": "card", "theme": "dark", "accent": "#1A56DB" },
     "categories": [

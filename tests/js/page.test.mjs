@@ -96,7 +96,7 @@ test('with no configuration to show (not published, or the network fails) nothin
 test('the panel: tabs by keyboard, the cookies of a category, Escape closes, the banner stays', async () => {
     const p = await page();
     await p.until(() => p.one('.masilia-consent-banner'));
-    await p.click(p.one('.masilia-consent-banner__button--tertiary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=customize]'));
 
     const tabs = () => p.all('.masilia-consent-modal [role=tab]');
     assert.deepEqual(tabs().map((t) => t.textContent), ['Overview', 'Necessary', 'Analytics', 'Marketing']);
@@ -120,7 +120,7 @@ test('accepting releases the held scripts and frames without a reload, sets the 
     let event = null;
     p.window.addEventListener('masilia:consent', (e) => { event = e.detail; });
 
-    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=accept]'));
 
     assert.equal(p.one('.masilia-consent-banner'), null);
     assert.equal(p.live(), 1, 'the script of Google is released');
@@ -142,7 +142,7 @@ test('everything a layout holds back is released once its category is accepted: 
     assert.equal(p.one('#widget-box'), null, 'held: a template is not drawn');
     assert.ok(p.one('#widget'));
 
-    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=accept]'));
 
     assert.equal(p.one('#pixel').getAttribute('src'), 'https://tracker.example.org/p.gif');
     assert.equal(p.one('#font').getAttribute('href'), 'https://fonts.example.org/f.css');
@@ -155,9 +155,9 @@ test('everything a layout holds back is released once its category is accepted: 
 test('only the categories accepted release what they hold', async () => {
     const p = await page();
     await p.until(() => p.one('.masilia-consent-banner'));
-    await p.click(p.one('.masilia-consent-banner__button--tertiary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=customize]'));
     await p.click(p.all('.masilia-consent-toggle input')[1]); // analytics only
-    await p.click(p.one('.masilia-consent-modal__button--primary'));
+    await p.click(p.one('.masilia-consent-modal [data-action=save]'));
 
     assert.equal(p.live(), 1, 'analytics runs');
     assert.equal(p.one('#pixel').getAttribute('src'), null, 'marketing stays held');
@@ -169,7 +169,7 @@ test('the page can listen to the choices from the moment the script runs, and as
     const heard = [];
     const off = p.window.masiliaConsent.onChange((c) => heard.push(JSON.parse(JSON.stringify(c))));
     await p.until(() => p.one('.masilia-consent-banner'));
-    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=accept]'));
     assert.deepEqual(heard, [{ necessary: true, analytics: true, marketing: true }]);
 
     const late = [];
@@ -185,14 +185,14 @@ test('withdrawing a category also removes the storage keys of its services', asy
     const withStorage = { ...config, services: [{ id: 'chat', category: 'analytics', cookies: [], storage: ['chat_*'] }] };
     const p = await page(withStorage);
     await p.until(() => p.one('.masilia-consent-banner'));
-    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=accept]'));
     p.window.localStorage.setItem('chat_session', '1');
     p.window.localStorage.setItem('keep', '1');
 
     p.window.masiliaConsent.open();
     await p.wait();
     await p.click(p.all('.masilia-consent-toggle input')[1]);
-    await p.click(p.one('.masilia-consent-modal__button--primary'));
+    await p.click(p.one('.masilia-consent-modal [data-action=save]'));
 
     assert.equal(p.window.localStorage.getItem('chat_session'), null);
     assert.equal(p.window.localStorage.getItem('keep'), '1');
@@ -201,7 +201,7 @@ test('withdrawing a category also removes the storage keys of its services', asy
 test('refusing keeps everything held, and a withdrawn category removes its cookies and reloads', async () => {
     const p = await page();
     await p.until(() => p.one('.masilia-consent-banner'));
-    await p.click(p.one('.masilia-consent-banner__button--secondary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=reject]'));
     assert.equal(p.live(), 0);
     assert.equal(p.window.masiliaConsent.has('analytics'), false);
 
@@ -209,14 +209,14 @@ test('refusing keeps everything held, and a withdrawn category removes its cooki
     p.window.masiliaConsent.open();
     await p.wait();
     await p.click(p.all('.masilia-consent-toggle input')[1]);
-    await p.click(p.one('.masilia-consent-modal__button--primary'));
+    await p.click(p.one('.masilia-consent-modal [data-action=save]'));
     assert.equal(p.live(), 1);
     p.window.document.cookie = '_ga=GA1.1; Path=/';
 
     p.window.masiliaConsent.open();
     await p.wait();
     await p.click(p.all('.masilia-consent-toggle input')[1]);
-    await p.click(p.one('.masilia-consent-modal__button--primary'));
+    await p.click(p.one('.masilia-consent-modal [data-action=save]'));
 
     assert.equal(/_ga=/.test(p.window.document.cookie), false, 'the cookie of the refused service is gone');
     assert.equal(p.reloads.count, 1, 'the page starts again without the script that ran');
@@ -262,7 +262,7 @@ test('a new version of the policy asks again', async () => {
 test('a preview stores nothing, sends nothing and ignores the cookie', async () => {
     const p = await page({ ...config, preview: true });
     await p.until(() => p.one('.masilia-consent-banner'));
-    await p.click(p.one('.masilia-consent-banner__button--primary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=accept]'));
 
     assert.equal(p.window.document.cookie, '');
     assert.equal(p.logs.length, 0);
@@ -273,8 +273,57 @@ test('right to left: the texts come in Arabic and the tab arrows are reversed', 
     const p = await page({ ...config, language: 'ar', dir: 'rtl', texts: { ...config.texts, title: 'خصوصيتك تهمنا' } });
     await p.until(() => p.one('.masilia-consent-banner'));
     assert.equal(p.one('.masilia-consent-scope').getAttribute('dir'), 'rtl');
-    await p.click(p.one('.masilia-consent-banner__button--tertiary'));
+    await p.click(p.one('.masilia-consent-banner [data-action=customize]'));
     await p.key(p.one('.masilia-consent-modal [role=tablist]'), 'ArrowLeft');
 
     assert.equal(p.one('.masilia-consent-modal [role=tab][aria-selected=true]').textContent, 'Necessary', 'next is the left arrow');
+});
+
+test('refusing is drawn like accepting (equal), unless the policy makes accepting the main button', async () => {
+    const equal = await page();
+    await equal.until(() => equal.one('.masilia-consent-banner'));
+    assert.ok(equal.one('.masilia-consent-banner__button--primary + *, .masilia-consent-banner__button--primary'), 'there is a main button');
+    assert.equal(equal.all('.masilia-consent-banner__button--primary').length, 2, 'reject and accept are both main buttons');
+    assert.equal(equal.all('.masilia-consent-banner__button--secondary').length, 0);
+
+    const lead = await page({ ...config, style: { ...config.style, emphasis: 'accept' } });
+    await lead.until(() => lead.one('.masilia-consent-banner'));
+    assert.equal(lead.all('.masilia-consent-banner__button--primary').length, 1);
+    assert.equal(lead.all('.masilia-consent-banner__button--secondary').length, 1);
+});
+
+test('the link to the policy is in the banner and in the panel, and only when there is an address', async () => {
+    const p = await page();
+    await p.until(() => p.one('.masilia-consent-banner'));
+    assert.equal(p.one('.masilia-consent-banner__link').getAttribute('href'), '/privacy');
+    assert.equal(p.one('.masilia-consent-banner__link').textContent, 'Cookie policy');
+    await p.click(p.one('.masilia-consent-banner [data-action=customize]'));
+    assert.equal(p.all('.masilia-consent-modal .masilia-consent-banner__link').length, 1);
+
+    const none = await page({ ...config, texts: { ...config.texts, policy_url: '' } });
+    await none.until(() => none.one('.masilia-consent-banner'));
+    assert.equal(none.one('.masilia-consent-banner__link'), null);
+});
+
+test('once the visitor has chosen, a small button reopens the panel; the policy can switch it off; a preview has none', async () => {
+    const p = await page();
+    await p.until(() => p.one('.masilia-consent-banner'));
+    assert.equal(p.one('.masilia-consent-reopen'), null, 'not while the banner is there');
+    await p.click(p.one('.masilia-consent-banner [data-action=reject]'));
+
+    assert.ok(p.one('.masilia-consent-reopen'), 'the button is there after the choice');
+    assert.equal(p.one('.masilia-consent-reopen').getAttribute('aria-label'), 'Manage cookies');
+    await p.click(p.one('.masilia-consent-reopen'));
+    assert.ok(p.one('.masilia-consent-modal'), 'it opens the panel');
+    assert.equal(p.one('.masilia-consent-reopen'), null, 'and gives way to it');
+
+    const off = await page({ ...config, style: { ...config.style, reopen: 'none' } });
+    await off.until(() => off.one('.masilia-consent-banner'));
+    await off.click(off.one('.masilia-consent-banner [data-action=accept]'));
+    assert.equal(off.one('.masilia-consent-reopen'), null);
+
+    const preview = await page({ ...config, preview: true });
+    await preview.until(() => preview.one('.masilia-consent-banner'));
+    await preview.click(preview.one('.masilia-consent-banner [data-action=accept]'));
+    assert.equal(preview.one('.masilia-consent-reopen'), null);
 });

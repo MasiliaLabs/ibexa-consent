@@ -111,6 +111,43 @@
     }
 }
 
+// The catalogue of services, in a window
+.masilia-consent-catalogue {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+
+    &__filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calculateRem(8px);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: calculateRem(8px);
+        padding: calculateRem(12px) 0;
+        border-top: 1px solid ibexa.$ibexa-color-light;
+    }
+
+    &__what {
+        display: flex;
+        flex-direction: column;
+        gap: calculateRem(4px);
+    }
+}
+
 .masilia-consent-row-actions {
     display: flex;
     justify-content: flex-end;

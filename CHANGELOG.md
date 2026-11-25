@@ -18,4 +18,6 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 - A "Custom script" service: the editor adds a script by its https address (no code typed in the admin), as many times as needed, each with its own name.
 - For the project and other packages: `{% apply masilia_consent_hold('marketing') %}` and the attributes `data-consent-category` with `data-consent-src` / `data-consent-href` hold back any markup, image, video source or stylesheet; `ConsentReader` (PHP) and `masilia_consent_granted()`; the event `ConsentRecorded`; `window.masiliaConsent.onChange()`; the storage keys of a service are removed on withdrawal.
 - Statistics (choices per category and per day, rate of acceptance), kept as counts only; `masilia:consent:export` and `masilia:consent:import` (and buttons in the admin) to move a policy between sites and environments; `masilia:consent:purge-log`.
+- Banner: "Reject" and "Accept" are as visible as each other by default (the `emphasis` style option), a link to the policy of privacy (address and label per language), and a small button that reopens the panel once the visitor has chosen (the `reopen` style option).
+- Admin: the services are added from a window with a search and a filter by category; a language whose texts are incomplete is marked; leaving the page with unsaved changes asks first.
 

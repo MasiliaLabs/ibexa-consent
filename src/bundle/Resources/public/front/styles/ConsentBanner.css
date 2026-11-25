@@ -101,3 +101,30 @@
 .masilia-consent-banner__button--tertiary:hover { opacity: 0.8; }
 .masilia-consent-modal__button--tertiary { background: var(--mc-surface); color: var(--mc-fg); }
 .masilia-consent-modal__button--tertiary:hover { background: var(--mc-surface-hover); }
+
+.masilia-consent-banner__link { color: var(--mc-accent); text-decoration: underline; }
+.masilia-consent-banner__link:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
+
+/* What stays on the page once the visitor has chosen: a small button that reopens the panel */
+.masilia-consent-reopen {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline-start: 1rem;
+    z-index: var(--mc-z);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    background: var(--mc-bg);
+    color: var(--mc-accent);
+    border: 1px solid var(--mc-border);
+    border-radius: 50%;
+    box-shadow: var(--mc-shadow);
+    cursor: pointer;
+}
+.masilia-consent-reopen:hover { background: var(--mc-surface); }
+.masilia-consent-reopen:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
+
+@media print { .masilia-consent-reopen { display: none; } }

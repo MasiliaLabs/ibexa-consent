@@ -43,6 +43,8 @@ final class DoctrinePolicyWriter implements PolicyWriter
                 'position' => $body['policy']['style']['position'] ?? 'bottom',
                 'layout' => $body['policy']['style']['layout'] ?? 'card',
                 'theme' => $body['policy']['style']['theme'] ?? 'light',
+                'emphasis' => $body['policy']['style']['emphasis'] ?? 'equal',
+                'reopen' => $body['policy']['style']['reopen'] ?? 'floating',
             ];
             if (($body['policy']['style']['accent'] ?? '') !== '') {
                 $style['accent'] = $body['policy']['style']['accent'];
