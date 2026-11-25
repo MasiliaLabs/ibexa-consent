@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to `masilia/ibexa-consent` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (before 1.0, a minor version may contain breaking changes).
+
+## [Unreleased]
+
+### Added
+- Cookie consent for the front sites of Ibexa 5: one policy per site of the `masilia/ibexa-sites` registry, edited in the admin by the people who manage that site only (role policy `masilia_consent`).
+- Texts in the language of the siteaccess (the languages of the site), categories, services and cookies per site, a banner and a preferences panel with a table of the cookies of each category, light, dark or automatic theme and an accent colour.
+- Scripts and frames of other packages held back until the visitor accepts their category, released without reloading the page; Google Consent Mode v2.
+- A contract for packages that set cookies (`Masilia\Contracts\IbexaConsent\ConsentServiceProvider`), with Google Analytics 4, Google Tag Manager and YouTube provided.
+- Bundle configuration `masilia_ibexa_consent` (cookie name and lifetime of a new policy, log on or off, its retention and the truncation of the IP address).
