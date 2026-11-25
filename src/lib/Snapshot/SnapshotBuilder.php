@@ -45,7 +45,8 @@ final class SnapshotBuilder
                 'storage' => $definition->storage,
                 'settings' => array_map('strval', $service['settings'] ?? []),
             ];
-            foreach ($definition->cookies as $pattern) {
+            // The keys of localStorage / sessionStorage a service uses are listed with its cookies: the visitor reads one table.
+            foreach ([...$definition->cookies, ...$definition->storage] as $pattern) {
                 $detail = $definition->details[$pattern] ?? null;
                 $listed[$service['category']][] = [
                     'name' => $pattern,

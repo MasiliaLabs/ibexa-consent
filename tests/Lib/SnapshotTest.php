@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
+use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
+use Masilia\Contracts\IbexaConsent\CookieDetail;
+use Masilia\Contracts\IbexaConsent\ScriptSpec;
+use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
 use Masilia\IbexaConsent\Policy\PolicyDocuments;
@@ -35,6 +39,31 @@ final class SnapshotTest extends TestCase
 
         // only the cookie declared by hand is left
         self::assertSame(['cookie'], array_column($config['services'], 'id'));
+    }
+
+    public function testTheStorageKeysOfAServiceAreListedWithItsCookies(): void
+    {
+        $provider = new class implements ConsentServiceProvider {
+            public function definition(): ServiceDefinition
+            {
+                return new ServiceDefinition('chat', 'Chat', 'preferences', ['chat_id'], [], ['chat_open' => new CookieDetail(['en' => 'Remembers the window'], ['en' => 'Until cleared'])], ['chat_open']);
+            }
+
+            public function script(array $settings): ?ScriptSpec
+            {
+                return null;
+            }
+        };
+        $store = Fixtures::store();
+        $store->categories[1]->identifier = 'preferences';
+        $store->services = [new ServiceRecord('mattcch_group', 'chat', 'preferences')];
+        $store->cookies = [];
+
+        $config = (new SnapshotBuilder(new ConsentGate([$provider])))->build((new PolicyDocuments($store))->read(Fixtures::mattcch()), 1);
+
+        self::assertSame(['chat_id', 'chat_open'], array_column($config['categories'][1]['cookies'], 'name'));
+        self::assertSame(['en' => 'Remembers the window'], $config['categories'][1]['cookies'][1]['purpose']);
+        self::assertSame(['chat_open'], $config['services'][0]['storage']);
     }
 
     public function testTheSnapshotKeepsEveryLanguageOfTheDocument(): void
