@@ -9,6 +9,7 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
+use Masilia\IbexaConsent\Access\SitePermissions;
 use Masilia\IbexaConsent\Access\SiteScope;
 use PHPUnit\Framework\TestCase;
 
@@ -19,7 +20,8 @@ final class SiteScopeTest extends TestCase
         return new Site($identifier, $identifier, SiteStatus::Active, 2, 'standard', [], adminSiteaccesses: [new SiteAccessDefinition($adminSiteaccess, ['eng-GB'], $adminSiteaccess . '.example.test')]);
     }
 
-    private function scope(): SiteScope
+    /** @param array<string, list<string>>|null $grants function => identifiers the role reaches; null = no limitation at all */
+    private function scope(?array $grants = null): SiteScope
     {
         $registry = $this->createStub(SiteRegistry::class);
         $registry->method('list')->willReturn([
@@ -27,8 +29,19 @@ final class SiteScopeTest extends TestCase
             $this->site('fossil_exit_group', 'admin_fossil_exit'),
             $this->site('imal_group', 'admin'),
         ]);
+        $permissions = new class($grants) implements SitePermissions {
+            /** @param array<string, list<string>>|null $grants */
+            public function __construct(private readonly ?array $grants)
+            {
+            }
 
-        return new SiteScope($registry);
+            public function can(string $function, Site $site): bool
+            {
+                return $this->grants === null || in_array($site->identifier, $this->grants[$function] ?? [], true);
+            }
+        };
+
+        return new SiteScope($registry, $permissions);
     }
 
     public function testAnEditorSeesOnlyTheSitesOfHisAdminSiteaccess(): void
@@ -45,9 +58,18 @@ final class SiteScopeTest extends TestCase
         $this->scope()->assert('fossil_exit_group', 'admin_mattcch');
     }
 
-    public function testTheLimitationOfTheRoleNarrowsTheScope(): void
+    public function testTheSiteLimitationOfTheRoleNarrowsTheScope(): void
     {
-        self::assertSame([], $this->scope()->allowed('admin_mattcch', ['imal_group']));
-        self::assertCount(1, $this->scope()->allowed('admin_mattcch', ['mattcch_group']));
+        self::assertSame([], $this->scope(['view' => ['imal_group'], 'manage' => ['imal_group']])->allowed('admin_mattcch'));
+        self::assertCount(1, $this->scope(['view' => ['mattcch_group'], 'manage' => ['mattcch_group']])->allowed('admin_mattcch'));
+    }
+
+    public function testViewingAndManagingAreCheckedSeparately(): void
+    {
+        $scope = $this->scope(['view' => ['mattcch_group'], 'manage' => []]);
+
+        self::assertSame('mattcch_group', $scope->assert('mattcch_group', 'admin_mattcch', 'view')->identifier);
+        $this->expectException(SiteNotAllowed::class);
+        $scope->assert('mattcch_group', 'admin_mattcch', 'manage');
     }
 }

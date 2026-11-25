@@ -10,3 +10,4 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 - Scripts and frames of other packages held back until the visitor accepts their category, released without reloading the page; Google Consent Mode v2.
 - A contract for packages that set cookies (`Masilia\Contracts\IbexaConsent\ConsentServiceProvider`), with Google Analytics 4, Google Tag Manager and YouTube provided.
 - Bundle configuration `masilia_ibexa_consent` (cookie name and lifetime of a new policy, log on or off, its retention and the truncation of the IP address).
+- A "Site" limitation for the policies `masilia_consent/view` and `masilia_consent/manage`: a role gives access to some sites of the registry only (chosen in the role editor).

@@ -63,7 +63,7 @@ final class ConsentApiController extends Controller
     }
 
     #[Route('/sites/{site}/init', name: self::ROUTE_PREFIX . 'init', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
-    public function init(#[MapSite] Site $site): JsonResponse
+    public function init(#[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
         $this->initializer->initialize($site->identifier, SiteLanguages::of($site));
@@ -72,7 +72,7 @@ final class ConsentApiController extends Controller
     }
 
     #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'save', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['PUT'])]
-    public function save(Request $request, #[MapSite] Site $site): JsonResponse
+    public function save(Request $request, #[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
         $body = json_decode($request->getContent(), true);
@@ -92,7 +92,7 @@ final class ConsentApiController extends Controller
     }
 
     #[Route('/sites/{site}/publish', name: self::ROUTE_PREFIX . 'publish', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
-    public function publish(#[MapSite] Site $site): JsonResponse
+    public function publish(#[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
         if (!$this->editor->read($site)['exists']) {

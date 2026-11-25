@@ -13,6 +13,7 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
+use Masilia\IbexaConsent\Access\SitePermissions;
 use Masilia\IbexaConsent\Access\SiteScope;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,7 +29,14 @@ final class SiteAccessGuardTest extends TestCase
         $registry = $this->createStub(SiteRegistry::class);
         $registry->method('list')->willReturn([$site('mattcch_group', 'admin_mattcch'), $site('fossil_exit_group', 'admin_fossil_exit')]);
 
-        return new SiteValueResolver(new SiteScope($registry));
+        $allowAll = new class implements SitePermissions {
+            public function can(string $function, Site $site): bool
+            {
+                return true;
+            }
+        };
+
+        return new SiteValueResolver(new SiteScope($registry, $allowAll));
     }
 
     private function request(string $site, string $admin): Request

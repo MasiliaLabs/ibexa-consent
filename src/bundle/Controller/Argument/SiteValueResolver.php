@@ -25,6 +25,6 @@ final class SiteValueResolver implements ValueResolverInterface
         }
         $siteaccess = $request->attributes->get('siteaccess');
 
-        return [$this->scope->assert((string) $request->attributes->get($attributes[0]->parameter), $siteaccess instanceof SiteAccess ? $siteaccess->name : '')];
+        return [$this->scope->assert((string) $request->attributes->get($attributes[0]->parameter), $siteaccess instanceof SiteAccess ? $siteaccess->name : '', $attributes[0]->function)];
     }
 }

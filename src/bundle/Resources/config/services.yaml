@@ -4,6 +4,21 @@ services:
         autoconfigure: true
 
     Masilia\IbexaConsent\Access\SiteScope: ~
+    Masilia\IbexaConsent\Access\SitePermissions:
+        alias: Masilia\Bundle\IbexaConsent\Security\IbexaSitePermissions
+    Masilia\Bundle\IbexaConsent\Security\IbexaSitePermissions: ~
+
+    # The "Site" limitation of a role: its type (the check), and its mapper (the role editor of the admin)
+    Masilia\Bundle\IbexaConsent\Security\Limitation\SiteLimitationType:
+        tags:
+            - { name: ibexa.permissions.limitation_type, alias: Site }
+    Masilia\Bundle\IbexaConsent\Security\Limitation\SiteLimitationMapper:
+        parent: Ibexa\AdminUi\Limitation\Mapper\MultipleSelectionBasedMapper
+        autowire: true
+        autoconfigure: false
+        tags:
+            - { name: ibexa.admin_ui.limitation.mapper.form, limitationType: Site }
+            - { name: ibexa.admin_ui.limitation.mapper.value, limitationType: Site }
     Masilia\IbexaConsent\Text\TextPicker: ~
 
     Masilia\Bundle\IbexaConsent\Command\:
