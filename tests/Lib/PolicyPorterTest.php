@@ -17,6 +17,7 @@ use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
 use Masilia\IbexaConsent\Tests\Support\Fixtures;
 use Masilia\IbexaConsent\Tests\Support\InMemoryPolicyStore;
 use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
+use Masilia\IbexaConsent\Tests\Support\RecordingPurger;
 use Masilia\IbexaConsent\Tests\Support\RecordingWriter;
 use PHPUnit\Framework\TestCase;
 
@@ -40,7 +41,7 @@ final class PolicyPorterTest extends TestCase
             $validator,
             new PolicyInitializer($this->store, $this->writer, new Settings()),
             $this->writer,
-            new PolicyPublisher($documents, $validator, new SnapshotBuilder($gate), $this->writer, $this->snapshots),
+            new PolicyPublisher($documents, $validator, new SnapshotBuilder($gate), $this->writer, $this->snapshots, new RecordingPurger()),
         );
     }
 

@@ -144,7 +144,20 @@
     &__what {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: calculateRem(4px);
+    }
+
+    // The category leads the name; a badge is as wide as its text, never stretched by the column it sits in
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: calculateRem(8px);
+    }
+
+    .ids-tag {
+        width: fit-content;
+        align-self: flex-start;
     }
 }
 

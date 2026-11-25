@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\Twig;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\Contracts\IbexaConsent\ConsentReader;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
@@ -31,6 +32,7 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         private readonly TagRenderer $tags,
         private readonly UrlGeneratorInterface $urls,
         private readonly PreviewGate $previews,
+        private readonly ResponseTags $cacheTags,
         private readonly ConsentReader $reader,
         private readonly ?LoggerInterface $logger = null,
     ) {
@@ -52,6 +54,14 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         $preview = $request->query->has('masilia-consent-preview') && $this->previews->allowed($siteaccess->name);
         if (($preview ? $this->config->draft($siteaccess->name) : $this->config->build($siteaccess->name)) === null) {
             return '';
+        }
+
+        // The page prints what the published policy holds back: publishing purges it (see CachePurger). A preview is private, never cached.
+        if (!$preview) {
+            $site = $this->config->site($siteaccess->name);
+            if ($site !== null) {
+                $this->cacheTags->tagSite($site->identifier);
+            }
         }
 
         $api = $this->urls->generate('masilia.ibexa_consent.config', $preview ? ['preview' => 1] : []);

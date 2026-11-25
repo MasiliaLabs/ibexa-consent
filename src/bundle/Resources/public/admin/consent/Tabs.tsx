@@ -67,9 +67,10 @@ function hasProblem(problems: FieldProblem[], prefix: string): boolean {
 }
 
 /** The title of a section, as the AI settings page writes one: the name, tags, then a muted summary. */
-function Title({ name, children, summary }: { name: string; children?: React.ReactNode; summary?: string }): React.ReactElement {
+function Title({ name, children, summary, lead }: { name: string; children?: React.ReactNode; summary?: string; lead?: React.ReactNode }): React.ReactElement {
     return (
         <span className="masilia-consent-title">
+            {lead}
             <strong>{name}</strong>
             {children}
             {summary !== undefined && summary !== '' ? <span className="masilia-consent-muted">{summary}</span> : null}
@@ -197,8 +198,11 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
                         key={key}
                         open={hasProblem(problems, `services.${index}`)}
                         title={(
-                            <Title name={label} summary={entry !== undefined && entry.cookies.length > 0 ? t('svc.cookies', { list: entry.cookies.join(', ') }) : ''}>
-                                <Tag type="neutral" size="small">{category}</Tag>
+                            <Title
+                                name={label}
+                                lead={<Tag type="neutral" size="small">{category}</Tag>}
+                                summary={entry !== undefined && entry.cookies.length > 0 ? t('svc.cookies', { list: entry.cookies.join(', ') }) : ''}
+                            >
                                 {!service.enabled ? <Tag type="warning" size="small">{t('svc.off')}</Tag> : null}
                             </Title>
                         )}

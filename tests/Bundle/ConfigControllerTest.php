@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Tests\Bundle;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use FOS\HttpCacheBundle\Http\SymfonyResponseTagger;
+use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\Bundle\IbexaConsent\Controller\Front\ConfigController;
 use Masilia\Contracts\IbexaSites\Site;
@@ -26,6 +28,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class ConfigControllerTest extends TestCase
 {
+    private SymfonyResponseTagger $tagger;
+
     private function controller(bool $published = true, bool $mayPreview = false): ConfigController
     {
         $registry = $this->createStub(SiteRegistry::class);
@@ -52,7 +56,9 @@ final class ConfigControllerTest extends TestCase
 
         $config = new ConfigBuilder($registry, $snapshots, $documents, $builder, new TextPicker());
 
-        return new ConfigController($config, new PreviewGate($config, $permissions), $urls);
+        $this->tagger = new SymfonyResponseTagger();
+
+        return new ConfigController($config, new PreviewGate($config, $permissions), $urls, new ResponseTags($this->tagger));
     }
 
     private function request(string $siteaccess = 'mattcch', string $query = ''): Request
@@ -76,6 +82,19 @@ final class ConfigControllerTest extends TestCase
         self::assertSame('60', $response->headers->getCacheControlDirective('max-age'));
         self::assertSame('300', $response->headers->getCacheControlDirective('s-maxage'));
         self::assertNotNull($response->getEtag());
+    }
+
+    public function testThePublishedAnswerCarriesTheTagThatPublishingPurges(): void
+    {
+        ($this->controller())($this->request('mattcch'));
+        self::assertTrue($this->tagger->hasTags());
+        self::assertStringContainsString('masilia-consent-mattcch_group', (string) json_encode($this->tagger->getTagsHeaderValue()));
+    }
+
+    public function testADraftIsNotTaggedItIsNeverCached(): void
+    {
+        ($this->controller(published: false, mayPreview: true))($this->request('mattcch', '?preview=1'));
+        self::assertFalse($this->tagger->hasTags());
     }
 
     public function testAVisitorWhoHasItAlreadyGetsA304(): void

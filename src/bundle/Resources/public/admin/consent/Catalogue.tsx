@@ -42,7 +42,10 @@ export function CatalogueDialog({ doc, onAdd, onClose }: CatalogueDialogProps): 
                         return (
                             <li key={entry.identifier} className="masilia-consent-catalogue__item">
                                 <div className="masilia-consent-catalogue__what">
-                                    <strong>{entry.label}</strong> <Tag type="neutral" size="small">{entry.category}</Tag>
+                                    <div className="masilia-consent-catalogue__head">
+                                        <Tag type="neutral" size="small">{entry.category}</Tag>
+                                        <strong>{entry.label}</strong>
+                                    </div>
                                     {entry.cookies.length > 0 ? <span className="masilia-consent-muted">{t('svc.cookies', { list: entry.cookies.join(', ') })}</span> : null}
                                 </div>
                                 {entry.multiple ? (

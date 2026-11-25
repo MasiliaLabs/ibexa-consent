@@ -21,4 +21,6 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 - Banner: "Reject" and "Accept" are as visible as each other by default (the `emphasis` style option), a link to the policy of privacy (address and label per language), and a small button that reopens the panel once the visitor has chosen (the `reopen` style option).
 - Admin: the services are added from a window with a search and a filter by category; a language whose texts are incomplete is marked; leaving the page with unsaved changes asks first.
 - The public log endpoint accepts a choice only from the site's own origin and thirty a minute from one address; publishing what is already live changes nothing (visitors are not asked again); the draft preview follows the "Site" limitation of the role; the snapshot cache expires after five minutes; what an editor gives can no longer close a script tag; the statistics cover 30 or 90 days.
+- Publishing purges the HTTP cache: the answer of the configuration endpoint and every page that prints the services of the policy carry the tag `masilia-consent-<site>` (`xkey`), which a publication purges through Ibexa's purge client, so Varnish gives the new policy at once.
+- Admin: the category badge leads the name of a service, a badge is as wide as its text, and the Show / Hide buttons of the sections are translated.
 

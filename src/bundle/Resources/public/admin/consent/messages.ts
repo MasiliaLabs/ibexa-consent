@@ -154,6 +154,8 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'catalogue.add': 'Add',
     'catalogue.close': 'Close',
     'leave.warning': 'You have unsaved changes.',
+    'ibexa.expander.label.collapse': 'Hide',
+    'ibexa.expander.label.expand': 'Show',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

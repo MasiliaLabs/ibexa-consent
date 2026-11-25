@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\Controller\Front;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,6 +29,7 @@ final class ConfigController
         private readonly ConfigBuilder $config,
         private readonly PreviewGate $previews,
         private readonly UrlGeneratorInterface $urls,
+        private readonly ResponseTags $tags,
     ) {
     }
 
@@ -55,6 +57,7 @@ final class ConfigController
 
             return $response;
         }
+        $this->tags->tagSite($config['site']);
         $response->setPublic();
         $response->setMaxAge(self::MAX_AGE);
         $response->setSharedMaxAge(self::SHARED_MAX_AGE);

@@ -14,6 +14,7 @@ use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
 use Masilia\IbexaConsent\Tests\Support\Fixtures;
 use Masilia\IbexaConsent\Tests\Support\InMemoryPolicyStore;
 use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
+use Masilia\IbexaConsent\Tests\Support\RecordingPurger;
 use Masilia\IbexaConsent\Tests\Support\RecordingWriter;
 use PHPUnit\Framework\TestCase;
 
@@ -22,6 +23,7 @@ final class PolicyPublisherTest extends TestCase
     private InMemoryPolicyStore $store;
     private InMemorySnapshots $snapshots;
     private RecordingWriter $writer;
+    private RecordingPurger $purger;
 
     private function publisher(): PolicyPublisher
     {
@@ -29,8 +31,9 @@ final class PolicyPublisherTest extends TestCase
         $this->snapshots = new InMemorySnapshots();
         $this->writer = new RecordingWriter($this->store, $this->snapshots);
         $gate = new ConsentGate([new Ga4Provider()]);
+        $this->purger = new RecordingPurger();
 
-        return new PolicyPublisher(new PolicyDocuments($this->store), new PolicyValidator($gate), new SnapshotBuilder($gate), $this->writer, $this->snapshots);
+        return new PolicyPublisher(new PolicyDocuments($this->store), new PolicyValidator($gate), new SnapshotBuilder($gate), $this->writer, $this->snapshots, $this->purger);
     }
 
     private function editor(): PolicyEditor
@@ -46,6 +49,31 @@ final class PolicyPublisherTest extends TestCase
         self::assertSame(1, $this->snapshots->snapshot?->version);
         self::assertSame('published', $this->store->policy?->status);
         self::assertSame(1, $this->snapshots->forgotten, 'what was kept about the previous snapshot is dropped');
+    }
+
+    public function testAPublicationPurgesTheCacheOfTheSiteAndNothingElseDoes(): void
+    {
+        $publisher = $this->publisher();
+        $publisher->publish(Fixtures::mattcch());
+        self::assertSame(['mattcch_group'], $this->purger->purged);
+
+        $publisher->publish(Fixtures::mattcch());   // nothing changed: nothing to purge
+        $publisher->discard(Fixtures::mattcch());   // the live policy did not change
+        self::assertSame(['mattcch_group'], $this->purger->purged);
+
+        $this->store->translations['policy:mattcch_group']['en']['title'] = 'Another title';
+        $publisher->publish(Fixtures::mattcch());
+        self::assertSame(['mattcch_group', 'mattcch_group'], $this->purger->purged);
+    }
+
+    public function testAPublicationThatIsRefusedPurgesNothing(): void
+    {
+        $publisher = $this->publisher();
+        unset($this->store->translations['policy:mattcch_group']['fr']['title']);
+
+        $publisher->publish(Fixtures::mattcch());
+
+        self::assertSame([], $this->purger->purged);
     }
 
     public function testALaterPublicationRaisesTheVersion(): void

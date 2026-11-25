@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Policy;
 
 use Masilia\Contracts\IbexaSites\Site;
+use Masilia\IbexaConsent\Cache\CachePurger;
 use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 use Masilia\IbexaConsent\Persistence\PolicyWriter;
@@ -21,6 +22,7 @@ final class PolicyPublisher
         private readonly SnapshotBuilder $builder,
         private readonly PolicyWriter $writer,
         private readonly SnapshotStore $snapshots,
+        private readonly CachePurger $cache,
     ) {
     }
 
@@ -50,6 +52,7 @@ final class PolicyPublisher
             ['source' => $document, 'config' => $this->builder->build($document, $version)],
         ));
         $this->snapshots->forget($site->identifier);
+        $this->cache->purgeSite($site->identifier);
 
         return [];
     }

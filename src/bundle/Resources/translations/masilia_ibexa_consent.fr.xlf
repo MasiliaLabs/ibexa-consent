@@ -762,6 +762,16 @@
         <target>Vous avez des modifications non enregistrées.</target>
         <note>key: leave.warning</note>
       </trans-unit>
+      <trans-unit id="ibexa.expander.label.collapse" resname="ibexa.expander.label.collapse">
+        <source>Hide</source>
+        <target>Masquer</target>
+        <note>key: ibexa.expander.label.collapse</note>
+      </trans-unit>
+      <trans-unit id="ibexa.expander.label.expand" resname="ibexa.expander.label.expand">
+        <source>Show</source>
+        <target>Afficher</target>
+        <note>key: ibexa.expander.label.expand</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>
