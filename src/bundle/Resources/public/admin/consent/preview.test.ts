@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isRtl, parseSlotKey, pickText, previewConfig, setSlot, slotKey, slotValue } from './preview';
+import { isRequiredSlot, isRtl, parseSlotKey, pickText, previewConfig, setSlot, slotKey, slotProblemPaths, slotValue } from './preview';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -114,4 +114,23 @@ test('the text of a language, else English, else the first one written', () => {
 
 test('the languages written from right to left', () => {
     assert.deepEqual(['ar', 'he', 'fa', 'ur', 'en', 'fr'].map(isRtl), [true, true, true, true, false, false]);
+});
+
+test('the problems of a slot are looked up where the validator of the server writes them', () => {
+    const d = doc();
+    // a text of the banner: texts.<language>.<key>
+    assert.deepEqual(slotProblemPaths(d, 'fr', { kind: 'text', key: 'reject' }), ['texts.fr.reject']);
+    // the name of a category: needed in a language to publish, needed in at least one to save
+    assert.deepEqual(slotProblemPaths(d, 'fr', { kind: 'category', id: 'analytics', key: 'name' }), ['categories.1.texts.fr.name', 'categories.1.texts']);
+    assert.deepEqual(slotProblemPaths(d, 'en', { kind: 'category', id: 'necessary', key: 'name' }), ['categories.0.texts.en.name', 'categories.0.texts']);
+    // a description is never refused, and a category that is not there has nothing
+    assert.deepEqual(slotProblemPaths(d, 'fr', { kind: 'category', id: 'analytics', key: 'description' }), []);
+    assert.deepEqual(slotProblemPaths(d, 'fr', { kind: 'category', id: 'nope', key: 'name' }), []);
+});
+
+test('the texts a policy is published with are the four of the banner and the names of the categories', () => {
+    for (const key of ['title', 'text', 'accept', 'reject'] as const) assert.equal(isRequiredSlot({ kind: 'text', key }), true, key);
+    for (const key of ['customize', 'save', 'intro', 'policy_label', 'close'] as const) assert.equal(isRequiredSlot({ kind: 'text', key }), false, key);
+    assert.equal(isRequiredSlot({ kind: 'category', id: 'analytics', key: 'name' }), true);
+    assert.equal(isRequiredSlot({ kind: 'category', id: 'analytics', key: 'description' }), false);
 });

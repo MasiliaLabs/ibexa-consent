@@ -147,7 +147,9 @@ button that is left after the choice, and between a desktop and a phone width.
   as it is made; it still has to be saved and published like a text.
 
 The preview needs the banner to be built (`yarn encore dev`); without it the tab says so. It shows the banner of the package, not the fonts and
-`--mc-*` variables a theme of the site sets.
+`--mc-*` variables a theme of the site sets. A text that is not written yet is drawn as its label (`‹Title›`) so it can be clicked and filled in, and
+the optional button and link are drawn even when empty: a visitor gets the default text of the package for a missing one, and no button or link
+for an empty optional one.
 
 ## Commands
 

@@ -1,9 +1,8 @@
 import React, { useEffect, useId, useState } from 'react';
 
-import { FieldFrame } from '@masilia-admin-kit/Field';
+import { describedBy, FieldFrame } from '@masilia-admin-kit/Field';
 import { Notice } from '@masilia-admin-kit/Notice';
-import { contrastRatio } from '../../front/state/color';
-import { backgroundsFor, parseHex, SWATCHES } from './color';
+import { accentProblems, parseHex, SWATCHES } from './color';
 import { t } from './messages';
 
 /** The controls of the settings of the banner. They are written here because the admin kit has no equivalent yet. */
@@ -86,6 +85,7 @@ export function TextAreaField({ label, value, onChange, error, disabled, rows = 
                 value={value}
                 disabled={disabled}
                 aria-invalid={error !== undefined}
+                aria-describedby={describedBy(id, hint, error)}
                 onChange={(event) => onChange(event.target.value)}
             />
         </FieldFrame>
@@ -127,7 +127,7 @@ export function ColorField({ label, value, onChange, theme, error, hint, disable
             onChange(hex);
         }
     };
-    const unreadable = valid === null ? [] : backgroundsFor(theme).filter((background) => contrastRatio(valid, background.color) < 4.5);
+    const contrast = valid === null ? null : accentProblems(valid, theme);
     const mistyped = draft.trim() !== '' && parseHex(draft) === null ? t('color.invalid') : undefined;
 
     return (
@@ -170,7 +170,8 @@ export function ColorField({ label, value, onChange, theme, error, hint, disable
                     />
                 ))}
             </div>
-            {unreadable.length > 0 ? <Notice role="status">{t('color.low_contrast', { themes: unreadable.map((b) => t(`theme.${b.name}`)).join(' / ') })}</Notice> : null}
+            {contrast?.button === true ? <Notice role="status">{t('color.low_contrast_button')}</Notice> : null}
+            {contrast !== null && contrast.background.length > 0 ? <Notice role="status">{t('color.low_contrast', { themes: contrast.background.map((name) => t(`theme.${name}`)).join(' / ') })}</Notice> : null}
         </FieldFrame>
     );
 }

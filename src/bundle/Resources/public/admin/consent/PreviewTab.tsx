@@ -10,26 +10,34 @@ import { ReopenButton } from '../../front/components/ReopenButton';
 import { readableOn } from '../../front/state/color';
 import { safeAccent } from '../../front/state/tabs';
 import type { ConsentConfig, RenderText, TextSlot } from '../../front/types/consent.types';
-import { messageFor } from '@masilia-admin-kit/http';
 import { Segmented } from './controls';
 import { PageBackdrop, PreviewFrame } from './PreviewFrame';
 import type { FrameClick, PreviewFrameHandle } from './PreviewFrame';
-import { parseSlotKey, previewConfig, slotKey, slotValue } from './preview';
+import { isRequiredSlot, parseSlotKey, previewConfig, slotKey, slotValue } from './preview';
 import { SettingsPopover } from './SettingsPopover';
-import { slotLabel, slotProblemPath, SlotEditor } from './SlotEditor';
+import { slotError, slotLabel, SlotEditor } from './SlotEditor';
 import { hasProblem, LanguageSelect, TextsForm } from './Tabs';
 import type { TabProps } from './Tabs';
 import { t } from './messages';
 
 type View = 'banner' | 'panel' | 'reopen';
 
+const SETTINGS_ID = 'masilia-consent-settings';
+
 /** The width of the editor of a text: it must not run out of the preview. */
 const EDITOR_WIDTH = 360;
+
+/** The room an editor needs under a text; with less, it is drawn above. */
+const EDITOR_ROOM = 260;
+
+/** The texts that sit in a button, a link or a tab: the keyboard reaches them through that control (Enter opens their editor). */
+const IN_A_CONTROL: readonly string[] = ['accept', 'reject', 'customize', 'save', 'overview', 'policy_label'];
 
 interface Editing {
     slot: TextSlot;
     left: number;
     top: number;
+    above: boolean;
 }
 
 /** What the visitor sees on a page: the banner, the panel, or the button that is left once he has chosen. */
@@ -73,22 +81,30 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
     const [settings, setSettings] = useState(false);
     const [editing, setEditing] = useState<Editing | null>(null);
     const container = useRef<HTMLDivElement>(null);
+    /** What had the focus when the settings opened: it gets it back when they close */
+    const settingsOpener = useRef<HTMLElement | null>(null);
     const handle = useRef<PreviewFrameHandle | null>(null);
 
-    // an editor belongs to a text of a view and a language
-    useEffect(() => setEditing(null), [view, language]);
+    // an editor belongs to a text of a view, a language and a width
+    useEffect(() => setEditing(null), [view, language, mobile]);
 
     const renderText: RenderText = (slot, shown) => {
-        const invalid = messageFor(problems, slotProblemPath(doc, language, slot)) !== undefined;
+        const empty = slotValue(doc, language, slot).trim() === '';
+        // wrong: the server said so, or a text that is needed is empty
+        const invalid = slotError(problems, doc, language, slot) !== undefined || (empty && isRequiredSlot(slot));
+        const nested = slot.kind === 'text' && IN_A_CONTROL.includes(slot.key);
+        const label = t('slot.edit', { label: slotLabel(slot) }) + (empty ? ` — ${t('slot.empty')}` : '');
 
         return (
             <span
                 data-slot={slotKey(slot)}
-                data-empty={slotValue(doc, language, slot) === '' ? '' : undefined}
+                data-empty={empty ? '' : undefined}
                 data-invalid={invalid ? '' : undefined}
-                role="button"
-                tabIndex={0}
-                title={t('slot.edit', { label: slotLabel(slot) })}
+                // a text in a button is not a control of its own (a control cannot hold one): its button opens the editor
+                role={nested ? undefined : 'button'}
+                tabIndex={nested ? undefined : 0}
+                aria-label={nested ? undefined : label}
+                title={label}
             >
                 {shown}
             </span>
@@ -105,7 +121,13 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
             return;
         }
         const left = Math.max(0, Math.min(frame.offsetLeft + click.rect.left, container.current.clientWidth - EDITOR_WIDTH - 8));
-        setEditing({ slot, left, top: frame.offsetTop + click.rect.top + click.rect.height + 8 });
+        // under the text when there is room in the preview, above it otherwise (a banner at the bottom of the page)
+        const above = frame.clientHeight - (click.rect.top + click.rect.height) < EDITOR_ROOM && click.rect.top > EDITOR_ROOM / 2;
+        setEditing({ slot, left, top: frame.offsetTop + (above ? click.rect.top - 8 : click.rect.top + click.rect.height + 8), above });
+    };
+    const closeSettings = (): void => {
+        setSettings(false);
+        settingsOpener.current?.focus();
     };
     const closeEditor = (): void => {
         const slot = editing?.slot;
@@ -134,7 +156,16 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
                     onChange={(value) => setMobile(value === 'mobile')}
                 />
                 <div className="masilia-consent-toolbar__end">
-                    <Button type="secondary" size="small" icon="settings" extraAria={{ 'aria-expanded': settings }} onClick={() => setSettings((open) => !open)}>
+                    <Button
+                        type="secondary"
+                        size="small"
+                        icon="settings"
+                        extraAria={{ 'aria-expanded': settings, 'aria-controls': SETTINGS_ID }}
+                        onClick={() => {
+                            settingsOpener.current = settings ? null : (document.activeElement as HTMLElement | null);
+                            setSettings((open) => !open);
+                        }}
+                    >
                         {t('preview.settings')}
                     </Button>
                 </div>
@@ -148,9 +179,9 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
                     <PreviewFrame head={head} mobile={mobile} title={t('preview.frame')} onEdit={edit} handle={handle}>
                         <Stage config={config} view={view} renderText={renderText} />
                     </PreviewFrame>
-                    {settings ? <SettingsPopover doc={doc} problems={problems} disabled={disabled} onChange={onChange} onClose={() => setSettings(false)} /> : null}
+                    {settings ? <SettingsPopover id={SETTINGS_ID} doc={doc} problems={problems} disabled={disabled} onChange={onChange} onClose={closeSettings} /> : null}
                     {editing !== null ? (
-                        <SlotEditor slot={editing.slot} doc={doc} language={language} problems={problems} disabled={disabled} left={editing.left} top={editing.top} onChange={onChange} onClose={closeEditor} />
+                        <SlotEditor slot={editing.slot} doc={doc} language={language} problems={problems} disabled={disabled} left={editing.left} top={editing.top} above={editing.above} onChange={onChange} onClose={closeEditor} />
                     ) : null}
                 </div>
             )}

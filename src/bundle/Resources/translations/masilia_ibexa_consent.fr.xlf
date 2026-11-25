@@ -918,14 +918,24 @@
         <note>key: color.invalid</note>
       </trans-unit>
       <trans-unit id="color.low_contrast" resname="color.low_contrast">
-        <source>Links and text buttons are hard to read on the %themes% background (contrast below 4.5:1). Pick a darker or lighter colour.</source>
-        <target>Les liens et les boutons de texte sont difficiles à lire sur le fond %themes% (contraste inférieur à 4,5:1). Choisissez une couleur plus foncée ou plus claire.</target>
+        <source>This colour hardly stands out from the %themes% background (contrast below 3:1). Pick a darker or lighter colour.</source>
+        <target>Cette couleur se distingue à peine du fond %themes% (contraste inférieur à 3:1). Choisissez une couleur plus foncée ou plus claire.</target>
         <note>key: color.low_contrast</note>
       </trans-unit>
       <trans-unit id="color.swatches" resname="color.swatches">
         <source>Suggested colours</source>
         <target>Couleurs proposées</target>
         <note>key: color.swatches</note>
+      </trans-unit>
+      <trans-unit id="slot.empty" resname="slot.empty">
+        <source>to fill in</source>
+        <target>à renseigner</target>
+        <note>key: slot.empty</note>
+      </trans-unit>
+      <trans-unit id="color.low_contrast_button" resname="color.low_contrast_button">
+        <source>The text of the buttons is hard to read on this colour (contrast below 4.5:1).</source>
+        <target>Le texte des boutons est difficile à lire sur cette couleur (contraste inférieur à 4,5:1).</target>
+        <note>key: color.low_contrast_button</note>
       </trans-unit>
     </body>
   </file>

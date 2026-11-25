@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import { TextField } from '@masilia-admin-kit/Field';
 import { messageFor } from '@masilia-admin-kit/http';
@@ -10,6 +10,7 @@ import { t } from './messages';
 import type { SiteDocument } from './types';
 
 interface SettingsPopoverProps {
+    id: string;
     doc: SiteDocument;
     problems: FieldProblem[];
     disabled: boolean;
@@ -21,7 +22,10 @@ interface SettingsPopoverProps {
  * The settings of the banner, in a window that leaves the preview free: each choice is in the preview as soon as it is made (it still
  * has to be saved and published, like a text). The colour is picked here; the name of the cookie and its duration are here too.
  */
-export function SettingsPopover({ doc, problems, disabled, onChange, onClose }: SettingsPopoverProps): React.ReactElement | null {
+export function SettingsPopover({ id, doc, problems, disabled, onChange, onClose }: SettingsPopoverProps): React.ReactElement | null {
+    const box = useRef<HTMLElement>(null);
+    // the window takes the focus when it opens: its first choice
+    useEffect(() => box.current?.querySelector<HTMLElement>('input:checked, input, button')?.focus(), []);
     const policy = doc.policy;
     if (policy === null) {
         return null;
@@ -30,6 +34,8 @@ export function SettingsPopover({ doc, problems, disabled, onChange, onClose }: 
 
     return (
         <aside
+            ref={box}
+            id={id}
             className="masilia-consent-settings"
             role="dialog"
             aria-label={t('settings.title')}

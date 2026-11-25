@@ -185,8 +185,10 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'color.pick': 'Pick a colour',
     'color.reset': 'Theme colour',
     'color.invalid': 'Write it as #RRGGBB, for instance #1A56DB.',
-    'color.low_contrast': 'Links and text buttons are hard to read on the %themes% background (contrast below 4.5:1). Pick a darker or lighter colour.',
+    'color.low_contrast': 'This colour hardly stands out from the %themes% background (contrast below 3:1). Pick a darker or lighter colour.',
     'color.swatches': 'Suggested colours',
+    'slot.empty': 'to fill in',
+    'color.low_contrast_button': 'The text of the buttons is hard to read on this colour (contrast below 4.5:1).',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

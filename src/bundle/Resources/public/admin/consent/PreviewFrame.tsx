@@ -50,6 +50,8 @@ body{background:#eef0f3;color:#1a1a1a;font:16px/1.5 system-ui,-apple-system,"Seg
 export function PreviewFrame({ head, mobile, title, onEdit, handle, children }: PreviewFrameProps): React.ReactElement {
     const frame = useRef<HTMLIFrameElement>(null);
     const [body, setBody] = useState<HTMLElement | null>(null);
+    /** The element that was asked for last: what takes the focus back when its editor closes */
+    const lastAsked = useRef<Element | null>(null);
     const onEditRef = useRef(onEdit);
     onEditRef.current = onEdit;
     const srcDoc = useMemo(() => `<!doctype html><html><head><meta charset="utf-8">${head}<style>${FRAME_CSS}</style></head><body></body></html>`, [head]);
@@ -57,7 +59,14 @@ export function PreviewFrame({ head, mobile, title, onEdit, handle, children }: 
     useEffect(() => {
         if (handle !== undefined) {
             handle.current = {
-                focusSlot: (key) => frame.current?.contentDocument?.querySelector<HTMLElement>(`[data-slot="${key}"]`)?.focus(),
+                focusSlot: (key) => {
+                    // the text that was clicked (its button, link or tab when it has none to focus), not the first one with this key
+                    const asked = lastAsked.current;
+                    const target = asked?.isConnected === true
+                        ? (asked.closest('[tabindex], button, a[href]') as HTMLElement | null)
+                        : frame.current?.contentDocument?.querySelector<HTMLElement>(`[data-slot="${key}"]`) ?? null;
+                    target?.focus();
+                },
             };
         }
     }, [handle]);
@@ -74,6 +83,7 @@ export function PreviewFrame({ head, mobile, title, onEdit, handle, children }: 
 
                 return false;
             }
+            lastAsked.current = found.element;
             const rect = found.element.getBoundingClientRect();
             onEditRef.current({ key: found.key, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height } });
 

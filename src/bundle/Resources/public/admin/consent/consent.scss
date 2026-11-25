@@ -204,6 +204,11 @@
 }
 
 .masilia-consent-slot-editor {
+    // drawn above the text it edits when there is no room under it
+    &.is-above {
+        transform: translateY(-100%);
+    }
+
     display: flex;
     flex-direction: column;
     gap: calculateRem(8px);

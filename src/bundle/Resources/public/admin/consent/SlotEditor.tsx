@@ -7,7 +7,7 @@ import { Button } from '@masilia-admin-kit/ids';
 import type { TextSlot } from '../../front/types/consent.types';
 import { TextAreaField } from './controls';
 import { t } from './messages';
-import { setSlot, slotValue } from './preview';
+import { setSlot, slotProblemPaths, slotValue } from './preview';
 import type { SiteDocument } from './types';
 
 /** The texts that run over several lines. */
@@ -18,9 +18,16 @@ export function slotLabel(slot: TextSlot): string {
     return slot.kind === 'text' ? t(`text.${slot.key}`) : t(slot.key === 'name' ? 'slot.category.name' : 'slot.category.description');
 }
 
-/** Where the validator reports a problem with a slot. */
-export function slotProblemPath(doc: SiteDocument, language: string, slot: TextSlot): string {
-    return slot.kind === 'text' ? `texts.${language}.${slot.key}` : `categories.${doc.categories.findIndex((c) => c.identifier === slot.id)}.texts`;
+/** What the validator says is wrong with a slot, if anything. */
+export function slotError(problems: FieldProblem[], doc: SiteDocument, language: string, slot: TextSlot): string | undefined {
+    for (const path of slotProblemPaths(doc, language, slot)) {
+        const message = messageFor(problems, path);
+        if (message !== undefined) {
+            return message;
+        }
+    }
+
+    return undefined;
 }
 
 interface SlotEditorProps {
@@ -32,6 +39,8 @@ interface SlotEditorProps {
     /** Where it sits in the preview */
     left: number;
     top: number;
+    /** There is no room under the text: the window is drawn above it, `top` being the top of the text */
+    above?: boolean;
     onChange: (doc: SiteDocument) => void;
     onClose: () => void;
 }
@@ -40,11 +49,11 @@ interface SlotEditorProps {
  * The window that edits one text of the preview, next to the text. What is typed is in the preview at once. The link to the policy
  * also asks for its address; the close button, which has no text to see, says it is read aloud.
  */
-export function SlotEditor({ slot, doc, language, problems, disabled, left, top, onChange, onClose }: SlotEditorProps): React.ReactElement {
+export function SlotEditor({ slot, doc, language, problems, disabled, left, top, above, onChange, onClose }: SlotEditorProps): React.ReactElement {
     const box = useRef<HTMLDivElement>(null);
     const key = slot.key;
     const multiline = slot.kind === 'category' ? slot.key === 'description' : MULTILINE.includes(slot.key);
-    const error = messageFor(problems, slotProblemPath(doc, language, slot));
+    const error = slotError(problems, doc, language, slot);
     const label = slotLabel(slot);
 
     useEffect(() => {
@@ -58,7 +67,7 @@ export function SlotEditor({ slot, doc, language, problems, disabled, left, top,
     return (
         <div
             ref={box}
-            className="masilia-consent-slot-editor"
+            className={`masilia-consent-slot-editor${above === true ? ' is-above' : ''}`}
             role="dialog"
             aria-label={label}
             style={{ left, top }}

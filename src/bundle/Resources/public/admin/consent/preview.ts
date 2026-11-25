@@ -1,5 +1,5 @@
 import type { Category, ConsentConfig, CookieInfo, TextSlot, Texts } from '../../front/types/consent.types';
-import { setBannerText, setCategoryText, TEXT_KEYS } from './doc';
+import { REQUIRED_TEXTS, setBannerText, setCategoryText, TEXT_KEYS } from './doc';
 import type { ByLanguage, SiteDocument } from './types';
 
 /**
@@ -44,6 +44,25 @@ export function parseSlotKey(key: string | undefined): TextSlot | null {
     }
 
     return null;
+}
+
+/**
+ * Where the server's validator reports a problem with a slot, most precise first (PolicyValidator): a text of the banner is
+ * `texts.<language>.<key>`; the name of a category is `categories.<i>.texts.<language>.name` when a publication needs it in a language,
+ * and `categories.<i>.texts` when it has no name at all. A description is never refused.
+ */
+export function slotProblemPaths(doc: SiteDocument, language: string, slot: TextSlot): string[] {
+    if (slot.kind === 'text') {
+        return [`texts.${language}.${slot.key}`];
+    }
+    const index = doc.categories.findIndex((c) => c.identifier === slot.id);
+
+    return slot.key === 'name' && index !== -1 ? [`categories.${index}.texts.${language}.name`, `categories.${index}.texts`] : [];
+}
+
+/** The texts a policy cannot be published without: an empty one is shown as wrong before the server says so. */
+export function isRequiredSlot(slot: TextSlot): boolean {
+    return slot.kind === 'text' ? (REQUIRED_TEXTS as readonly string[]).includes(slot.key) : slot.key === 'name';
 }
 
 /** What the document holds for a slot, in a language ('' when nothing is written). */

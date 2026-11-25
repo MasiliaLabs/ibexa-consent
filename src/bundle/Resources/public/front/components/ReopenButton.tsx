@@ -1,3 +1,5 @@
+import React from 'react';
+
 interface ReopenButtonProps {
     label: string;
     onClick: () => void;

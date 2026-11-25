@@ -7,6 +7,23 @@ export function parseHex(input: string): string | null {
     return match === null ? null : `#${match[1].toUpperCase()}`;
 }
 
+import { contrastRatio, readableOn } from '../../front/state/color';
+
+/** What is hard to see with an accent colour on a theme: the text of the buttons on the accent (WCAG AA for text: 4.5), and the accent itself against the background (3, for an element of the interface). */
+export interface AccentProblems {
+    /** The text of a button is hard to read on the accent */
+    button: boolean;
+    /** The accent hardly stands out from the background of these themes (their names) */
+    background: string[];
+}
+
+export function accentProblems(accent: string, theme: string): AccentProblems {
+    return {
+        button: contrastRatio(accent, readableOn(accent)) < 4.5,
+        background: backgroundsFor(theme).filter((background) => contrastRatio(accent, background.color) < 3).map((background) => background.name),
+    };
+}
+
 /** Colours to start from: a blue, a green, a red, a violet, an orange and a near black. */
 export const SWATCHES = ['#1A56DB', '#0E7C66', '#B00020', '#7C3AED', '#C2410C', '#111827'] as const;
 
