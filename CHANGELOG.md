@@ -11,3 +11,7 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 - A contract for packages that set cookies (`Masilia\Contracts\IbexaConsent\ConsentServiceProvider`), with Google Analytics 4, Google Tag Manager and YouTube provided.
 - Bundle configuration `masilia_ibexa_consent` (cookie name and lifetime of a new policy, log on or off, its retention and the truncation of the IP address).
 - A "Site" limitation for the policies `masilia_consent/view` and `masilia_consent/manage`: a role gives access to some sites of the registry only (chosen in the role editor).
+- Publication by snapshots: the working copy of a policy is edited freely and nothing changes on the site until it is published; a publication freezes the configuration visitors get (and the document, to take the changes back), raises the version and asks every visitor again. The admin shows "Unpublished changes", can discard them, refuses to publish when a language of the site lacks its texts, and opens a preview of the draft on each language of the site.
+- A public, cacheable endpoint `GET /masilia/consent/config` that gives the banner its configuration (the language of the siteaccess, an `ETag`), and `masilia:consent:publish <site>`.
+- The log keeps whether the visitor accepted all, rejected all or customized.
+

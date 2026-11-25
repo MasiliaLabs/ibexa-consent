@@ -107,6 +107,18 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'cat.required.tag': 'Always on',
     'svc.off': 'Off',
     'ck.untitled': 'Cookie',
+    'status.changes': 'Unpublished changes',
+    'action.discard': 'Discard changes',
+    'action.preview': 'Preview (%language%)',
+    'discard.title': 'Discard the changes',
+    'discard.body': 'The working copy goes back to what is published. The changes made since are lost.',
+    'flash.discarded': 'The changes were discarded.',
+    'publish.cannot': 'The policy cannot be published yet:',
+    'publish.nothing': 'Nothing changed since the last publication.',
+    'log.action': 'Choice',
+    'log.action.accept_all': 'Accepted all',
+    'log.action.reject_all': 'Rejected all',
+    'log.action.custom': 'Customized',
 };
 
 export const DOMAIN = 'masilia_ibexa_consent';

@@ -43,6 +43,13 @@ services:
     Masilia\IbexaConsent\Persistence\DoctrinePolicyWriter: ~
     Masilia\IbexaConsent\Persistence\PolicyWriter:
         alias: Masilia\IbexaConsent\Persistence\DoctrinePolicyWriter
+    Masilia\IbexaConsent\Persistence\DoctrineSnapshotStore: ~
+    Masilia\IbexaConsent\Persistence\CachingSnapshotStore:
+        arguments:
+            $inner: '@Masilia\IbexaConsent\Persistence\DoctrineSnapshotStore'
+            $cache: '@cache.app'
+    Masilia\IbexaConsent\Persistence\SnapshotStore:
+        alias: Masilia\IbexaConsent\Persistence\CachingSnapshotStore
     Masilia\IbexaConsent\Persistence\DoctrineLogStore: ~
     Masilia\IbexaConsent\Persistence\LogStore:
         alias: Masilia\IbexaConsent\Persistence\DoctrineLogStore
@@ -55,6 +62,9 @@ services:
     Masilia\Bundle\IbexaConsent\Twig\ConsentRuntime: ~
 
     Masilia\IbexaConsent\Policy\PolicyValidator: ~
+    Masilia\IbexaConsent\Policy\PolicyDocuments: ~
+    Masilia\IbexaConsent\Snapshot\SnapshotBuilder: ~
+    Masilia\IbexaConsent\Policy\PolicyPublisher: ~
     Masilia\IbexaConsent\Policy\PolicyEditor: ~
     Masilia\IbexaConsent\Policy\PolicyInitializer: ~
     Masilia\IbexaConsent\Policy\LogRecorder: ~

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Persistence;
 
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
+use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 
 /** Writes the policy of a site. Everything is done in one transaction: a half-saved policy is never visible. */
 interface PolicyWriter
@@ -27,9 +28,12 @@ interface PolicyWriter
     public function save(string $site, array $body): void;
 
     /**
-     * First publication keeps version 1; a later one raises the version, so every visitor is asked again.
+     * Publishes: the first publication is version 1, a later one raises the version (so every visitor is asked again), and the snapshot
+     * is stored in the same transaction, so what visitors get and the version of the policy never disagree.
+     *
+     * @param \Closure(int): SnapshotRecord $snapshot makes the snapshot of the version being published
      *
      * @throws \LogicException when the site has no policy
      */
-    public function publish(string $site): PolicyRecord;
+    public function publish(string $site, \Closure $snapshot): PolicyRecord;
 }

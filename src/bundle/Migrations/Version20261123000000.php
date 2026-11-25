@@ -12,7 +12,7 @@ final class Version20261123000000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create the masilia_consent_* tables (policy, category, service, cookie, translation, log) when they do not exist yet.';
+        return 'Create the masilia_consent_* tables (policy, category, service, cookie, translation, log, snapshot) when they do not exist yet.';
     }
 
     public function up(Schema $schema): void
@@ -85,9 +85,23 @@ final class Version20261123000000 extends AbstractMigration
                 siteaccess VARCHAR(100) NOT NULL,
                 version INT NOT NULL,
                 choices JSON NOT NULL,
+                action VARCHAR(12) NOT NULL DEFAULT 'custom',
                 ip VARCHAR(45) DEFAULT NULL,
                 created_at DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)',
                 INDEX masilia_consent_log_site (site_identifier, created_at),
+                PRIMARY KEY(id)
+            $tail
+            SQL);
+        // What was published: the document the editor wrote and the configuration the visitors get, frozen at each publication.
+        $this->addSql(<<<SQL
+            CREATE TABLE IF NOT EXISTS masilia_consent_snapshot (
+                id INT AUTO_INCREMENT NOT NULL,
+                site_identifier VARCHAR(190) NOT NULL,
+                version INT NOT NULL,
+                source_hash VARCHAR(64) NOT NULL,
+                payload JSON NOT NULL,
+                created_at DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)',
+                UNIQUE INDEX masilia_consent_snapshot_uniq (site_identifier, version),
                 PRIMARY KEY(id)
             $tail
             SQL);
@@ -95,7 +109,7 @@ final class Version20261123000000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        foreach (['log', 'translation', 'cookie', 'service', 'category', 'policy'] as $table) {
+        foreach (['snapshot', 'log', 'translation', 'cookie', 'service', 'category', 'policy'] as $table) {
             $this->addSql('DROP TABLE IF EXISTS masilia_consent_' . $table);
         }
     }

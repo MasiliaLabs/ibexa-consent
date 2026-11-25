@@ -17,7 +17,10 @@ class LogRecord
     #[ORM\Column(type: 'bigint')]
     public ?string $id = null;
 
-    /** @param array<string, bool> $choices category identifier => accepted */
+    /**
+     * @param array<string, bool> $choices category identifier => accepted
+     * @param string              $action  accept_all, reject_all or custom
+     */
     public function __construct(
         #[ORM\Column(name: 'site_identifier', length: 190)]
         public string $siteIdentifier,
@@ -27,6 +30,8 @@ class LogRecord
         public int $version,
         #[ORM\Column(type: 'json')]
         public array $choices,
+        #[ORM\Column(length: 12)]
+        public string $action = 'custom',
         #[ORM\Column(length: 45, nullable: true)]
         public ?string $ip = null,
         #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]

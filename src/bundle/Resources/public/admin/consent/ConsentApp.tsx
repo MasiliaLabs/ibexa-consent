@@ -39,6 +39,8 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const [failed, setFailed] = useState(false);
     const [busy, setBusy] = useState(false);
     const [confirming, setConfirming] = useState(false);
+    const [discarding, setDiscarding] = useState(false);
+    const [publishProblems, setPublishProblems] = useState<FieldProblem[]>([]);
 
     const show = useCallback((next: SiteDocument): void => {
         setSaved(next);
@@ -73,15 +75,17 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
         }
     }, [api, tab, siteId, saved?.exists]);
 
-    const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string): Promise<void> => {
+    const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string, publishing = false): Promise<void> => {
         setBusy(true);
         const result = await action();
         setBusy(false);
         if (result.ok) {
             show(result.data);
+            setPublishProblems([]);
             notify('success', flash);
         } else {
             setProblems(result.problems);
+            setPublishProblems(publishing ? result.problems : []);
             notify('error', result.message);
         }
     };
@@ -102,11 +106,20 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const siteName = doc?.site.name ?? sites.sites[0].name;
     const tabProps = doc === null ? null : { doc, language, problems, disabled: !canManage || busy, onChange: setDoc, onLanguage: setLanguage };
 
+    const published = doc?.published ?? null;
+    const changed = published?.hasChanges === true;
     const state = policy === null
         ? null
-        : policy.status === 'published'
-            ? <Tag type="success" size="small">{t('status.published', { version: policy.version })}</Tag>
-            : <Tag type="warning" size="small">{t('status.draft')}</Tag>;
+        : published === null
+            ? <Tag type="warning" size="small">{t('status.draft')}</Tag>
+            : (
+                <>
+                    <Tag type="success" size="small">{t('status.published', { version: published.version })}</Tag>
+                    {changed ? <Tag type="warning" size="small">{t('status.changes')}</Tag> : null}
+                </>
+            );
+    // Publishing asks nothing of a policy whose working copy is what is live already.
+    const nothingToPublish = published !== null && !changed;
 
     return (
         <TranslatorProvider value={{ trans: (id) => t(id) }}>
@@ -126,12 +139,20 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                                 {canManage && doc !== null && !doc.exists ? (
                                     <Button type="primary" size="small" disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>{t('policy.create')}</Button>
                                 ) : null}
+                                {doc !== null && doc.exists ? doc.previews.map((preview) => (
+                                    <a key={preview.language} className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href={preview.url} target="_blank" rel="noopener noreferrer">
+                                        {t('action.preview', { language: preview.language })}
+                                    </a>
+                                )) : null}
                                 {canManage && doc !== null && doc.exists ? (
                                     <>
+                                        {published !== null && changed ? (
+                                            <Button type="tertiary" size="small" disabled={busy} onClick={() => setDiscarding(true)}>{t('action.discard')}</Button>
+                                        ) : null}
                                         <Button type="secondary" size="small" disabled={busy || !dirty} onClick={() => doc !== null && void run(() => api.save(doc), t('flash.saved'))}>
                                             {busy ? t('action.saving') : t('action.save')}
                                         </Button>
-                                        <Button type="primary" size="small" disabled={busy || dirty} title={dirty ? t('publish.unsaved') : undefined} onClick={() => setConfirming(true)}>
+                                        <Button type="primary" size="small" disabled={busy || dirty || nothingToPublish} title={dirty ? t('publish.unsaved') : nothingToPublish ? t('publish.nothing') : undefined} onClick={() => setConfirming(true)}>
                                             {t('action.publish')}
                                         </Button>
                                     </>
@@ -140,6 +161,12 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                         )}
                     />
                     {doc !== null && !doc.exists ? <Notice role="status">{t('policy.none')}</Notice> : null}
+                    {publishProblems.length > 0 ? (
+                        <div className="ibexa-alert ibexa-alert--error" role="alert">
+                            <strong>{t('publish.cannot')}</strong>
+                            <ul>{publishProblems.map((problem) => <li key={`${problem.path}-${problem.message}`}><code>{problem.path}</code> {problem.message}</li>)}</ul>
+                        </div>
+                    ) : null}
                 </section>
                 {doc !== null && doc.exists && tabProps !== null ? (
                     <>
@@ -158,6 +185,19 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                         />
                     </>
                 ) : null}
+                {discarding ? (
+                    <ConfirmDialog
+                        title={t('discard.title')}
+                        confirmLabel={t('action.discard')}
+                        cancelLabel={t('action.cancel')}
+                        danger
+                        busy={busy}
+                        onCancel={() => setDiscarding(false)}
+                        onConfirm={() => { setDiscarding(false); void run(() => api.discard(siteId), t('flash.discarded')); }}
+                    >
+                        {t('discard.body')}
+                    </ConfirmDialog>
+                ) : null}
                 {confirming ? (
                     <ConfirmDialog
                         title={t('publish.title')}
@@ -165,7 +205,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                         cancelLabel={t('action.cancel')}
                         busy={busy}
                         onCancel={() => setConfirming(false)}
-                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published')); }}
+                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published'), true); }}
                     >
                         {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
                     </ConfirmDialog>

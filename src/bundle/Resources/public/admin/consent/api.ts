@@ -17,6 +17,7 @@ export function createApi(fetcher: Fetcher, failed: string, base: string) {
         init: (identifier: string) => request<SiteDocument>(fetcher, 'POST', `${site(identifier)}/init`, undefined, failed),
         save: (doc: SiteDocument) => request<SiteDocument>(fetcher, 'PUT', site(doc.site.identifier), toBody(doc), failed),
         publish: (identifier: string) => request<SiteDocument>(fetcher, 'POST', `${site(identifier)}/publish`, undefined, failed),
+        discard: (identifier: string) => request<SiteDocument>(fetcher, 'POST', `${site(identifier)}/discard`, undefined, failed),
         log: (identifier: string) => request<{ entries: LogEntry[] }>(fetcher, 'GET', `${site(identifier)}/log`, undefined, failed),
     };
 }

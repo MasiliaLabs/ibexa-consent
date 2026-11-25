@@ -5,8 +5,11 @@ import { buildCookie, isCurrent, parseCookie, readCookie, serializeCookie, withd
 
 /** The consent of the visitor: read from the cookie, saved to it, and what each choice does to the page. */
 export function useConsent(config) {
+    // An editor who previews the draft sees the banner as a new visitor does: nothing is read, stored, sent or reloaded.
+    const preview = config.preview === true;
     const stored = useRef(null);
     const [choices, setChoices] = useState(() => {
+        if (preview) return null;
         stored.current = parseCookie(readCookie(document.cookie, config.cookieName));
 
         return isCurrent(stored.current, config.version) ? stored.current.c : null;
@@ -15,6 +18,12 @@ export function useConsent(config) {
     const known = useRef(stored.current ? stored.current.c : {});
 
     const save = useCallback((next) => {
+        if (preview) {
+            setChoices(next);
+            setPanelOpen(false);
+
+            return;
+        }
         const lost = withdrawn(known.current, next);
         known.current = next;
         setChoices(next);
@@ -35,7 +44,7 @@ export function useConsent(config) {
             return;
         }
         activate(next);
-    }, [config]);
+    }, [config, preview]);
 
     const openPanel = useCallback(() => setPanelOpen(true), []);
     const closePanel = useCallback(() => setPanelOpen(false), []);

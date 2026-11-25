@@ -10,10 +10,11 @@ use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\IbexaConsent\Defaults\DefaultPolicy;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Language\SiteLanguages;
-use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
-use Masilia\IbexaConsent\Persistence\PolicyStore;
-use Masilia\IbexaConsent\Persistence\PolicyWriter;
+use Masilia\IbexaConsent\Policy\PolicyDocuments;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
+use Masilia\IbexaConsent\Tests\Support\Fixtures;
+use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
+use Masilia\IbexaConsent\Tests\Support\RecordingWriter;
 use PHPUnit\Framework\TestCase;
 
 final class SiteLanguagesTest extends TestCase
@@ -56,40 +57,12 @@ final class SiteLanguagesTest extends TestCase
 
     public function testTheEditorOffersTheLanguagesOfTheSiteOnly(): void
     {
-        $store = new class implements PolicyStore {
-            public function policy(string $site): ?PolicyRecord
-            {
-                return new PolicyRecord($site);
-            }
+        $store = Fixtures::store();
+        $store->translations['policy:mattcch_group']['ar'] = DefaultPolicy::policyTexts()['ar'];
+        $snapshots = new InMemorySnapshots();
+        $editor = new PolicyEditor($store, new PolicyDocuments($store), $snapshots, new RecordingWriter($store, $snapshots), new ConsentGate([]));
 
-            public function categories(string $site): array
-            {
-                return [];
-            }
-
-            public function services(string $site): array
-            {
-                return [];
-            }
-
-            public function allServices(string $site): array
-            {
-                return $this->services($site);
-            }
-
-            public function cookies(string $site): array
-            {
-                return [];
-            }
-
-            public function translations(string $kind, string $ownerId): array
-            {
-                return $kind === 'policy' ? DefaultPolicy::policyTexts() : [];
-            }
-        };
-        $editor = new PolicyEditor($store, $this->createStub(PolicyWriter::class), new ConsentGate([]));
-
-        $document = $editor->read($this->site(['mattcch' => ['eng-GB'], 'mattcch_fr' => ['fre-FR', 'eng-GB']]));
+        $document = $editor->read(Fixtures::mattcch());
 
         self::assertSame(['en', 'fr'], $document['languages']);
         self::assertSame(['en', 'fr', 'ar'], array_keys($document['texts']), 'the texts of other languages are kept, not lost');

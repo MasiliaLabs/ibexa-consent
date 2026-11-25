@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaConsent\Policy;
+
+use Masilia\Contracts\IbexaSites\Site;
+use Masilia\IbexaConsent\Language\SiteLanguages;
+use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
+use Masilia\IbexaConsent\Persistence\PolicyWriter;
+use Masilia\IbexaConsent\Persistence\SnapshotStore;
+use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
+use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
+
+/** Publishes the working copy of a policy (freezes it as a snapshot the visitors get) and takes back the changes made since. */
+final class PolicyPublisher
+{
+    public function __construct(
+        private readonly PolicyDocuments $documents,
+        private readonly PolicyValidator $validator,
+        private readonly SnapshotBuilder $builder,
+        private readonly PolicyWriter $writer,
+        private readonly SnapshotStore $snapshots,
+    ) {
+    }
+
+    /**
+     * @return list<array{path: string, message: string}> what stops the publication, empty once the policy is published
+     *
+     * @throws \LogicException when the site has no policy
+     */
+    public function publish(Site $site): array
+    {
+        $document = $this->documents->read($site) ?? throw new \LogicException('No policy: create it first.');
+        $problems = $this->validator->validateForPublish($document, SiteLanguages::of($site));
+        if ($problems !== []) {
+            return $problems;
+        }
+
+        $this->writer->publish($site->identifier, fn (int $version): SnapshotRecord => new SnapshotRecord(
+            $site->identifier,
+            $version,
+            DocumentFingerprint::of($document),
+            ['source' => $document, 'config' => $this->builder->build($document, $version)],
+        ));
+        $this->snapshots->forget($site->identifier);
+
+        return [];
+    }
+
+    /** Puts the working copy back as it was at the latest publication. False when there is none. */
+    public function discard(Site $site): bool
+    {
+        $snapshot = $this->snapshots->latest($site->identifier);
+        if ($snapshot === null) {
+            return false;
+        }
+        $this->writer->save($site->identifier, $snapshot->payload['source']);
+
+        return true;
+    }
+}

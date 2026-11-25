@@ -4,133 +4,88 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
-use Masilia\Contracts\IbexaSites\Site;
-use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
-use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
-use Masilia\IbexaConsent\Defaults\DefaultPolicy;
 use Masilia\IbexaConsent\Gate\ConsentGate;
-use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
-use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
-use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
-use Masilia\IbexaConsent\Persistence\PolicyStore;
+use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
+use Masilia\IbexaConsent\Policy\PolicyDocuments;
 use Masilia\IbexaConsent\Provider\Ga4Provider;
+use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
+use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
+use Masilia\IbexaConsent\Tests\Support\Fixtures;
+use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
 use Masilia\IbexaConsent\Text\TextPicker;
 use PHPUnit\Framework\TestCase;
 
 final class ConfigBuilderTest extends TestCase
 {
-    private function builder(string $status): ConfigBuilder
+    private function builder(bool $published = true): ConfigBuilder
     {
-        $site = new Site(
-            'mattcch_group', 'Mattcch', SiteStatus::Active, 2, 'mattcch',
-            [new SiteAccessDefinition('mattcch', ['eng-GB'], 'mattcch.org'), new SiteAccessDefinition('mattcch_fr', ['fre-FR', 'eng-GB'], 'mattcch.org', 'fr')],
-            sessionCookieDomain: 'mattcch.org',
-            adminSiteaccesses: [new SiteAccessDefinition('admin_mattcch', ['eng-GB'], 'admin.mattcch.org')],
-        );
         $registry = $this->createStub(SiteRegistry::class);
-        $registry->method('list')->willReturn([$site]);
+        $registry->method('list')->willReturn([Fixtures::mattcch()]);
+        $documents = new PolicyDocuments(Fixtures::store());
+        $snapshotBuilder = new SnapshotBuilder(new ConsentGate([new Ga4Provider()]));
 
-        $store = new class($status) implements PolicyStore {
-            public function __construct(private readonly string $status)
-            {
-            }
+        $snapshots = new InMemorySnapshots();
+        if ($published) {
+            $document = $documents->read(Fixtures::mattcch());
+            $snapshots->snapshot = new SnapshotRecord('mattcch_group', 3, DocumentFingerprint::of($document), ['source' => $document, 'config' => $snapshotBuilder->build($document, 3)]);
+        }
 
-            public function policy(string $site): ?PolicyRecord
-            {
-                return new PolicyRecord($site, 3, $this->status);
-            }
-
-            public function categories(string $site): array
-            {
-                $category = new CategoryRecord($site, 'analytics', false, false, 0);
-                $category->id = 7;
-
-                return [$category];
-            }
-
-            public function services(string $site): array
-            {
-                return [new ServiceRecord($site, 'ga4', 'analytics', ['id' => 'G-X']), new ServiceRecord($site, 'gone', 'analytics')];
-            }
-
-            public function allServices(string $site): array
-            {
-                return $this->services($site);
-            }
-
-            public function cookies(string $site): array
-            {
-                $cookie = new \Masilia\IbexaConsent\Persistence\Entity\CookieRecord($site, 'my_pref', 'analytics', 'Mattcch', '1 year');
-                $cookie->id = 4;
-
-                return [$cookie];
-            }
-
-            public function translations(string $kind, string $ownerId): array
-            {
-                return match ($kind) {
-                    'policy' => DefaultPolicy::policyTexts(),
-                    'cookie' => ['en' => ['description' => 'Remembers the layout']],
-                    default => DefaultPolicy::categoryTexts()['analytics'],
-                };
-            }
-        };
-
-        return new ConfigBuilder($registry, $store, new TextPicker(), new ConsentGate([new Ga4Provider()]));
+        return new ConfigBuilder($registry, $snapshots, $documents, $snapshotBuilder, new TextPicker());
     }
 
-    public function testTheFrenchSiteaccessGetsFrenchTexts(): void
+    public function testTheFrenchSiteaccessGetsFrenchTextsFromTheSnapshot(): void
     {
-        $config = $this->builder('published')->build('mattcch_fr');
+        $config = $this->builder()->build('mattcch_fr');
 
         self::assertNotNull($config);
         self::assertSame('fr', $config['language']);
         self::assertSame('Tout accepter', $config['texts']['accept']);
-        self::assertSame('Mesure d’audience', $config['categories'][0]['name']);
+        self::assertSame('Mesure d’audience', $config['categories'][1]['name']);
         self::assertSame(3, $config['version']);
         self::assertSame('mattcch.org', $config['cookieDomain']);
-        self::assertSame('Conserve l’état de la visite', $config['categories'][0]['cookies'][1]['purpose']);
-        self::assertSame('2 ans', $config['categories'][0]['cookies'][1]['expiry']);
-        self::assertSame('Google Analytics 4', $config['categories'][0]['cookies'][1]['provider']);
+        self::assertFalse($config['preview']);
     }
 
-    public function testAHandDeclaredCookieIsListedUnderItsCategory(): void
+    public function testTheCookiesOfACategoryComeWithTheirPurposeAndExpiryInTheLanguageOfTheSiteaccess(): void
     {
-        $config = $this->builder('published')->build('mattcch');
+        $cookies = $this->builder()->build('mattcch_fr')['categories'][1]['cookies'];
 
-        $category = $config['categories'][0];
-        self::assertSame(['name' => 'my_pref', 'provider' => 'Mattcch', 'purpose' => 'Remembers the layout', 'expiry' => '1 year'], $category['cookies'][4]);
+        self::assertSame(['_ga', '_ga_*', '_gid', '_gat*', 'my_pref'], array_column($cookies, 'name'));
+        self::assertSame(['name' => '_ga_*', 'provider' => 'Google Analytics 4', 'purpose' => 'Conserve l’état de la visite', 'expiry' => '2 ans'], $cookies[1]);
+        // declared by hand: the description has no French, the English is used; the lifetime is a plain text
+        self::assertSame(['name' => 'my_pref', 'provider' => 'Mattcch', 'purpose' => 'Remembers the layout', 'expiry' => '1 year'], $cookies[4]);
     }
 
-    public function testTheServicesAreTheKnownOnesWithTheirCookies(): void
+    public function testTheBrowserNeverGetsTheSettingsOfAService(): void
     {
-        $config = $this->builder('published')->build('mattcch');
+        $config = $this->builder()->build('mattcch');
 
-        self::assertSame([
-            ['id' => 'ga4', 'category' => 'analytics', 'cookies' => ['_ga', '_ga_*', '_gid', '_gat*']],
-            ['id' => 'cookie', 'category' => 'analytics', 'cookies' => ['my_pref']],
-        ], $config['services']);
+        self::assertSame('ga4', $config['services'][0]['id']);
+        self::assertArrayNotHasKey('settings', $config['services'][0]);
+        self::assertStringNotContainsString('G-ABC123', json_encode($config));
     }
 
-    public function testTheHeldServicesCarryTheirSettings(): void
+    public function testTheHeldServicesCarryTheirSettingsForTheServerOnly(): void
     {
-        self::assertSame(
-            [['service' => 'ga4', 'category' => 'analytics', 'settings' => ['id' => 'G-X']], ['service' => 'gone', 'category' => 'analytics', 'settings' => []]],
-            $this->builder('published')->services('mattcch'),
-        );
-        self::assertSame([], $this->builder('draft')->services('mattcch'));
-        self::assertSame([], $this->builder('published')->services('admin_mattcch'));
+        self::assertSame([['service' => 'ga4', 'category' => 'analytics', 'settings' => ['id' => 'G-ABC123']]], $this->builder()->services('mattcch'));
     }
 
-    public function testADraftShowsNothing(): void
+    public function testASiteNeverPublishedShowsNothingButItsDraftCanBePreviewed(): void
     {
-        self::assertNull($this->builder('draft')->build('mattcch'));
+        $builder = $this->builder(false);
+
+        self::assertNull($builder->build('mattcch'));
+        $draft = $builder->draft('mattcch');
+        self::assertNotNull($draft);
+        self::assertTrue($draft['preview']);
+        self::assertSame(1, $draft['version']);
     }
 
     public function testAnAdminSiteaccessShowsNothing(): void
     {
-        self::assertNull($this->builder('published')->build('admin_mattcch'));
+        self::assertNull($this->builder()->build('admin_mattcch'));
+        self::assertSame([], $this->builder()->services('admin_mattcch'));
     }
 }

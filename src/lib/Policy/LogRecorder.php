@@ -6,7 +6,7 @@ namespace Masilia\IbexaConsent\Policy;
 
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
 use Masilia\IbexaConsent\Persistence\LogStore;
-use Masilia\IbexaConsent\Persistence\PolicyStore;
+use Masilia\IbexaConsent\Persistence\SnapshotStore;
 use Masilia\IbexaConsent\Settings\Settings;
 
 /** The proof of a consent: what a visitor chose, for which version of the policy. Nothing else is kept; the address is truncated unless the project says otherwise. */
@@ -14,7 +14,7 @@ final class LogRecorder
 {
     public function __construct(
         private readonly LogStore $log,
-        private readonly PolicyStore $store,
+        private readonly SnapshotStore $snapshots,
         private readonly Settings $settings,
     ) {
     }
@@ -25,11 +25,13 @@ final class LogRecorder
         if (!$this->settings->logEnabled) {
             return false;
         }
-        $policy = $this->store->policy($site);
-        if ($policy === null || $policy->status !== 'published' || $policy->version !== $version) {
+        // What visitors choose is checked against what was published, not against the working copy.
+        $snapshot = $this->snapshots->latest($site);
+        if ($snapshot === null || $snapshot->version !== $version) {
             return false;
         }
-        $known = array_map(static fn ($c) => $c->identifier, $this->store->categories($site));
+        $categories = $snapshot->payload['config']['categories'];
+        $known = array_column($categories, 'id');
         $clean = [];
         foreach ($choices as $category => $value) {
             if (!in_array($category, $known, true) || !is_bool($value)) {
@@ -37,7 +39,11 @@ final class LogRecorder
             }
             $clean[$category] = $value;
         }
-        $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));
+        $optional = array_filter($categories, static fn (array $c): bool => $c['required'] !== true);
+        $accepted = array_filter($optional, static fn (array $c): bool => ($clean[$c['id']] ?? false) === true);
+        $action = $optional === [] || count($accepted) === count($optional) ? 'accept_all' : ($accepted === [] ? 'reject_all' : 'custom');
+
+        $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $action, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));
 
         return true;
     }
@@ -46,7 +52,7 @@ final class LogRecorder
     public function recent(string $site, int $limit = 100): array
     {
         return array_map(static fn (LogRecord $r): array => [
-            'date' => $r->createdAt->format(DATE_ATOM), 'siteaccess' => $r->siteaccess, 'version' => $r->version, 'choices' => $r->choices, 'ip' => $r->ip,
+            'date' => $r->createdAt->format(DATE_ATOM), 'siteaccess' => $r->siteaccess, 'version' => $r->version, 'choices' => $r->choices, 'action' => $r->action, 'ip' => $r->ip,
         ], $this->log->recent($site, $limit));
     }
 

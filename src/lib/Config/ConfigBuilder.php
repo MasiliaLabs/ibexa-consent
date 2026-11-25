@@ -4,143 +4,157 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Config;
 
+use Masilia\Contracts\IbexaSites\Site;
+use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\IbexaConsent\Defaults\DefaultPolicy;
-use Masilia\IbexaConsent\Gate\ConsentGate;
-use Masilia\IbexaConsent\Persistence\PolicyStore;
+use Masilia\IbexaConsent\Persistence\SnapshotStore;
+use Masilia\IbexaConsent\Policy\PolicyDocuments;
+use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
 use Masilia\IbexaConsent\Text\TextPicker;
 
 /**
- * The configuration the banner script reads, for the siteaccess being served: the policy of its site, texts already in its language,
- * the categories and the services (with the cookies to remove on withdrawal). Null when the site has no published policy.
+ * The configuration the banner reads, for the siteaccess being served: what was published for its site (the latest snapshot), with the
+ * texts in its language. The draft is the same thing made from the working copy, for the preview of an editor. Null when the site has
+ * nothing to show.
  */
 final class ConfigBuilder
 {
     public function __construct(
         private readonly SiteRegistry $sites,
-        private readonly PolicyStore $store,
+        private readonly SnapshotStore $snapshots,
+        private readonly PolicyDocuments $documents,
+        private readonly SnapshotBuilder $builder,
         private readonly TextPicker $picker,
-        private readonly ConsentGate $gate,
     ) {
-    }
-
-    /**
-     * The services the editor switched on for the site, with their settings: what the page holds back until the visitor agrees.
-     *
-     * @return list<array{service: string, category: string, settings: array<string, string>}>
-     */
-    public function services(string $siteaccess): array
-    {
-        foreach ($this->sites->list() as $site) {
-            if ($site->siteaccess($siteaccess) === null || $site->isAdmin($siteaccess)) {
-                continue;
-            }
-            $policy = $this->store->policy($site->identifier);
-            if ($policy === null || $policy->status !== 'published') {
-                return [];
-            }
-
-            return array_map(
-                static fn ($record): array => ['service' => $record->provider, 'category' => $record->categoryIdentifier, 'settings' => array_map('strval', $record->settings)],
-                $this->store->services($site->identifier),
-            );
-        }
-
-        return [];
     }
 
     /** @return array<string, mixed>|null */
     public function build(string $siteaccess): ?array
     {
+        return $this->configure($siteaccess, false);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function draft(string $siteaccess): ?array
+    {
+        return $this->configure($siteaccess, true);
+    }
+
+    /**
+     * The services switched on for the site, with their settings: what the page holds back until the visitor agrees. The settings are
+     * for the server only, they are not part of the configuration the browser gets.
+     *
+     * @return list<array{service: string, category: string, settings: array<string, string>}>
+     */
+    public function services(string $siteaccess, bool $draft = false): array
+    {
+        $found = $this->locate($siteaccess);
+        $config = $found === null ? null : $this->neutral($found[0], $draft);
+        if ($config === null) {
+            return [];
+        }
+
+        $held = [];
+        foreach ($config['services'] as $service) {
+            if ($service['id'] !== 'cookie') {
+                $held[] = ['service' => $service['id'], 'category' => $service['category'], 'settings' => $service['settings']];
+            }
+        }
+
+        return $held;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function configure(string $siteaccess, bool $draft): ?array
+    {
+        $found = $this->locate($siteaccess);
+        $config = $found === null ? null : $this->neutral($found[0], $draft);
+        if ($found === null || $config === null) {
+            return null;
+        }
+        [$site, $own] = $found;
+        $languages = $own->languages;
+        $banner = $this->picker->pick($config['texts'], $languages);
+
+        $categories = [];
+        foreach ($config['categories'] as $category) {
+            $text = $this->picker->pick($category['texts'], $languages)['texts'];
+            $categories[] = [
+                'id' => $category['id'],
+                'required' => $category['required'],
+                'default' => $category['default'],
+                'name' => $text['name'] ?? $category['id'],
+                'description' => $text['description'] ?? '',
+                'cookies' => array_map(fn (array $cookie): array => [
+                    'name' => $cookie['name'],
+                    'provider' => $cookie['provider'],
+                    'purpose' => $this->say($cookie['purpose'], $languages),
+                    'expiry' => $this->say($cookie['expiry'], $languages),
+                ], $category['cookies']),
+            ];
+        }
+
+        return [
+            'site' => $site->identifier,
+            'siteaccess' => $siteaccess,
+            'version' => $config['version'],
+            'cookieName' => $config['cookieName'],
+            'retentionDays' => $config['retentionDays'],
+            'cookieDomain' => $site->sessionCookieDomain,
+            'language' => $banner['language'],
+            'dir' => $banner['dir'],
+            'texts' => $banner['texts'] + (DefaultPolicy::policyTexts()[$banner['language']] ?? DefaultPolicy::policyTexts()['en']),
+            'style' => (object) $config['style'],
+            'categories' => $categories,
+            'services' => array_map(static fn (array $s): array => ['id' => $s['id'], 'category' => $s['category'], 'cookies' => $s['cookies']], $config['services']),
+            'preview' => $draft,
+        ];
+    }
+
+    /**
+     * The configuration of a site with its texts still by language: the published one (frozen in the latest snapshot) or the draft.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function neutral(Site $site, bool $draft): ?array
+    {
+        $snapshot = $this->snapshots->latest($site->identifier);
+        if (!$draft) {
+            return $snapshot?->payload['config'];
+        }
+        $document = $this->documents->read($site);
+
+        return $document === null ? null : $this->builder->build($document, ($snapshot->version ?? 0) + 1);
+    }
+
+    /** @return array{0: Site, 1: SiteAccessDefinition}|null the site and the front siteaccess served */
+    private function locate(string $siteaccess): ?array
+    {
         foreach ($this->sites->list() as $site) {
             $own = $site->siteaccess($siteaccess);
-            if ($own === null || $site->isAdmin($siteaccess)) {
-                continue;
+            if ($own !== null && !$site->isAdmin($siteaccess)) {
+                return [$site, $own];
             }
-            $policy = $this->store->policy($site->identifier);
-            if ($policy === null || $policy->status !== 'published') {
-                return null;
-            }
-
-            $languages = $own->languages;
-            $banner = $this->picker->pick($this->store->translations('policy', $site->identifier), $languages);
-
-            $known = [];
-            foreach ($this->gate->catalogue() as $service) {
-                $known[$service->identifier] = $service;
-            }
-            $services = [];
-            /** @var array<string, list<array{name: string, provider: string, purpose: string, expiry: string}>> $listed */
-            $listed = [];
-            foreach ($this->store->services($site->identifier) as $record) {
-                if (!isset($known[$record->provider])) {
-                    continue;
-                }
-                $definition = $known[$record->provider];
-                $services[] = ['id' => $record->provider, 'category' => $record->categoryIdentifier, 'cookies' => $definition->cookies];
-                foreach ($definition->cookies as $pattern) {
-                    $detail = $definition->details[$pattern] ?? null;
-                    $listed[$record->categoryIdentifier][] = [
-                        'name' => $pattern,
-                        'provider' => $definition->label,
-                        'purpose' => $detail === null ? '' : $this->say($detail->purpose, $languages),
-                        'expiry' => $detail === null ? '' : $this->say($detail->expiry, $languages),
-                    ];
-                }
-            }
-            // A cookie the editor declares by hand is listed, and removed on withdrawal, like the ones of a service.
-            foreach ($this->store->cookies($site->identifier) as $cookie) {
-                $services[] = ['id' => 'cookie', 'category' => $cookie->categoryIdentifier, 'cookies' => [$cookie->pattern]];
-                $texts = $this->picker->pick($this->store->translations('cookie', (string) $cookie->id), $languages)['texts'];
-                $listed[$cookie->categoryIdentifier][] = [
-                    'name' => $cookie->pattern,
-                    'provider' => $cookie->provider ?? '',
-                    'purpose' => $texts['description'] ?? '',
-                    'expiry' => $cookie->lifetime ?? '',
-                ];
-            }
-
-            $categories = [];
-            foreach ($this->store->categories($site->identifier) as $category) {
-                $text = $this->picker->pick($this->store->translations('category', (string) $category->id), $languages)['texts'];
-                $categories[] = [
-                    'id' => $category->identifier,
-                    'required' => $category->required,
-                    'default' => $category->required || $category->defaultEnabled,
-                    'name' => $text['name'] ?? $category->identifier,
-                    'description' => $text['description'] ?? '',
-                    'cookies' => $listed[$category->identifier] ?? [],
-                ];
-            }
-
-            return [
-                'site' => $site->identifier,
-                'siteaccess' => $siteaccess,
-                'version' => $policy->version,
-                'cookieName' => $policy->cookieName,
-                'retentionDays' => $policy->retentionDays,
-                'cookieDomain' => $site->sessionCookieDomain,
-                'language' => $banner['language'],
-                'dir' => $banner['dir'],
-                'texts' => $banner['texts'] + (DefaultPolicy::policyTexts()[$banner['language']] ?? DefaultPolicy::policyTexts()['en']),
-                'style' => (object) $policy->style,
-                'categories' => $categories,
-                'services' => $services,
-            ];
         }
 
         return null;
     }
 
     /**
-     * One text of a map by language, in the language of the siteaccess (then the ones it falls back to), else the first there is.
+     * A text kept by language (or already one text), in the language of the siteaccess, then the ones it falls back to.
      *
-     * @param array<string, string> $byLanguage
-     * @param list<string>          $siteaccessLanguages
+     * @param list<string> $siteaccessLanguages
      */
-    private function say(array $byLanguage, array $siteaccessLanguages): string
+    private function say(mixed $value, array $siteaccessLanguages): string
     {
-        $wrapped = array_map(static fn (string $text): array => ['t' => $text], $byLanguage);
+        if (is_string($value)) {
+            return $value;
+        }
+        if (!is_array($value) || $value === []) {
+            return '';
+        }
+        $wrapped = array_map(static fn (string $text): array => ['t' => $text], $value);
 
         return $this->picker->pick($wrapped, $siteaccessLanguages)['texts']['t'] ?? '';
     }

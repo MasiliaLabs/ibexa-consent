@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Twig;
 
+use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -23,14 +25,18 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         private readonly RequestStack $requests,
         private readonly Environment $twig,
         private readonly UrlGeneratorInterface $urls,
+        private readonly AuthorizationCheckerInterface $authorization,
     ) {
     }
 
     /** The configuration as JSON, the banner and the panel; nothing when the site has no published policy. */
     public function consent(): string
     {
-        $siteaccess = $this->requests->getCurrentRequest()?->attributes->get('siteaccess');
-        $config = $siteaccess instanceof SiteAccess ? $this->config->build($siteaccess->name) : null;
+        $request = $this->requests->getCurrentRequest();
+        $siteaccess = $request?->attributes->get('siteaccess');
+        // An editor who opens the site with ?masilia-consent-preview sees the draft (nothing is stored, nothing is logged).
+        $preview = $request?->query->has('masilia-consent-preview') === true && $this->authorization->isGranted(new Attribute('masilia_consent', 'view'));
+        $config = $siteaccess instanceof SiteAccess ? ($preview ? $this->config->draft($siteaccess->name) : $this->config->build($siteaccess->name)) : null;
         if ($config === null) {
             return '';
         }
@@ -39,7 +45,7 @@ final class ConsentRuntime implements RuntimeExtensionInterface
 
         // The services the editor switched on are held back here, inert, until the visitor accepts their category.
         $held = '';
-        foreach ($this->config->services($siteaccess->name) as $service) {
+        foreach ($this->config->services($siteaccess->name, $preview) as $service) {
             try {
                 $held .= $this->gate->script($service['service'], $service['settings'], $service['category']);
             } catch (\InvalidArgumentException) {

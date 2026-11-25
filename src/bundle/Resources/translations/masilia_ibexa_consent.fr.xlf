@@ -527,6 +527,66 @@
         <target>Cookie</target>
         <note>key: ck.untitled</note>
       </trans-unit>
+      <trans-unit id="status.changes" resname="status.changes">
+        <source>Unpublished changes</source>
+        <target>Modifications non publiées</target>
+        <note>key: status.changes</note>
+      </trans-unit>
+      <trans-unit id="action.discard" resname="action.discard">
+        <source>Discard changes</source>
+        <target>Annuler les modifications</target>
+        <note>key: action.discard</note>
+      </trans-unit>
+      <trans-unit id="action.preview" resname="action.preview">
+        <source>Preview (%language%)</source>
+        <target>Aperçu (%language%)</target>
+        <note>key: action.preview</note>
+      </trans-unit>
+      <trans-unit id="discard.title" resname="discard.title">
+        <source>Discard the changes</source>
+        <target>Annuler les modifications</target>
+        <note>key: discard.title</note>
+      </trans-unit>
+      <trans-unit id="discard.body" resname="discard.body">
+        <source>The working copy goes back to what is published. The changes made since are lost.</source>
+        <target>La copie de travail revient à ce qui est publié. Les modifications faites depuis sont perdues.</target>
+        <note>key: discard.body</note>
+      </trans-unit>
+      <trans-unit id="flash.discarded" resname="flash.discarded">
+        <source>The changes were discarded.</source>
+        <target>Les modifications ont été annulées.</target>
+        <note>key: flash.discarded</note>
+      </trans-unit>
+      <trans-unit id="publish.cannot" resname="publish.cannot">
+        <source>The policy cannot be published yet:</source>
+        <target>La politique ne peut pas encore être publiée :</target>
+        <note>key: publish.cannot</note>
+      </trans-unit>
+      <trans-unit id="publish.nothing" resname="publish.nothing">
+        <source>Nothing changed since the last publication.</source>
+        <target>Rien n’a changé depuis la dernière publication.</target>
+        <note>key: publish.nothing</note>
+      </trans-unit>
+      <trans-unit id="log.action" resname="log.action">
+        <source>Choice</source>
+        <target>Choix</target>
+        <note>key: log.action</note>
+      </trans-unit>
+      <trans-unit id="log.action.accept_all" resname="log.action.accept_all">
+        <source>Accepted all</source>
+        <target>Tout accepté</target>
+        <note>key: log.action.accept_all</note>
+      </trans-unit>
+      <trans-unit id="log.action.reject_all" resname="log.action.reject_all">
+        <source>Rejected all</source>
+        <target>Tout refusé</target>
+        <note>key: log.action.reject_all</note>
+      </trans-unit>
+      <trans-unit id="log.action.custom" resname="log.action.custom">
+        <source>Customized</source>
+        <target>Personnalisé</target>
+        <note>key: log.action.custom</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

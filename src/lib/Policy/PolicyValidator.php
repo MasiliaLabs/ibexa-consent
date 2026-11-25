@@ -134,4 +134,39 @@ final class PolicyValidator
 
         return $problems;
     }
+
+    /**
+     * What a publication asks on top of what a save asks: every language of the site has the texts a visitor reads (the four required
+     * ones and the name of each category), because a visitor who speaks it would otherwise get another language.
+     *
+     * @param array<string, mixed> $document  as read by PolicyDocuments
+     * @param list<string>         $languages the languages of the site (ISO)
+     *
+     * @return list<array{path: string, message: string}>
+     */
+    public function validateForPublish(array $document, array $languages): array
+    {
+        $problems = $this->validate($document);
+        $texts = is_array($document['texts'] ?? null) ? $document['texts'] : [];
+        foreach ($languages as $language) {
+            foreach (self::REQUIRED_TEXTS as $key) {
+                if (!is_string($texts[$language][$key] ?? null) || trim($texts[$language][$key]) === '') {
+                    $problems[] = ['path' => "texts.$language.$key", 'message' => 'Needed to publish: the site has this language.'];
+                }
+            }
+            foreach (is_array($document['categories'] ?? null) ? $document['categories'] : [] as $i => $category) {
+                if (!is_string($category['texts'][$language]['name'] ?? null) || trim($category['texts'][$language]['name']) === '') {
+                    $problems[] = ['path' => "categories.$i.texts.$language.name", 'message' => 'Needed to publish: the site has this language.'];
+                }
+            }
+        }
+
+        // A field is listed once: the problem that stops a save is also one that stops a publication.
+        $unique = [];
+        foreach ($problems as $problem) {
+            $unique[$problem['path']] ??= $problem;
+        }
+
+        return array_values($unique);
+    }
 }

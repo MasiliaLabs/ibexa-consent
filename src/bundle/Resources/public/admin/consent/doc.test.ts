@@ -9,6 +9,8 @@ function doc(): SiteDocument {
         site: { identifier: 'mattcch_group', name: 'Mattcch' },
         languages: ['en', 'fr'],
         exists: true,
+        published: null,
+        previews: [],
         policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card', theme: 'light', accent: '' } },
         texts: { en: { title: 'T' } },
         categories: [

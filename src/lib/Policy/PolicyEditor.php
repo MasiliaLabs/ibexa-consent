@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Policy;
 
 use Masilia\Contracts\IbexaSites\Site;
+use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\IbexaConsent\Gate\ConsentGate;
+use Masilia\IbexaConsent\Language\LanguageCodes;
 use Masilia\IbexaConsent\Language\SiteLanguages;
-use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
-use Masilia\IbexaConsent\Persistence\Entity\CookieRecord;
-use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
-use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
 use Masilia\IbexaConsent\Persistence\PolicyStore;
 use Masilia\IbexaConsent\Persistence\PolicyWriter;
+use Masilia\IbexaConsent\Persistence\SnapshotStore;
+use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 
-/** The policy of a site as one document for the admin page: read from the store, written back through the writer. */
+/** The policy of a site as one document for the admin page: read from the working copy, written back through the writer. */
 final class PolicyEditor
 {
     public function __construct(
         private readonly PolicyStore $store,
+        private readonly PolicyDocuments $documents,
+        private readonly SnapshotStore $snapshots,
         private readonly PolicyWriter $writer,
         private readonly ConsentGate $gate,
     ) {
@@ -27,28 +29,30 @@ final class PolicyEditor
     /** @return array<string, mixed> */
     public function read(Site $site): array
     {
-        $policy = $this->store->policy($site->identifier);
-        $texts = $policy === null ? [] : $this->store->translations('policy', $site->identifier);
+        $document = $this->documents->read($site);
+        $record = $this->store->policy($site->identifier);
+        $snapshot = $this->snapshots->latest($site->identifier);
 
         return [
             'site' => ['identifier' => $site->identifier, 'name' => $site->name],
             'languages' => SiteLanguages::of($site),
-            'exists' => $policy !== null,
-            'policy' => $policy === null ? null : $this->policy($policy),
-            'texts' => $texts,
-            'categories' => array_map(fn (CategoryRecord $c): array => [
-                'identifier' => $c->identifier,
-                'required' => $c->required,
-                'defaultEnabled' => $c->defaultEnabled,
-                'texts' => $this->store->translations('category', (string) $c->id),
-            ], $policy === null ? [] : $this->store->categories($site->identifier)),
-            'services' => array_map(static fn (ServiceRecord $s): array => [
-                'provider' => $s->provider, 'category' => $s->categoryIdentifier, 'settings' => $s->settings, 'enabled' => $s->enabled,
-            ], $policy === null ? [] : $this->store->allServices($site->identifier)),
-            'cookies' => array_map(fn (CookieRecord $c): array => [
-                'pattern' => $c->pattern, 'category' => $c->categoryIdentifier, 'provider' => $c->provider, 'lifetime' => $c->lifetime,
-                'texts' => $this->store->translations('cookie', (string) $c->id),
-            ], $policy === null ? [] : $this->store->cookies($site->identifier)),
+            'exists' => $document !== null,
+            'policy' => $document === null || $record === null ? null : $document['policy'] + ['version' => $record->version, 'status' => $record->status],
+            // What is live: the version, when, and whether the working copy has moved since (what "Publish" would change).
+            'published' => $document === null || $snapshot === null ? null : [
+                'version' => $snapshot->version,
+                'at' => $snapshot->createdAt->format(DATE_ATOM),
+                'hasChanges' => DocumentFingerprint::of($document) !== $snapshot->sourceHash,
+            ],
+            // Where an editor sees the draft on the site: the front of each language, with the preview flag.
+            'previews' => array_map(static fn (SiteAccessDefinition $s): array => [
+                'language' => LanguageCodes::toIso($s->languages[0] ?? 'eng-GB'),
+                'url' => 'https://' . $s->host . '/' . ($s->uriPrefix ?? '') . '?masilia-consent-preview',
+            ], $site->siteaccesses),
+            'texts' => $document['texts'] ?? [],
+            'categories' => $document['categories'] ?? [],
+            'services' => $document['services'] ?? [],
+            'cookies' => $document['cookies'] ?? [],
             'catalogue' => array_map(static fn ($d): array => [
                 'identifier' => $d->identifier, 'label' => $d->label, 'category' => $d->category, 'cookies' => $d->cookies, 'requiredSettings' => $d->requiredSettings,
             ], $this->gate->catalogue()),
@@ -63,22 +67,5 @@ final class PolicyEditor
     public function save(Site $site, array $body): void
     {
         $this->writer->save($site->identifier, $body);
-    }
-
-    public function publish(Site $site): PolicyRecord
-    {
-        return $this->writer->publish($site->identifier);
-    }
-
-    /** @return array<string, mixed> */
-    private function policy(PolicyRecord $policy): array
-    {
-        return [
-            'version' => $policy->version,
-            'status' => $policy->status,
-            'retentionDays' => $policy->retentionDays,
-            'cookieName' => $policy->cookieName,
-            'style' => $policy->style + ['position' => 'bottom', 'layout' => 'card', 'theme' => 'light', 'accent' => ''],
-        ];
     }
 }

@@ -72,15 +72,19 @@ final class DoctrinePolicyWriter implements PolicyWriter
         });
     }
 
-    public function publish(string $site): PolicyRecord
+    public function publish(string $site, \Closure $snapshot): PolicyRecord
     {
         $policy = $this->em->find(PolicyRecord::class, $site) ?? throw new \LogicException('No policy: create it first.');
-        if ($policy->status === 'published') {
-            ++$policy->version;
-        }
-        $policy->status = 'published';
-        $policy->updatedAt = new \DateTimeImmutable();
-        $this->em->flush();
+
+        $this->em->wrapInTransaction(function () use ($policy, $snapshot): void {
+            if ($policy->status === 'published') {
+                ++$policy->version;
+            }
+            $policy->status = 'published';
+            $policy->updatedAt = new \DateTimeImmutable();
+            $this->em->persist($snapshot($policy->version));
+            $this->em->flush();
+        });
 
         return $policy;
     }

@@ -14,6 +14,7 @@ use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\LogRecorder;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
+use Masilia\IbexaConsent\Policy\PolicyPublisher;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,6 +36,7 @@ final class ConsentApiController extends Controller
         private readonly PolicyEditor $editor,
         private readonly PolicyValidator $validator,
         private readonly PolicyInitializer $initializer,
+        private readonly PolicyPublisher $publisher,
         private readonly LogRecorder $log,
     ) {
     }
@@ -98,7 +100,22 @@ final class ConsentApiController extends Controller
         if (!$this->editor->read($site)['exists']) {
             return $this->error('no_policy', 'This site has no policy yet: create it first.', Response::HTTP_CONFLICT);
         }
-        $this->editor->publish($site);
+        $problems = $this->publisher->publish($site);
+        if ($problems !== []) {
+            return $this->error('cannot_publish', 'The policy is not ready to be published.', Response::HTTP_UNPROCESSABLE_ENTITY, $problems);
+        }
+
+        return new JsonResponse($this->editor->read($site));
+    }
+
+    /** Takes back the changes made since the latest publication: the working copy becomes what is live. */
+    #[Route('/sites/{site}/discard', name: self::ROUTE_PREFIX . 'discard', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
+    public function discard(#[MapSite(function: 'manage')] Site $site): JsonResponse
+    {
+        $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
+        if (!$this->publisher->discard($site)) {
+            return $this->error('never_published', 'There is nothing published to go back to.', Response::HTTP_CONFLICT);
+        }
 
         return new JsonResponse($this->editor->read($site));
     }

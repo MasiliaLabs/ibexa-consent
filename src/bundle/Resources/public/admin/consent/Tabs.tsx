@@ -360,6 +360,7 @@ export function LogTab({ entries }: { entries: LogEntry[] | null }): React.React
         { key: 'date', header: t('log.date'), render: (entry) => new Date(entry.date).toLocaleString() },
         { key: 'siteaccess', header: t('log.siteaccess'), render: (entry) => entry.siteaccess },
         { key: 'version', header: t('log.version'), render: (entry) => entry.version },
+        { key: 'action', header: t('log.action'), render: (entry) => t(`log.action.${entry.action}`) },
         {
             key: 'choices',
             header: t('log.choices'),

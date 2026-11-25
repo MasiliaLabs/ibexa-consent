@@ -45,6 +45,9 @@ export interface SiteDocument {
     languages: string[];
     exists: boolean;
     policy: PolicyDto | null;
+    /** What is live: its version, when, and whether the working copy has changed since */
+    published: { version: number; at: string; hasChanges: boolean } | null;
+    previews: { language: string; url: string }[];
     texts: ByLanguage;
     categories: CategoryDto[];
     services: ServiceDto[];
@@ -68,5 +71,6 @@ export interface LogEntry {
     siteaccess: string;
     version: number;
     choices: Record<string, boolean>;
+    action: string;
     ip: string | null;
 }
