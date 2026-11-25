@@ -2,7 +2,18 @@
 
 Cookie consent for the front sites of Ibexa 5. One policy per site of the `masilia/ibexa-sites` registry, texts in the language of the siteaccess, scripts of other packages held back until the visitor accepts their category, a banner and a preferences panel (React) that a theme can restyle.
 
-An editor manages only the sites of the admin siteaccess he works in (`/consent` page of the admin, role policy `masilia_consent`).
+**Admin → Cookies** lists the policies of the sites the user may see, with where each site is served, its languages and where the policy
+stands (no policy, draft, published, changes not published). A line opens the editor of that site (`/consent/<site>`), and a site without a
+policy gets one from the list.
+
+## Permissions
+
+The roles of the user decide, from whichever admin siteaccess he works in: the policy `masilia_consent` with the function `view` (see the
+list and open a policy, read only) or `manage` (change, publish, import). Both take the limitation **Site**, which names the sites of the
+registry a role reaches. **A role without that limitation reaches every site**: to keep an editor to his own site, give him the limitation.
+A site the roles do not allow is not in the list, and its editor answers 403.
+
+A site without a front siteaccess is served nowhere, so nothing of its policy is shown to visitors: the list and the editor say so.
 
 ## Install
 

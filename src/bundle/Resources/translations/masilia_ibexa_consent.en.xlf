@@ -37,16 +37,6 @@
         <target>The request failed.</target>
         <note>key: ui.failed</note>
       </trans-unit>
-      <trans-unit id="ui.no_sites" resname="ui.no_sites">
-        <source>You manage no site from this admin.</source>
-        <target>You manage no site from this admin.</target>
-        <note>key: ui.no_sites</note>
-      </trans-unit>
-      <trans-unit id="site.label" resname="site.label">
-        <source>Site</source>
-        <target>Site</target>
-        <note>key: site.label</note>
-      </trans-unit>
       <trans-unit id="policy.none" resname="policy.none">
         <source>This site has no cookie policy yet.</source>
         <target>This site has no cookie policy yet.</target>
@@ -936,6 +926,136 @@
         <source>The text of the buttons is hard to read on this colour (contrast below 4.5:1).</source>
         <target>The text of the buttons is hard to read on this colour (contrast below 4.5:1).</target>
         <note>key: color.low_contrast_button</note>
+      </trans-unit>
+      <trans-unit id="list.title" resname="list.title">
+        <source>Cookie policies</source>
+        <target>Cookie policies</target>
+        <note>key: list.title</note>
+      </trans-unit>
+      <trans-unit id="list.search" resname="list.search">
+        <source>Search a site or an address…</source>
+        <target>Search a site or an address…</target>
+        <note>key: list.search</note>
+      </trans-unit>
+      <trans-unit id="list.search.clear" resname="list.search.clear">
+        <source>Clear the search</source>
+        <target>Clear the search</target>
+        <note>key: list.search.clear</note>
+      </trans-unit>
+      <trans-unit id="list.filter.all" resname="list.filter.all">
+        <source>All</source>
+        <target>All</target>
+        <note>key: list.filter.all</note>
+      </trans-unit>
+      <trans-unit id="list.empty" resname="list.empty">
+        <source>No site is visible with your role.</source>
+        <target>No site is visible with your role.</target>
+        <note>key: list.empty</note>
+      </trans-unit>
+      <trans-unit id="list.none_found" resname="list.none_found">
+        <source>No site matches.</source>
+        <target>No site matches.</target>
+        <note>key: list.none_found</note>
+      </trans-unit>
+      <trans-unit id="column.site" resname="column.site">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: column.site</note>
+      </trans-unit>
+      <trans-unit id="column.fronts" resname="column.fronts">
+        <source>Front</source>
+        <target>Front</target>
+        <note>key: column.fronts</note>
+      </trans-unit>
+      <trans-unit id="column.languages" resname="column.languages">
+        <source>Languages</source>
+        <target>Languages</target>
+        <note>key: column.languages</note>
+      </trans-unit>
+      <trans-unit id="column.policy" resname="column.policy">
+        <source>Policy</source>
+        <target>Policy</target>
+        <note>key: column.policy</note>
+      </trans-unit>
+      <trans-unit id="column.services" resname="column.services">
+        <source>Services</source>
+        <target>Services</target>
+        <note>key: column.services</note>
+      </trans-unit>
+      <trans-unit id="column.published" resname="column.published">
+        <source>Published</source>
+        <target>Published</target>
+        <note>key: column.published</note>
+      </trans-unit>
+      <trans-unit id="column.actions" resname="column.actions">
+        <source>Actions</source>
+        <target>Actions</target>
+        <note>key: column.actions</note>
+      </trans-unit>
+      <trans-unit id="rowstatus.none" resname="rowstatus.none">
+        <source>No policy</source>
+        <target>No policy</target>
+        <note>key: rowstatus.none</note>
+      </trans-unit>
+      <trans-unit id="rowstatus.draft" resname="rowstatus.draft">
+        <source>Draft</source>
+        <target>Draft</target>
+        <note>key: rowstatus.draft</note>
+      </trans-unit>
+      <trans-unit id="rowstatus.published" resname="rowstatus.published">
+        <source>Published</source>
+        <target>Published</target>
+        <note>key: rowstatus.published</note>
+      </trans-unit>
+      <trans-unit id="rowstatus.changes" resname="rowstatus.changes">
+        <source>Unpublished changes</source>
+        <target>Unpublished changes</target>
+        <note>key: rowstatus.changes</note>
+      </trans-unit>
+      <trans-unit id="row.no_front" resname="row.no_front">
+        <source>No front siteaccess</source>
+        <target>No front siteaccess</target>
+        <note>key: row.no_front</note>
+      </trans-unit>
+      <trans-unit id="row.no_front.tip" resname="row.no_front.tip">
+        <source>This site has no front siteaccess: nothing of its policy is shown to visitors.</source>
+        <target>This site has no front siteaccess: nothing of its policy is shown to visitors.</target>
+        <note>key: row.no_front.tip</note>
+      </trans-unit>
+      <trans-unit id="row.site_inactive" resname="row.site_inactive">
+        <source>Site not active</source>
+        <target>Site not active</target>
+        <note>key: row.site_inactive</note>
+      </trans-unit>
+      <trans-unit id="row.open_front" resname="row.open_front">
+        <source>Open the site</source>
+        <target>Open the site</target>
+        <note>key: row.open_front</note>
+      </trans-unit>
+      <trans-unit id="action.view" resname="action.view">
+        <source>View</source>
+        <target>View</target>
+        <note>key: action.view</note>
+      </trans-unit>
+      <trans-unit id="action.create_policy" resname="action.create_policy">
+        <source>Create the policy</source>
+        <target>Create the policy</target>
+        <note>key: action.create_policy</note>
+      </trans-unit>
+      <trans-unit id="back.list" resname="back.list">
+        <source>Cookie policies</source>
+        <target>Cookie policies</target>
+        <note>key: back.list</note>
+      </trans-unit>
+      <trans-unit id="nofront.notice" resname="nofront.notice">
+        <source>This site has no front siteaccess: nothing of this policy is shown to visitors until one is added.</source>
+        <target>This site has no front siteaccess: nothing of this policy is shown to visitors until one is added.</target>
+        <note>key: nofront.notice</note>
+      </trans-unit>
+      <trans-unit id="action.edit" resname="action.edit">
+        <source>Edit</source>
+        <target>Edit</target>
+        <note>key: action.edit</note>
       </trans-unit>
     </body>
   </file>

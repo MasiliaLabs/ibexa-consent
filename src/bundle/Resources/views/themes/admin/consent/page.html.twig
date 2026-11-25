@@ -9,10 +9,18 @@
 {% endblock %}
 
 {% block breadcrumbs %}
-    {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
-        { value: 'breadcrumb.admin'|trans },
-        { value: 'ui.title'|trans }
-    ]} %}
+    {% if view == 'edit' %}
+        {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
+            { value: 'breadcrumb.admin'|trans },
+            { url: path('masilia.ibexa_consent.page'), value: 'ui.title'|trans },
+            { value: site.name }
+        ]} %}
+    {% else %}
+        {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
+            { value: 'breadcrumb.admin'|trans },
+            { value: 'ui.title'|trans }
+        ]} %}
+    {% endif %}
 {% endblock %}
 
 {% block title %}{{ 'ui.title'|trans }}{% endblock %}
@@ -22,9 +30,15 @@
 {% endblock %}
 
 {% block content %}
-    {# The stylesheet of the banner as a visitor gets it: the preview is drawn in a frame that loads it (empty when the banner is not built). #}
+    {# The stylesheet of the banner as a visitor gets it: the preview is drawn in a frame that loads it (empty when the banner is not built, and on the list). #}
     <template id="masilia-consent-preview-head">{{ previewHead|raw }}</template>
-    <div id="masilia-consent-root" data-api="{{ path('masilia.ibexa_consent.api.sites') }}"></div>
+    <div
+        id="masilia-consent-root"
+        data-view="{{ view }}"
+        data-api="{{ path('masilia.ibexa_consent.api.sites') }}"
+        data-list-url="{{ path('masilia.ibexa_consent.page') }}"
+        {% if site is not null %}data-site="{{ site.identifier }}"{% endif %}
+    ></div>
 {% endblock %}
 
 {% block javascripts %}

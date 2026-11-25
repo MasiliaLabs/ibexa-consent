@@ -12,7 +12,6 @@ use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Persistence\PolicyStore;
 use Masilia\IbexaConsent\Persistence\PolicyWriter;
 use Masilia\IbexaConsent\Persistence\SnapshotStore;
-use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 
 /** The policy of a site as one document for the admin page: read from the working copy, written back through the writer. */
 final class PolicyEditor
@@ -39,11 +38,9 @@ final class PolicyEditor
             'exists' => $document !== null,
             'policy' => $document === null || $record === null ? null : $document['policy'] + ['version' => $record->version, 'status' => $record->status],
             // What is live: the version, when, and whether the working copy has moved since (what "Publish" would change).
-            'published' => $document === null || $snapshot === null ? null : [
-                'version' => $snapshot->version,
-                'at' => $snapshot->createdAt->format(DATE_ATOM),
-                'hasChanges' => DocumentFingerprint::of($document) !== $snapshot->sourceHash,
-            ],
+            'published' => PublishedState::of($document, $snapshot),
+            // A site without a front siteaccess is served nowhere: the editor is told.
+            'hasFront' => $site->siteaccesses !== [],
             // Where an editor sees the draft on the site: the front of each language, with the preview flag.
             'previews' => array_map(static fn (SiteAccessDefinition $s): array => [
                 'language' => LanguageCodes::toIso($s->languages[0] ?? 'eng-GB'),

@@ -156,6 +156,7 @@
     // The category leads the name; a badge is as wide as its text, never stretched by the column it sits in
     &__head {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: calculateRem(8px);
     }
@@ -405,4 +406,63 @@
             outline-offset: 2px;
         }
     }
+}
+
+// An information icon that explains in a tooltip (hover, and keyboard focus for the one that can take it)
+.masilia-consent-infotip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    color: ibexa.$ibexa-color-dark-400;
+    background: none;
+    border: 0;
+    cursor: help;
+
+    &:hover,
+    &:focus-visible {
+        color: ibexa.$ibexa-color-primary;
+    }
+
+    &:focus-visible {
+        outline: 2px solid ibexa.$ibexa-color-primary-300;
+        outline-offset: 2px;
+        border-radius: 50%;
+    }
+
+    // The tooltip: under the icon, as wide as its text up to a limit, over what follows
+    &::after {
+        content: attr(data-tip);
+        position: absolute;
+        inset-block-start: calc(100% + #{calculateRem(6px)});
+        inset-inline-start: 0;
+        z-index: 20;
+        width: max-content;
+        max-width: calculateRem(280px);
+        padding: calculateRem(6px) calculateRem(10px);
+        font-size: ibexa.$ibexa-text-font-size-small;
+        font-weight: normal;
+        line-height: 1.4;
+        color: ibexa.$ibexa-color-white;
+        text-align: start;
+        white-space: normal;
+        background: ibexa.$ibexa-color-dark;
+        border-radius: calculateRem(4px);
+        box-shadow: 0 calculateRem(4px) calculateRem(12px) rgb(0 0 0 / 0.25);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.15s;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+// The way back from the editor of a site to the list of the policies
+.masilia-consent-back {
+    margin: 0 0 calculateRem(16px);
 }

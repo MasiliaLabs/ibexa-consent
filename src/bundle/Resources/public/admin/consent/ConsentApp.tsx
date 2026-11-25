@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
 import type { FieldProblem } from '@masilia-admin-kit/http';
-import { iconPath } from '@masilia-admin-kit/icons';
-import { AssetsProvider, Button, Tag, TranslatorProvider } from '@masilia-admin-kit/ids';
+import { Button, Tag } from '@masilia-admin-kit/ids';
 import { notify } from '@masilia-admin-kit/notify';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
@@ -14,24 +12,27 @@ import { apiBase, createApi } from './api';
 import { isDirty } from './doc';
 import { t } from './messages';
 import { PreviewTab } from './PreviewTab';
+import { Providers } from './Providers';
 import { CategoriesTab, CookiesTab, LogTab, ServicesTab, StatsTab } from './Tabs';
-import type { LogEntry, SiteDocument, SitesData, StatsData } from './types';
+import type { LogEntry, SiteDocument, StatsData } from './types';
 
 interface ConsentAppProps {
     /** The address of the `sites` route of the API, as the page's siteaccess builds it */
     sitesUrl: string;
+    /** The site this page edits */
+    siteId: string;
+    /** The list of the policies, to go back to */
+    listUrl: string;
     /** The <link> tags of the stylesheet of the banner (empty when it is not built): the preview is drawn with it */
     previewHead?: string;
 }
 
 /**
  * The cookies page, laid out as the AI settings page: a header with the state of the policy and its actions, then the tabs (the one
- * card of the page), whose repeated items are sections. An editor picks a site among the ones of this admin.
+ * card of the page), whose repeated items are sections. It edits the one site of its address; the list is where a site is picked.
  */
-export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): React.ReactElement {
+export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: ConsentAppProps): React.ReactElement {
     const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), apiBase(sitesUrl)), [sitesUrl]);
-    const [sites, setSites] = useState<SitesData | null>(null);
-    const [siteId, setSiteId] = useState('');
     const [saved, setSaved] = useState<SiteDocument | null>(null);
     const [doc, setDoc] = useState<SiteDocument | null>(null);
     const [problems, setProblems] = useState<FieldProblem[]>([]);
@@ -39,7 +40,7 @@ export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): Rea
     const [language, setLanguage] = useState('');
     const [entries, setEntries] = useState<LogEntry[] | null>(null);
     const [loading, setLoading] = useState(true);
-    const [failed, setFailed] = useState(false);
+    const [failed, setFailed] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [discarding, setDiscarding] = useState(false);
@@ -57,23 +58,15 @@ export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): Rea
     }, []);
 
     useEffect(() => {
-        void api.sites().then((result) => {
+        setEntries(null);
+        void api.read(siteId).then((result) => {
             if (result.ok) {
-                setSites(result.data);
-                setSiteId(result.data.sites[0]?.identifier ?? '');
+                show(result.data);
             } else {
-                setFailed(true);
+                setFailed(result.message);
             }
             setLoading(false);
         });
-    }, [api]);
-
-    useEffect(() => {
-        if (siteId === '') {
-            return;
-        }
-        setEntries(null);
-        void api.read(siteId).then((result) => (result.ok ? show(result.data) : setFailed(true)));
     }, [api, siteId, show]);
 
     useEffect(() => {
@@ -132,17 +125,14 @@ export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): Rea
     if (loading) {
         return <p role="status"><Spinner label={t('ui.loading')} /> {t('ui.loading')}</p>;
     }
-    if (failed || sites === null) {
-        return <div className="ibexa-alert ibexa-alert--error" role="alert">{t('ui.load_failed')}</div>;
-    }
-    if (sites.sites.length === 0) {
-        return <Notice>{t('ui.no_sites')}</Notice>;
+    if (failed !== null || doc === null) {
+        return <div className="ibexa-alert ibexa-alert--error" role="alert">{failed === null || failed === '' ? t('ui.load_failed') : failed}</div>;
     }
 
-    const canManage = sites.sites.find((s) => s.identifier === siteId)?.canManage ?? false;
+    const canManage = doc.canManage;
     const dirty = isDirty(saved, doc);
     const policy = doc?.policy ?? null;
-    const siteName = doc?.site.name ?? sites.sites[0].name;
+    const siteName = doc.site.name;
     const tabProps = doc === null ? null : { doc, language, problems, disabled: !canManage || busy, onChange: setDoc, onLanguage: setLanguage };
 
     const published = doc?.published ?? null;
@@ -161,12 +151,12 @@ export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): Rea
     const nothingToPublish = published !== null && !changed;
 
     return (
-        <TranslatorProvider value={{ trans: (id) => t(id) }}>
-            <AssetsProvider value={{ getIconPath: iconPath }}>
-              <div className="masilia-consent-react">
-                {sites.sites.length > 1 ? (
-                    <DropdownField label={t('site.label')} value={siteId} options={sites.sites.map((s) => ({ value: s.identifier, label: s.name }))} onChange={setSiteId} />
-                ) : null}
+        <Providers>
+            <>
+                <p className="masilia-consent-back">
+                    <a className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href={listUrl}>← {t('back.list')}</a>
+                </p>
+                {!doc.hasFront ? <Notice role="status">{t('nofront.notice')}</Notice> : null}
                 <section aria-label={siteName}>
                     <TableHeader
                         plain
@@ -265,8 +255,7 @@ export function ConsentApp({ sitesUrl, previewHead = '' }: ConsentAppProps): Rea
                         {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
                     </ConfirmDialog>
                 ) : null}
-              </div>
-            </AssetsProvider>
-        </TranslatorProvider>
+            </>
+        </Providers>
     );
 }

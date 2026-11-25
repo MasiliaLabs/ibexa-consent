@@ -11,6 +11,8 @@ function doc(): SiteDocument {
         exists: true,
         published: null,
         previews: [],
+        canManage: true,
+        hasFront: true,
         policy: { version: 3, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom-left', layout: 'bar', theme: 'dark', accent: '#1A56DB', emphasis: 'equal', reopen: 'floating' } },
         texts: {
             en: { title: 'We value your privacy', text: 'Text', accept: 'Accept', reject: 'Reject', customize: 'Customize' },

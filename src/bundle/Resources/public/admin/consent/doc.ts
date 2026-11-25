@@ -33,6 +33,26 @@ export function setStyle(doc: SiteDocument, field: 'position' | 'layout' | 'them
     return doc.policy === null ? doc : { ...doc, policy: { ...doc.policy, style: { ...doc.policy.style, [field]: value } } };
 }
 
+/** The colours of the badges of the design system. */
+export type Tone = 'primary' | 'primary-alt' | 'success' | 'info' | 'warning' | 'neutral';
+
+const KNOWN_TONES: Record<string, Tone> = { necessary: 'info', analytics: 'primary', preferences: 'success', marketing: 'warning' };
+const OTHER_TONES: readonly Tone[] = ['primary-alt', 'info', 'success', 'warning', 'primary', 'neutral'];
+
+/** The colour of the badge of a category: one of its own for the four that every policy starts with, and a steady one (the same each time) for a category the editor made. */
+export function categoryTone(identifier: string): Tone {
+    const known = KNOWN_TONES[identifier];
+    if (known !== undefined) {
+        return known;
+    }
+    let hash = 0;
+    for (const char of identifier) {
+        hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    }
+
+    return OTHER_TONES[hash % OTHER_TONES.length];
+}
+
 export function slug(name: string): string {
     return name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
 }

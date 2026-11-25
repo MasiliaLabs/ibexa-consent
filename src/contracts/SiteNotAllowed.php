@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Contracts\IbexaConsent;
 
-/** The site is not one the editor may manage from the admin siteaccess he works in (or does not exist). */
+/** The site does not exist, or the roles of the user do not allow what he asks on it. */
 final class SiteNotAllowed extends \RuntimeException
 {
-    public static function for(string $site, string $adminSiteaccess): self
+    /** @param string $function "view" or "manage" */
+    public static function for(string $site, string $function = 'view'): self
     {
-        return new self(sprintf('The site "%s" is not managed from the admin siteaccess "%s".', $site, $adminSiteaccess));
+        return new self(sprintf('Your roles do not allow you to %s the cookie policy of the site "%s" (or it does not exist).', $function, $site));
     }
 }

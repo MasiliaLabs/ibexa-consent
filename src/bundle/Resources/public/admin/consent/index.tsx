@@ -2,6 +2,7 @@ import React, { StrictMode } from 'react';
 import type { ReactNode } from 'react';
 
 import { ConsentApp } from './ConsentApp';
+import { ConsentList } from './ConsentList';
 
 const ROOT_ID = 'masilia-consent-root';
 
@@ -17,11 +18,13 @@ function mount(): void {
         return;
     }
 
-    client.createRoot(container).render(
-        <StrictMode>
-            <ConsentApp sitesUrl={container.dataset.api ?? '/api/masilia/consent/sites'} previewHead={document.getElementById('masilia-consent-preview-head')?.innerHTML ?? ''} />
-        </StrictMode>,
-    );
+    const sitesUrl = container.dataset.api ?? '/api/masilia/consent/sites';
+    // The page is the list of the policies, or the editor of one site (the address of the page says which, and the shell carries it)
+    const page = container.dataset.view === 'edit' && container.dataset.site !== undefined
+        ? <ConsentApp sitesUrl={sitesUrl} siteId={container.dataset.site} listUrl={container.dataset.listUrl ?? '/'} previewHead={document.getElementById('masilia-consent-preview-head')?.innerHTML ?? ''} />
+        : <ConsentList sitesUrl={sitesUrl} />;
+
+    client.createRoot(container).render(<StrictMode>{page}</StrictMode>);
 }
 
 if (document.readyState === 'loading') {

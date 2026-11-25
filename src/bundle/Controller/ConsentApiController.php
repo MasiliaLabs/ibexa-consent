@@ -6,7 +6,6 @@ namespace Masilia\Bundle\IbexaConsent\Controller;
 
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
-use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\Bundle\IbexaConsent\Controller\Argument\MapSite;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
@@ -14,6 +13,7 @@ use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\LogRecorder;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
+use Masilia\IbexaConsent\Policy\PolicyList;
 use Masilia\IbexaConsent\Policy\PolicyPorter;
 use Masilia\IbexaConsent\Policy\PolicyPublisher;
 use Masilia\IbexaConsent\Persistence\StatStore;
@@ -25,8 +25,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * What the consent page of the admin asks for, as JSON. Seen with masilia_consent/view, changed with masilia_consent/manage; an editor
- * only reaches the sites of the admin siteaccess he works in (SiteScope): any other site answers 403. A write carries the CSRF token of
+ * What the consent pages of the admin ask for, as JSON. Seen with masilia_consent/view, changed with masilia_consent/manage, on the
+ * sites the roles of the user allow (SiteScope): any other site answers 403. A write carries the CSRF token of
  * the page in the X-CSRF-Token header (see CsrfTokenSubscriber).
  */
 #[Route('/api/masilia/consent')]
@@ -37,6 +37,7 @@ final class ConsentApiController extends Controller
     public function __construct(
         private readonly SiteScope $scope,
         private readonly PolicyEditor $editor,
+        private readonly PolicyList $list,
         private readonly PolicyValidator $validator,
         private readonly PolicyInitializer $initializer,
         private readonly PolicyPublisher $publisher,
@@ -53,23 +54,19 @@ final class ConsentApiController extends Controller
     }
 
     #[Route('/sites', name: self::ROUTE_PREFIX . 'sites', methods: ['GET'])]
-    public function sites(Request $request): JsonResponse
+    public function sites(): JsonResponse
     {
-        $admin = $this->adminSiteaccess($request);
-        $manageable = array_map(static fn (Site $s): string => $s->identifier, $this->scope->allowed($admin, 'manage'));
-
-        return new JsonResponse([
-            'canManage' => $manageable !== [],
-            'sites' => array_map(static fn (Site $s): array => [
-                'identifier' => $s->identifier, 'name' => $s->name, 'status' => $s->status->value, 'canManage' => in_array($s->identifier, $manageable, true),
-            ], $this->scope->allowed($admin)),
-        ]);
+        // the policies of the sites the roles of the user allow him to see, each with the address of its editor
+        return new JsonResponse(['sites' => array_map(
+            fn (array $row): array => $row + ['editUrl' => $this->generateUrl(ConsentController::ROUTE_EDIT, ['site' => $row['identifier']])],
+            $this->list->rows(),
+        )]);
     }
 
     #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'read', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
     public function read(#[MapSite] Site $site): JsonResponse
     {
-        return new JsonResponse($this->editor->read($site));
+        return new JsonResponse($this->document($site));
     }
 
     #[Route('/sites/{site}/init', name: self::ROUTE_PREFIX . 'init', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
@@ -78,7 +75,7 @@ final class ConsentApiController extends Controller
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
         $this->initializer->initialize($site->identifier, SiteLanguages::of($site));
 
-        return new JsonResponse($this->editor->read($site));
+        return new JsonResponse($this->document($site));
     }
 
     #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'save', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['PUT'])]
@@ -98,7 +95,7 @@ final class ConsentApiController extends Controller
         }
         $this->editor->save($site, $body);
 
-        return new JsonResponse($this->editor->read($site));
+        return new JsonResponse($this->document($site));
     }
 
     #[Route('/sites/{site}/publish', name: self::ROUTE_PREFIX . 'publish', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
@@ -113,7 +110,7 @@ final class ConsentApiController extends Controller
             return $this->error('cannot_publish', 'The policy is not ready to be published.', Response::HTTP_UNPROCESSABLE_ENTITY, $problems);
         }
 
-        return new JsonResponse($this->editor->read($site));
+        return new JsonResponse($this->document($site));
     }
 
     /** Takes back the changes made since the latest publication: the working copy becomes what is live. */
@@ -125,7 +122,7 @@ final class ConsentApiController extends Controller
             return $this->error('never_published', 'There is nothing published to go back to.', Response::HTTP_CONFLICT);
         }
 
-        return new JsonResponse($this->editor->read($site));
+        return new JsonResponse($this->document($site));
     }
 
     #[Route('/sites/{site}/log', name: self::ROUTE_PREFIX . 'log', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
@@ -174,14 +171,13 @@ final class ConsentApiController extends Controller
             return $this->error('invalid', 'The document cannot be used as it is.', Response::HTTP_UNPROCESSABLE_ENTITY, $problems);
         }
 
-        return new JsonResponse($this->editor->read($site));
+        return new JsonResponse($this->document($site));
     }
 
-    private function adminSiteaccess(Request $request): string
+    /** The policy of a site as the editor of the page reads it, with what the user may do on it. */
+    private function document(Site $site): array
     {
-        $siteaccess = $request->attributes->get('siteaccess');
-
-        return $siteaccess instanceof SiteAccess ? $siteaccess->name : '';
+        return $this->editor->read($site) + ['canManage' => $this->scope->can($site, 'manage')];
     }
 
     /** @param list<array{path: string, message: string}> $problems */

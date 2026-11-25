@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
+import { categoryTone, filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -11,6 +11,8 @@ function doc(): SiteDocument {
         exists: true,
         published: null,
         previews: [],
+        canManage: true,
+        hasFront: true,
         policy: { version: 1, status: 'draft', retentionDays: 180, cookieName: 'masilia_consent', style: { position: 'bottom', layout: 'card', theme: 'light', accent: '', emphasis: 'equal', reopen: 'floating' } },
         texts: { en: { title: 'T' } },
         categories: [
@@ -133,4 +135,15 @@ test('the catalogue is searched by name or cookie, filtered by category, and wha
 
     const added = addService(addService(base, 'ga4'), 'custom', 'chat');
     assert.deepEqual(filterCatalogue(added, '', '').map((e) => e.identifier), ['custom'], 'ga4 was added once, custom can be added again');
+});
+
+test('the four starting categories each have a colour of their own, and another category keeps the same one', () => {
+    const known = ['necessary', 'analytics', 'preferences', 'marketing'].map(categoryTone);
+    assert.equal(new Set(known).size, 4, 'four colours for four categories');
+    assert.deepEqual(known, ['info', 'primary', 'success', 'warning']);
+    for (const id of ['social_networks', 'newsletter', 'x']) {
+        assert.equal(categoryTone(id), categoryTone(id), 'steady');
+        assert.ok(['primary-alt', 'info', 'success', 'warning', 'primary', 'neutral'].includes(categoryTone(id)));
+    }
+    assert.notEqual(new Set(['social_networks', 'newsletter', 'a_b', 'maps', 'video', 'chat'].map(categoryTone)).size, 1, 'not all the same');
 });

@@ -11,9 +11,10 @@ import { Notice } from '@masilia-admin-kit/Notice';
 import { Section } from '@masilia-admin-kit/Section';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import { CatalogueDialog } from './Catalogue';
+import { InfoTip } from './InfoTip';
 import type { Column } from '@masilia-admin-kit/Table';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, incompleteLanguages, instanceName, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
+    addCategory, addCookie, addService, canRemoveCategory, categoryTone, incompleteLanguages, instanceName, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setServiceSetting, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
@@ -68,12 +69,12 @@ export function hasProblem(problems: FieldProblem[], prefix: string): boolean {
 }
 
 /** The title of a section, as the AI settings page writes one: the name, tags, then a muted summary. */
-function Title({ name, children, summary, lead }: { name: string; children?: React.ReactNode; summary?: string; lead?: React.ReactNode }): React.ReactElement {
+function Title({ name, children, summary, tip }: { name: string; children?: React.ReactNode; summary?: string; tip?: string }): React.ReactElement {
     return (
         <span className="masilia-consent-title">
-            {lead}
             <strong>{name}</strong>
             {children}
+            {tip !== undefined && tip !== '' ? <InfoTip text={tip} focusable={false} /> : null}
             {summary !== undefined && summary !== '' ? <span className="masilia-consent-muted">{summary}</span> : null}
         </span>
     );
@@ -200,9 +201,9 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
                         title={(
                             <Title
                                 name={label}
-                                lead={<Tag type="neutral" size="small">{category}</Tag>}
-                                summary={entry !== undefined && entry.cookies.length > 0 ? t('svc.cookies', { list: entry.cookies.join(', ') }) : ''}
+                                tip={entry !== undefined && entry.cookies.length > 0 ? t('svc.cookies', { list: entry.cookies.join(', ') }) : ''}
                             >
+                                <Tag type={categoryTone(service.category)} size="small">{category}</Tag>
                                 {!service.enabled ? <Tag type="warning" size="small">{t('svc.off')}</Tag> : null}
                             </Title>
                         )}
@@ -270,7 +271,7 @@ export function CookiesTab({ doc, language, problems, disabled, onChange, onLang
                     open={hasProblem(problems, `cookies.${index}`)}
                     title={(
                         <Title name={cookie.pattern} summary={[cookie.provider, cookie.lifetime].filter(Boolean).join(' · ')}>
-                            <Tag type="neutral" size="small">{categories.find((c) => c.value === cookie.category)?.label ?? cookie.category}</Tag>
+                            <Tag type={categoryTone(cookie.category)} size="small">{categories.find((c) => c.value === cookie.category)?.label ?? cookie.category}</Tag>
                         </Title>
                     )}
                 >

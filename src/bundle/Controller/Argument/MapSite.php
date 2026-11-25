@@ -7,11 +7,11 @@ namespace Masilia\Bundle\IbexaConsent\Controller\Argument;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 
 /**
- * Gives a controller the site of its route, if the editor may manage it from the admin siteaccess he works in:
+ * Gives a controller the site of its route, if the roles of the user allow him the function on it:
  *
  *     public function read(#[MapSite] Site $site): JsonResponse
  *
- * Another site (or one that does not exist) makes SiteNotAllowed, which SiteNotAllowedListener turns into a 403.
+ * A site the roles do not allow (or one that does not exist) makes SiteNotAllowed, which SiteNotAllowedListener turns into a 403.
  */
 #[\Attribute(\Attribute::TARGET_PARAMETER)]
 final class MapSite extends ValueResolver

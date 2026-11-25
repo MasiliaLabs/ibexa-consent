@@ -8,6 +8,9 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\CookieDetail;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
+use Masilia\Contracts\IbexaSites\Site;
+use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
+use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Policy\PolicyDocuments;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
@@ -53,6 +56,15 @@ final class PolicyEditorTest extends TestCase
         self::assertSame(['acme_open'], $entry['storage']);
         self::assertSame(['purpose' => ['en' => 'Keeps the conversation', 'fr' => 'Garde la conversation'], 'expiry' => ['en' => '1 year', 'fr' => '1 an']], $entry['details']['acme_*']);
         self::assertSame(['purpose' => ['en' => 'Remembers the window'], 'expiry' => []], $entry['details']['acme_open']);
+    }
+
+    public function testTheEditorSaysWhetherTheSiteHasAFront(): void
+    {
+        $withFront = $this->editor()->read(Fixtures::mattcch());
+        self::assertTrue($withFront['hasFront']);
+
+        $withoutFront = new Site('lab_group', 'Lab', SiteStatus::Draft, 2, 'standard', [], adminSiteaccesses: [new SiteAccessDefinition('admin_lab', ['eng-GB'], 'admin.lab.test')]);
+        self::assertFalse($this->editor()->read($withoutFront)['hasFront']);
     }
 
     public function testAServiceWithoutDetailsHasNone(): void

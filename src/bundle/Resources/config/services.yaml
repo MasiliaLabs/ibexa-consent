@@ -79,6 +79,8 @@ services:
     Masilia\IbexaConsent\Policy\PolicyPublisher: ~
     Masilia\IbexaConsent\Policy\PolicyPorter: ~
     Masilia\IbexaConsent\Policy\PolicyEditor: ~
+    Masilia\IbexaConsent\Policy\PolicyOverview: ~
+    Masilia\IbexaConsent\Policy\PolicyList: ~
     Masilia\IbexaConsent\Policy\PolicyInitializer: ~
     Masilia\IbexaConsent\Policy\LogRecorder: ~
 

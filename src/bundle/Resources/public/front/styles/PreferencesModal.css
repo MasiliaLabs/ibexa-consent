@@ -24,6 +24,11 @@
     animation: masilia-consent-slide-up 0.3s ease-out;
 }
 
+/* The header, the tabs and the footer keep their height: on a short window the content scrolls, they are not squeezed (the tabs row scrolls sideways, so a browser would otherwise shrink it first) */
+.masilia-consent-modal__header,
+.masilia-consent-modal__tabs,
+.masilia-consent-modal__footer { flex-shrink: 0; }
+
 .masilia-consent-modal__header { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem; border-bottom: 1px solid var(--mc-border); }
 .masilia-consent-modal__title { margin: 0; font-size: 1.5rem; font-weight: 600; }
 .masilia-consent-modal__close { padding: 0.5rem; background: none; border: none; border-radius: 0.25rem; color: currentcolor; cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }

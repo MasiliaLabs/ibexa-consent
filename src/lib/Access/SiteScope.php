@@ -9,8 +9,8 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 
 /**
- * The sites an editor may reach: the ones whose admin siteaccesses include the one he works in, and that his role allows
- * (the policy masilia_consent, whose "Site" limitation can narrow it to some sites).
+ * The sites of the registry whose cookie policy the user may reach: what the roles of the user say (the policy masilia_consent, whose
+ * "Site" limitation can narrow it to some sites), from whichever admin siteaccess he works in.
  */
 final class SiteScope
 {
@@ -21,29 +21,28 @@ final class SiteScope
     /**
      * @param string $function "view" or "manage"
      *
-     * @return list<Site>
+     * @return list<Site> in the order of the registry
      */
-    public function allowed(string $adminSiteaccess, string $function = 'view'): array
+    public function allowed(string $function = 'view'): array
     {
-        $allowed = [];
-        foreach ($this->sites->list() as $site) {
-            if ($site->isAdmin($adminSiteaccess) && $this->permissions->can($function, $site)) {
-                $allowed[] = $site;
-            }
-        }
-
-        return $allowed;
+        return array_values(array_filter($this->sites->list(), fn (Site $site): bool => $this->permissions->can($function, $site)));
     }
 
-    /** @throws SiteNotAllowed */
-    public function assert(string $site, string $adminSiteaccess, string $function = 'view'): Site
+    /** May the user do this on that site? */
+    public function can(Site $site, string $function = 'view'): bool
     {
-        foreach ($this->allowed($adminSiteaccess, $function) as $candidate) {
+        return $this->permissions->can($function, $site);
+    }
+
+    /** @throws SiteNotAllowed the site does not exist, or the roles of the user do not allow it */
+    public function assert(string $site, string $function = 'view'): Site
+    {
+        foreach ($this->allowed($function) as $candidate) {
             if ($candidate->identifier === $site) {
                 return $candidate;
             }
         }
 
-        throw SiteNotAllowed::for($site, $adminSiteaccess);
+        throw SiteNotAllowed::for($site, $function);
     }
 }

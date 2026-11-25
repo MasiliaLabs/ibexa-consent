@@ -4,7 +4,8 @@ import { Dialog } from '@masilia-admin-kit/Dialog';
 import { Button, Tag } from '@masilia-admin-kit/ids';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { SearchInput } from '@masilia-admin-kit/SearchInput';
-import { filterCatalogue, instanceName } from './doc';
+import { categoryTone, filterCatalogue, instanceName } from './doc';
+import { InfoTip } from './InfoTip';
 import { t } from './messages';
 import type { SiteDocument } from './types';
 
@@ -27,9 +28,9 @@ export function CatalogueDialog({ doc, onAdd, onClose }: CatalogueDialogProps): 
             <div className="masilia-consent-catalogue">
                 <SearchInput value={query} onChange={setQuery} placeholder={t('catalogue.search')} clearLabel={t('catalogue.clear')} />
                 <div className="masilia-consent-catalogue__filters" role="group" aria-label={t('svc.category')}>
-                    <Button type={category === '' ? 'primary' : 'tertiary'} size="small" onClick={() => setCategory('')}>{t('catalogue.all')}</Button>
+                    <Button type={category === '' ? 'primary' : 'secondary'} size="small" extraAria={{ 'aria-pressed': category === '' }} onClick={() => setCategory('')}>{t('catalogue.all')}</Button>
                     {categories.map((id) => (
-                        <Button key={id} type={category === id ? 'primary' : 'tertiary'} size="small" onClick={() => setCategory(id)}>{id}</Button>
+                        <Button key={id} type={category === id ? 'primary' : 'secondary'} size="small" extraAria={{ 'aria-pressed': category === id }} onClick={() => setCategory(id)}>{id}</Button>
                     ))}
                 </div>
                 {found.length === 0 ? <Notice role="status">{t('catalogue.empty')}</Notice> : null}
@@ -43,10 +44,10 @@ export function CatalogueDialog({ doc, onAdd, onClose }: CatalogueDialogProps): 
                             <li key={entry.identifier} className="masilia-consent-catalogue__item">
                                 <div className="masilia-consent-catalogue__what">
                                     <div className="masilia-consent-catalogue__head">
-                                        <Tag type="neutral" size="small">{entry.category}</Tag>
                                         <strong>{entry.label}</strong>
+                                        <Tag type={categoryTone(entry.category)} size="small">{entry.category}</Tag>
+                                        {entry.cookies.length > 0 ? <InfoTip text={t('svc.cookies', { list: entry.cookies.join(', ') })} /> : null}
                                     </div>
-                                    {entry.cookies.length > 0 ? <span className="masilia-consent-muted">{t('svc.cookies', { list: entry.cookies.join(', ') })}</span> : null}
                                 </div>
                                 {entry.multiple ? (
                                     <input

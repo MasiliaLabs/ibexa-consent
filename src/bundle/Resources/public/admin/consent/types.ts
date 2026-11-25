@@ -56,6 +56,10 @@ export interface SiteDocument {
     /** What is live: its version, when, and whether the working copy has changed since */
     published: { version: number; at: string; hasChanges: boolean } | null;
     previews: { language: string; url: string }[];
+    /** The role lets the user change this policy, not only see it */
+    canManage: boolean;
+    /** The site has a front siteaccess: without one nothing of the policy is shown to visitors */
+    hasFront: boolean;
     texts: ByLanguage;
     categories: CategoryDto[];
     services: ServiceDto[];
@@ -63,17 +67,31 @@ export interface SiteDocument {
     catalogue: CatalogueEntry[];
 }
 
-export interface SiteSummary {
+/** A line of the list: a site the roles of the user let him see, and where its cookie policy stands. */
+export interface SiteRow {
     identifier: string;
     name: string;
-    status: string;
-    /** The role of the user lets him change the policy of this site, not only see it */
+    /** The status of the site in the registry: draft, active or disabled */
+    siteStatus: string;
+    /** Where visitors see the banner: the front siteaccesses of the site */
+    hosts: { host: string; url: string; language: string }[];
+    /** A site without any front is served nowhere, whatever its policy says */
+    hasFront: boolean;
+    languages: string[];
+    policy: { exists: boolean; status: 'draft' | 'published' | null; version: number | null };
+    /** What is live, and whether the working copy has moved since */
+    published: { version: number; at: string; hasChanges: boolean } | null;
+    services: number;
+    categories: number;
+    cookies: number;
+    /** The role lets the user change the policy of this site, not only see it */
     canManage: boolean;
+    /** The address of the editor of this site */
+    editUrl: string;
 }
 
 export interface SitesData {
-    canManage: boolean;
-    sites: SiteSummary[];
+    sites: SiteRow[];
 }
 
 export interface StatsData {

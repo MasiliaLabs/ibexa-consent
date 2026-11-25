@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Controller\Argument;
 
-use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,8 +22,6 @@ final class SiteValueResolver implements ValueResolverInterface
         if ($attributes === [] || $argument->getType() !== Site::class) {
             return [];
         }
-        $siteaccess = $request->attributes->get('siteaccess');
-
-        return [$this->scope->assert((string) $request->attributes->get($attributes[0]->parameter), $siteaccess instanceof SiteAccess ? $siteaccess->name : '', $attributes[0]->function)];
+        return [$this->scope->assert((string) $request->attributes->get($attributes[0]->parameter), $attributes[0]->function)];
     }
 }

@@ -1,5 +1,5 @@
 # The cookie consent of the front sites. "manage" changes the policy, the texts and the services of a site. Both can be limited to some
-# sites of the registry (limitation "Site"); an editor only ever reaches the sites of the admin siteaccess he works in
+# sites of the registry (limitation "Site"); without that limitation a role reaches every site, from any admin siteaccess
 # (see Masilia\IbexaConsent\Access\SiteScope).
 masilia_consent:
     view:
