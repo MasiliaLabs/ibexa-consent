@@ -399,7 +399,7 @@ export function LogTab({ entries }: { entries: LogEntry[] | null }): React.React
 }
 
 /** What the visitors chose: the number of choices, the rate of acceptance of each category, and the choices of each day. The counts hold no trace of a visitor. */
-export function StatsTab({ doc, language, stats }: { doc: SiteDocument; language: string; stats: StatsData | null }): React.ReactElement {
+export function StatsTab({ doc, language, stats, days, onDays }: { doc: SiteDocument; language: string; stats: StatsData | null; days: number; onDays: (days: number) => void }): React.ReactElement {
     if (stats === null) {
         return <Notice role="status">{t('ui.loading')}</Notice>;
     }
@@ -416,7 +416,19 @@ export function StatsTab({ doc, language, stats }: { doc: SiteDocument; language
 
     return (
         <div className="masilia-consent-form masilia-consent-form--wide">
-            <TableHeader headline={t('tab.stats')} notice={t('stats.period', { days: stats.days.length })} />
+            <TableHeader
+                headline={t('tab.stats')}
+                notice={t('stats.period', { days: stats.days.length })}
+                actions={(
+                    <DropdownField
+                        label={t('stats.days')}
+                        hideLabel
+                        value={String(days)}
+                        options={[30, 90].map((value) => ({ value: String(value), label: t('stats.period', { days: value }) }))}
+                        onChange={(value) => onDays(Number(value))}
+                    />
+                )}
+            />
             <div className="masilia-consent-tiles">
                 <StatTile value={stats.decisions} label={t('stats.decisions')} />
                 {stats.categories.map((category) => <StatTile key={category.id} value={`${category.rate}%`} label={`${name(category.id)} · ${t('stats.rate')}`} />)}

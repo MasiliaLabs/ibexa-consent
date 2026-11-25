@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Twig;
 
-use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\Contracts\IbexaConsent\ConsentReader;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentGate;
@@ -13,7 +13,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\WebpackEncoreBundle\Asset\TagRenderer;
 use Symfony\WebpackEncoreBundle\Exception\EntrypointNotFoundException;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -31,7 +30,7 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         #[Autowire(service: 'webpack_encore.tag_renderer')]
         private readonly TagRenderer $tags,
         private readonly UrlGeneratorInterface $urls,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private readonly PreviewGate $previews,
         private readonly ConsentReader $reader,
         private readonly ?LoggerInterface $logger = null,
     ) {
@@ -50,7 +49,7 @@ final class ConsentRuntime implements RuntimeExtensionInterface
             return '';
         }
         // An editor who opens the site with ?masilia-consent-preview sees the draft (nothing is stored, nothing is logged).
-        $preview = $request->query->has('masilia-consent-preview') === true && $this->authorization->isGranted(new Attribute('masilia_consent', 'view'));
+        $preview = $request->query->has('masilia-consent-preview') && $this->previews->allowed($siteaccess->name);
         if (($preview ? $this->config->draft($siteaccess->name) : $this->config->build($siteaccess->name)) === null) {
             return '';
         }

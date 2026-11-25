@@ -25,6 +25,7 @@ use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
 use Masilia\IbexaConsent\Tests\Support\InMemoryStats;
 use Masilia\IbexaConsent\Text\TextPicker;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -79,7 +80,7 @@ final class ConsentIntegrationTest extends TestCase
         self::assertFalse($this->reader($this->request('{"v":3,"c":{"analytics":true},"t":1}', 'admin_mattcch'))->granted('analytics'));
     }
 
-    private function logController(?ConsentRecorded &$heard): ConsentLogController
+    private function logController(?ConsentRecorded &$heard, ?ArrayAdapter $cache = null): ConsentLogController
     {
         $store = new class implements LogStore {
             public function add(LogRecord $entry): void
@@ -101,7 +102,7 @@ final class ConsentIntegrationTest extends TestCase
             $heard = $event;
         });
 
-        return new ConsentLogController($this->registry(), new LogRecorder($store, $this->snapshots(), new Settings(), new InMemoryStats()), $events);
+        return new ConsentLogController($this->registry(), new LogRecorder($store, $this->snapshots(), new Settings(), new InMemoryStats()), $events, $cache ?? new ArrayAdapter());
     }
 
     private function post(array $body, string $siteaccess = 'mattcch'): Request
@@ -133,5 +134,33 @@ final class ConsentIntegrationTest extends TestCase
         self::assertSame(400, $controller($this->post(['choices' => []]))->getStatusCode());
         self::assertSame(404, $controller($this->post(['version' => 3, 'choices' => ['necessary' => true]], 'admin_mattcch'))->getStatusCode());
         self::assertNull($heard);
+    }
+
+    public function testAnAddressCannotFloodTheLogOrTheCounts(): void
+    {
+        $heard = null;
+        $controller = $this->logController($heard, new ArrayAdapter());
+        $body = ['version' => 3, 'choices' => ['necessary' => true, 'analytics' => true]];
+
+        $statuses = [];
+        for ($i = 0; $i < 32; $i++) {
+            $statuses[] = $controller($this->post($body))->getStatusCode();
+        }
+
+        self::assertSame(30, count(array_keys($statuses, 204, true)), 'thirty choices a minute from one address');
+        self::assertSame([429, 429], array_slice($statuses, 30));
+    }
+
+    public function testAChoiceThatSaysItComesFromAnotherSiteIsRefused(): void
+    {
+        $heard = null;
+        $request = $this->post(['version' => 3, 'choices' => ['necessary' => true]]);
+        $request->headers->set('Origin', 'https://evil.example.org');
+        self::assertSame(403, $this->logController($heard)($request)->getStatusCode());
+        self::assertNull($heard);
+
+        $same = $this->post(['version' => 3, 'choices' => ['necessary' => true]]);
+        $same->headers->set('Origin', 'http://localhost');
+        self::assertSame(204, $this->logController($heard)($same)->getStatusCode(), 'the same host passes');
     }
 }

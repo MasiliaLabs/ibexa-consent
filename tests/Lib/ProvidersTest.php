@@ -93,6 +93,15 @@ final class ProvidersTest extends TestCase
         self::assertStringContainsString('type="text/plain"', $html);
     }
 
+    public function testNothingAnEditorGivesCanCloseOrOpenAScriptTag(): void
+    {
+        $html = (new ConsentGate(self::all()))->script('matomo', ['url' => 'https://stats.example.org/a<!--<script>b</script>', 'site_id' => '1']);
+
+        self::assertSame(1, substr_count(strtolower($html), '<script'), 'only the tag of the held script');
+        self::assertSame(1, substr_count(strtolower($html), '</script'));
+        self::assertStringNotContainsString('<!--', $html);
+    }
+
     public function testAnInlineOnlyServiceIsHeldWithoutASource(): void
     {
         $html = (new ConsentGate(self::all()))->script('hotjar', ['id' => '123456']);

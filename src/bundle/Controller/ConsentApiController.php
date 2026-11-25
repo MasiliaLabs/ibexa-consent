@@ -55,11 +55,14 @@ final class ConsentApiController extends Controller
     #[Route('/sites', name: self::ROUTE_PREFIX . 'sites', methods: ['GET'])]
     public function sites(Request $request): JsonResponse
     {
-        $sites = $this->scope->allowed($this->adminSiteaccess($request));
+        $admin = $this->adminSiteaccess($request);
+        $manageable = array_map(static fn (Site $s): string => $s->identifier, $this->scope->allowed($admin, 'manage'));
 
         return new JsonResponse([
-            'canManage' => $this->isGranted(new Attribute('masilia_consent', 'manage')),
-            'sites' => array_map(static fn (Site $s): array => ['identifier' => $s->identifier, 'name' => $s->name, 'status' => $s->status->value], $sites),
+            'canManage' => $manageable !== [],
+            'sites' => array_map(static fn (Site $s): array => [
+                'identifier' => $s->identifier, 'name' => $s->name, 'status' => $s->status->value, 'canManage' => in_array($s->identifier, $manageable, true),
+            ], $this->scope->allowed($admin)),
         ]);
     }
 

@@ -37,6 +37,12 @@ final class PolicyPublisher
             return $problems;
         }
 
+        // What is already live: nothing to do. A publication that changed nothing would ask every visitor again for no reason.
+        $latest = $this->snapshots->latest($site->identifier);
+        if ($latest !== null && $latest->sourceHash === DocumentFingerprint::of($document)) {
+            return [];
+        }
+
         $this->writer->publish($site->identifier, fn (int $version): SnapshotRecord => new SnapshotRecord(
             $site->identifier,
             $version,

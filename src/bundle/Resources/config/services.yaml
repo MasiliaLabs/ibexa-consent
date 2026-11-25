@@ -61,6 +61,7 @@ services:
 
     Masilia\IbexaConsent\Config\ConfigBuilder: ~
 
+    Masilia\Bundle\IbexaConsent\Consent\PreviewGate: ~
     Masilia\Bundle\IbexaConsent\Consent\RequestConsentReader: ~
     Masilia\Contracts\IbexaConsent\ConsentReader:
         alias: Masilia\Bundle\IbexaConsent\Consent\RequestConsentReader
@@ -79,6 +80,9 @@ services:
     Masilia\Bundle\IbexaConsent\Controller\:
         resource: '../../Controller/'
         tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaConsent\Controller\Front\ConsentLogController:
+        arguments:
+            $cache: '@cache.app'
     Masilia\Bundle\IbexaConsent\Controller\Argument\SiteValueResolver: ~
     Masilia\Bundle\IbexaConsent\EventListener\SiteNotAllowedListener: ~
     Masilia\Bundle\IbexaConsent\EventListener\CsrfTokenSubscriber: ~

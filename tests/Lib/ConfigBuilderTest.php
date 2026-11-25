@@ -19,11 +19,11 @@ use PHPUnit\Framework\TestCase;
 
 final class ConfigBuilderTest extends TestCase
 {
-    private function builder(bool $published = true): ConfigBuilder
+    private function builder(bool $published = true, ?\Masilia\IbexaConsent\Tests\Support\InMemoryPolicyStore $store = null): ConfigBuilder
     {
         $registry = $this->createStub(SiteRegistry::class);
         $registry->method('list')->willReturn([Fixtures::mattcch()]);
-        $documents = new PolicyDocuments(Fixtures::store());
+        $documents = new PolicyDocuments($store ?? Fixtures::store());
         $snapshotBuilder = new SnapshotBuilder(new ConsentGate([new Ga4Provider()]));
 
         $snapshots = new InMemorySnapshots();
@@ -81,6 +81,22 @@ final class ConfigBuilderTest extends TestCase
         self::assertNotNull($draft);
         self::assertTrue($draft['preview']);
         self::assertSame(1, $draft['version']);
+    }
+
+    public function testSavingWithoutPublishingLeavesWhatVisitorsGetUnchanged(): void
+    {
+        $store = Fixtures::store();
+        $builder = $this->builder(true, $store);
+        $before = $builder->build('mattcch');
+
+        // the editor changes the working copy, and does not publish
+        $store->translations['policy:mattcch_group']['en']['title'] = 'A new title';
+        $store->services = [];
+
+        self::assertEquals($before, $builder->build('mattcch'), 'visitors still get what was published');
+        self::assertSame('A new title', $builder->draft('mattcch')['texts']['title'], 'the preview shows the draft');
+        self::assertSame(['cookie'], array_column($builder->draft('mattcch')['services'], 'id'), 'the draft has lost the service, only the cookie declared by hand is left');
+        self::assertCount(1, $builder->services('mattcch'), 'and the published services are still held back');
     }
 
     public function testAnAdminSiteaccessShowsNothing(): void

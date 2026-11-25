@@ -28,7 +28,7 @@ final class MetaPixelProvider implements ConsentServiceProvider
 
         return new ScriptSpec(
             'https://connect.facebook.net/en_US/fbevents.js',
-            sprintf("window.fbq=window.fbq||function(){(window.fbq.q=window.fbq.q||[]).push(arguments)};fbq('init',%s);fbq('track','PageView');", json_encode($id, JSON_THROW_ON_ERROR)),
+            sprintf("window.fbq=window.fbq||function(){(window.fbq.q=window.fbq.q||[]).push(arguments)};fbq('init',%s);fbq('track','PageView');", json_encode($id, JSON_THROW_ON_ERROR | JSON_HEX_TAG)),
             true,
         );
     }

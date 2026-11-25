@@ -42,6 +42,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     const [discarding, setDiscarding] = useState(false);
     const [alert, setAlert] = useState<{ title: string; problems: FieldProblem[] } | null>(null);
     const [stats, setStats] = useState<StatsData | null>(null);
+    const [statsDays, setStatsDays] = useState(30);
     const [importing, setImporting] = useState<{ file: string; payload: unknown } | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
 
@@ -81,9 +82,9 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
     useEffect(() => {
         if (tab === 'stats' && siteId !== '' && saved?.exists === true) {
             setStats(null);
-            void api.stats(siteId, 30).then((result) => setStats(result.ok ? result.data : { from: '', to: '', decisions: 0, categories: [], days: [] }));
+            void api.stats(siteId, statsDays).then((result) => setStats(result.ok ? result.data : { from: '', to: '', decisions: 0, categories: [], days: [] }));
         }
-    }, [api, tab, siteId, saved?.exists]);
+    }, [api, tab, siteId, statsDays, saved?.exists]);
 
     const chooseFile = async (file: File | undefined): Promise<void> => {
         if (file === undefined) {
@@ -135,7 +136,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
         return <Notice>{t('ui.no_sites')}</Notice>;
     }
 
-    const canManage = sites.canManage;
+    const canManage = sites.sites.find((s) => s.identifier === siteId)?.canManage ?? false;
     const dirty = isDirty(saved, doc);
     const policy = doc?.policy ?? null;
     const siteName = doc?.site.name ?? sites.sites[0].name;
@@ -218,7 +219,7 @@ export function ConsentApp({ sitesUrl }: ConsentAppProps): React.ReactElement {
                                 { id: 'services', label: t('tab.services'), content: <ServicesTab {...tabProps} /> },
                                 { id: 'cookies', label: t('tab.cookies'), content: <CookiesTab {...tabProps} /> },
                                 { id: 'style', label: t('tab.style'), content: <StyleTab {...tabProps} /> },
-                                { id: 'stats', label: t('tab.stats'), content: <StatsTab doc={doc} language={language} stats={stats} /> },
+                                { id: 'stats', label: t('tab.stats'), content: <StatsTab doc={doc} language={language} stats={stats} days={statsDays} onDays={setStatsDays} /> },
                                 { id: 'log', label: t('tab.log'), content: <LogTab entries={entries} /> },
                             ]}
                         />

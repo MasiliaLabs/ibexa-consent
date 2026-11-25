@@ -15,6 +15,9 @@ final class CachingSnapshotStore implements SnapshotStore
 {
     private const KEY = 'masilia_consent.snapshot.%s';
 
+    /** Seconds a snapshot is kept: a read that began before a publication cannot pin the old one for longer, nor can another server's copy. */
+    private const TTL = 300;
+
     public function __construct(private readonly SnapshotStore $inner, private readonly CacheItemPoolInterface $cache)
     {
     }
@@ -30,6 +33,7 @@ final class CachingSnapshotStore implements SnapshotStore
 
         $snapshot = $this->inner->latest($site);
         $item->set($snapshot === null ? null : ['version' => $snapshot->version, 'hash' => $snapshot->sourceHash, 'payload' => $snapshot->payload, 'at' => $snapshot->createdAt->format(DATE_ATOM)]);
+        $item->expiresAfter(self::TTL);
         $this->cache->save($item);
 
         return $snapshot;

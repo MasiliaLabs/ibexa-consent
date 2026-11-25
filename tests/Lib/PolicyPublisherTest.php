@@ -52,9 +52,21 @@ final class PolicyPublisherTest extends TestCase
     {
         $publisher = $this->publisher();
         $publisher->publish(Fixtures::mattcch());
+        $this->store->translations['policy:mattcch_group']['en']['title'] = 'Another title';
         $publisher->publish(Fixtures::mattcch());
 
         self::assertSame(2, $this->snapshots->snapshot?->version);
+    }
+
+    public function testPublishingWhatIsAlreadyLiveChangesNothing(): void
+    {
+        $publisher = $this->publisher();
+        $publisher->publish(Fixtures::mattcch());
+        $forgotten = $this->snapshots->forgotten;
+
+        self::assertSame([], $publisher->publish(Fixtures::mattcch()));
+        self::assertSame(1, $this->snapshots->snapshot?->version, 'visitors are not asked again for nothing');
+        self::assertSame($forgotten, $this->snapshots->forgotten);
     }
 
     public function testALanguageOfTheSiteWithoutItsTextsStopsThePublication(): void

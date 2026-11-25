@@ -29,6 +29,12 @@ final class ConfigBuilder
     ) {
     }
 
+    /** The site served by a front siteaccess, null for an admin siteaccess or an unknown one. */
+    public function site(string $siteaccess): ?Site
+    {
+        return $this->locate($siteaccess)[0] ?? null;
+    }
+
     /** @return array<string, mixed>|null */
     public function build(string $siteaccess): ?array
     {

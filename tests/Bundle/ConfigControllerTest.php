@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Tests\Bundle;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\Bundle\IbexaConsent\Controller\Front\ConfigController;
+use Masilia\Contracts\IbexaSites\Site;
+use Masilia\IbexaConsent\Access\SitePermissions;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentGate;
@@ -20,7 +23,6 @@ use Masilia\IbexaConsent\Text\TextPicker;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 final class ConfigControllerTest extends TestCase
 {
@@ -35,12 +37,22 @@ final class ConfigControllerTest extends TestCase
             $document = $documents->read(Fixtures::mattcch());
             $snapshots->snapshot = new SnapshotRecord('mattcch_group', 4, DocumentFingerprint::of($document), ['source' => $document, 'config' => $builder->build($document, 4)]);
         }
-        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturn($mayPreview);
+        $permissions = new class($mayPreview) implements SitePermissions {
+            public function __construct(private readonly bool $allowed)
+            {
+            }
+
+            public function can(string $function, Site $site): bool
+            {
+                return $this->allowed;
+            }
+        };
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('/masilia/consent/log');
 
-        return new ConfigController(new ConfigBuilder($registry, $snapshots, $documents, $builder, new TextPicker()), $authorization, $urls);
+        $config = new ConfigBuilder($registry, $snapshots, $documents, $builder, new TextPicker());
+
+        return new ConfigController($config, new PreviewGate($config, $permissions), $urls);
     }
 
     private function request(string $siteaccess = 'mattcch', string $query = ''): Request

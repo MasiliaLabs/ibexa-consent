@@ -32,8 +32,8 @@ final class MatomoProvider implements ConsentServiceProvider
             $base . 'matomo.js',
             sprintf(
                 "var _paq=window._paq=window._paq||[];_paq.push(['trackPageView']);_paq.push(['enableLinkTracking']);_paq.push(['setTrackerUrl',%s]);_paq.push(['setSiteId',%s]);",
-                json_encode($base . 'matomo.php', JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-                json_encode($id, JSON_THROW_ON_ERROR),
+                json_encode($base . 'matomo.php', JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
+                json_encode($id, JSON_THROW_ON_ERROR | JSON_HEX_TAG),
             ),
             true,
         );

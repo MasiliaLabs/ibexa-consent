@@ -20,4 +20,5 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 - Statistics (choices per category and per day, rate of acceptance), kept as counts only; `masilia:consent:export` and `masilia:consent:import` (and buttons in the admin) to move a policy between sites and environments; `masilia:consent:purge-log`.
 - Banner: "Reject" and "Accept" are as visible as each other by default (the `emphasis` style option), a link to the policy of privacy (address and label per language), and a small button that reopens the panel once the visitor has chosen (the `reopen` style option).
 - Admin: the services are added from a window with a search and a filter by category; a language whose texts are incomplete is marked; leaving the page with unsaved changes asks first.
+- The public log endpoint accepts a choice only from the site's own origin and thirty a minute from one address; publishing what is already live changes nothing (visitors are not asked again); the draft preview follows the "Site" limitation of the role; the snapshot cache expires after five minutes; what an editor gives can no longer close a script tag; the statistics cover 30 or 90 days.
 

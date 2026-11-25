@@ -25,11 +25,14 @@
     "type": "ibexa-bundle",
     "require": {
         "php": ">=8.3",
+        "doctrine/dbal": "^3.8 || ^4.0",
         "doctrine/doctrine-bundle": "^2.13",
         "doctrine/doctrine-migrations-bundle": "^3.4",
+        "doctrine/migrations": "^3.8",
         "doctrine/orm": "^2.20 || ^3.0",
         "ibexa/admin-ui": "^5.0",
         "ibexa/core": "^5.0",
+        "knplabs/knp-menu": "^3.4",
         "masilia/ibexa-admin-kit": "^0.1.4",
         "masilia/ibexa-sites": "^0.2.10",
         "psr/cache": "^3.0",
@@ -43,6 +46,7 @@
         "symfony/http-kernel": "^7.4",
         "symfony/routing": "^7.4",
         "symfony/security-core": "^7.4",
+        "symfony/security-csrf": "^7.4",
         "symfony/webpack-encore-bundle": "^2.0",
         "symfony/yaml": "^7.4",
         "twig/twig": "^3.8"

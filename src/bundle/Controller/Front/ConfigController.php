@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Controller\Front;
 
-use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
  * The configuration the banner reads: what was published for the site of the siteaccess served, with the texts in its language. It is
@@ -27,7 +26,7 @@ final class ConfigController
 
     public function __construct(
         private readonly ConfigBuilder $config,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private readonly PreviewGate $previews,
         private readonly UrlGeneratorInterface $urls,
     ) {
     }
@@ -40,7 +39,7 @@ final class ConfigController
             return new JsonResponse(null, Response::HTTP_NOT_FOUND);
         }
 
-        $preview = $request->query->getBoolean('preview') && $this->authorization->isGranted(new Attribute('masilia_consent', 'view'));
+        $preview = $request->query->getBoolean('preview') && $this->previews->allowed($siteaccess->name);
         $config = $preview ? $this->config->draft($siteaccess->name) : $this->config->build($siteaccess->name);
         if ($config === null) {
             return new JsonResponse(null, Response::HTTP_NOT_FOUND);

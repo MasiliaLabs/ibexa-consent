@@ -63,6 +63,8 @@ export interface SiteSummary {
     identifier: string;
     name: string;
     status: string;
+    /** The role of the user lets him change the policy of this site, not only see it */
+    canManage: boolean;
 }
 
 export interface SitesData {
