@@ -9,7 +9,7 @@ import { Spinner } from '@masilia-admin-kit/Spinner';
 import { TableHeader } from '@masilia-admin-kit/Table';
 import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
-import { isDirty } from './doc';
+import { isDirty, servicesToCheck } from './doc';
 import { t } from './messages';
 import { PreviewTab } from './PreviewTab';
 import { Providers } from './Providers';
@@ -55,6 +55,8 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
     /** The message of a log or statistics call that failed: shown instead of the tab, never as an empty tab */
     const [tabError, setTabError] = useState<{ tab: string; message: string } | null>(null);
     const [importing, setImporting] = useState<{ file: string; payload: unknown } | null>(null);
+    /** What the imported file brought from the environment it was written in (ids of measure…): shown until the policy is published */
+    const [toCheck, setToCheck] = useState<string[]>([]);
     const fileInput = useRef<HTMLInputElement>(null);
 
     const show = useCallback((next: SiteDocument): void => {
@@ -128,7 +130,7 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
         return () => window.removeEventListener('beforeunload', warn);
     }, [unsaved]);
 
-    const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string, failureTitle?: string): Promise<void> => {
+    const run = async (action: () => Promise<{ ok: true; data: SiteDocument } | { ok: false; message: string; problems: FieldProblem[] }>, flash: string, failureTitle?: string, done?: (next: SiteDocument) => void): Promise<void> => {
         setBusy(true);
         const result = await action();
         setBusy(false);
@@ -136,6 +138,7 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
             show(result.data);
             setAlert(null);
             notify('success', flash);
+            done?.(result.data);
         } else {
             setProblems(result.problems);
             setAlert(failureTitle === undefined ? null : { title: failureTitle, problems: result.problems });
@@ -214,6 +217,12 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                         )}
                     />
                     {doc !== null && !doc.exists ? <Notice role="status">{t('policy.none')}</Notice> : null}
+                    {toCheck.length > 0 ? (
+                        <Notice role="status">
+                            <strong>{t('import.check')}</strong>
+                            <ul>{toCheck.map((line) => <li key={line}>{line}</li>)}</ul>
+                        </Notice>
+                    ) : null}
                     {alert !== null && alert.problems.length > 0 ? (
                         <div className="ibexa-alert ibexa-alert--error" role="alert">
                             <strong>{alert.title}</strong>
@@ -246,7 +255,7 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                         danger
                         busy={busy}
                         onCancel={() => setImporting(null)}
-                        onConfirm={() => { const payload = importing.payload; setImporting(null); void run(() => api.import(siteId, payload), t('flash.imported'), t('import.cannot')); }}
+                        onConfirm={() => { const payload = importing.payload; setImporting(null); void run(() => api.import(siteId, payload), t('flash.imported'), t('import.cannot'), (next) => setToCheck(servicesToCheck(next))); }}
                     >
                         {t('import.confirm.body', { file: importing.file })}
                     </ConfirmDialog>
@@ -271,7 +280,7 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                         cancelLabel={t('action.cancel')}
                         busy={busy}
                         onCancel={() => setConfirming(false)}
-                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published'), t('publish.cannot')); }}
+                        onConfirm={() => { setConfirming(false); void run(() => api.publish(siteId), t('flash.published'), t('publish.cannot'), () => setToCheck([])); }}
                     >
                         {policy?.status === 'published' ? t('publish.again') : t('publish.first')}
                     </ConfirmDialog>

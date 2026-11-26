@@ -141,6 +141,19 @@ export function removeCookie(doc: SiteDocument, index: number): SiteDocument {
 }
 
 /** What the API takes: the document without what is read-only. */
+/** What a policy that was brought by a file carries from the environment it was written in: the filled settings of the enabled services (the id of a measure, a script address). One line per service, "Name: id=…". */
+export function servicesToCheck(doc: SiteDocument): string[] {
+    return doc.services.flatMap((service) => {
+        const settings = Object.entries(service.settings).filter(([, value]) => value !== '');
+        if (!service.enabled || settings.length === 0) {
+            return [];
+        }
+        const name = doc.catalogue.find((c) => c.identifier === service.provider)?.label ?? service.provider;
+
+        return [`${service.instance === '' ? name : `${name} · ${service.instance}`}: ${settings.map(([key, value]) => `${key}=${value}`).join(', ')}`];
+    });
+}
+
 export function toBody(doc: SiteDocument): Record<string, unknown> {
     return { policy: doc.policy, texts: doc.texts, categories: doc.categories, services: doc.services, cookies: doc.cookies };
 }

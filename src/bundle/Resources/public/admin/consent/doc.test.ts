@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { categoryTone, filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
+import { categoryTone, servicesToCheck, filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -146,4 +146,20 @@ test('the four starting categories each have a colour of their own, and another 
         assert.ok(['primary-alt', 'info', 'success', 'warning', 'primary', 'neutral'].includes(categoryTone(id)));
     }
     assert.notEqual(new Set(['social_networks', 'newsletter', 'a_b', 'maps', 'video', 'chat'].map(categoryTone)).size, 1, 'not all the same');
+});
+
+test('what a file brings from its environment is listed per enabled service that has a setting', () => {
+    const base = doc();
+    const withServices: SiteDocument = {
+        ...base,
+        services: [
+            { provider: 'ga4', instance: '', category: 'analytics', settings: { id: 'G-ABC123' }, enabled: true },
+            { provider: 'custom', instance: 'chat', category: 'marketing', settings: { src: 'https://chat.example/x.js', note: '' }, enabled: true },
+            { provider: 'matomo', instance: '', category: 'analytics', settings: { id: '7' }, enabled: false },
+            { provider: 'youtube', instance: '', category: 'media', settings: {}, enabled: true },
+        ],
+    };
+
+    assert.deepEqual(servicesToCheck(withServices), ['GA4: id=G-ABC123', 'Custom script · chat: src=https://chat.example/x.js']);
+    assert.deepEqual(servicesToCheck(base), []);
 });

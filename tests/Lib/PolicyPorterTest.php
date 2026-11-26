@@ -102,4 +102,22 @@ final class PolicyPorterTest extends TestCase
         self::assertSame([], $porter->import(Fixtures::mattcch(), $payload, publish: true));
         self::assertSame(1, $this->snapshots->snapshot?->version);
     }
+
+    public function testWhatComesFromTheEnvironmentOfTheFileIsListedToBeChecked(): void
+    {
+        $payload = $this->porter()->export(Fixtures::mattcch());
+        $payload['document']['services'] = [
+            ['provider' => 'ga4', 'instance' => '', 'category' => 'analytics', 'settings' => ['id' => 'G-ABC123'], 'enabled' => true],
+            ['provider' => 'custom', 'instance' => 'chat', 'category' => 'marketing', 'settings' => ['src' => 'https://chat.example/x.js', 'note' => ''], 'enabled' => true],
+            ['provider' => 'matomo', 'instance' => '', 'category' => 'analytics', 'settings' => ['id' => '7'], 'enabled' => false],
+            ['provider' => 'youtube', 'instance' => '', 'category' => 'media', 'settings' => [], 'enabled' => true],
+        ];
+
+        self::assertSame(
+            ['ga4: id=G-ABC123', 'custom · chat: src=https://chat.example/x.js'],
+            PolicyPorter::identifiersToCheck($payload),
+            'only the enabled services that carry a setting, an empty setting left out',
+        );
+        self::assertSame([], PolicyPorter::identifiersToCheck(['format' => 'masilia-consent']));
+    }
 }

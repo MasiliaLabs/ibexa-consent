@@ -132,6 +132,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'import.cannot': 'The file cannot be used as it is:',
     'import.unreadable': 'This file is not a JSON document.',
     'flash.imported': 'The working copy was replaced by the file.',
+    'import.check': 'These settings come from the file and may be those of the environment it was written in (the id of a measure, for one). Check them before you publish:',
     'lang.incomplete': 'texts missing',
     'text.policy_label': 'Label of the link to the policy of privacy',
     'text.policy_url': 'Address of the policy of privacy (https://… or /privacy)',

@@ -56,6 +56,11 @@ final class ConsentImportCommand extends Command
         }
 
         $io->success(sprintf('The policy of "%s" was replaced%s.', $site->identifier, $input->getOption('publish') === true ? ' and published' : ' (not published yet)'));
+        $identifiers = PolicyPorter::identifiersToCheck($payload);
+        if ($identifiers !== []) {
+            $io->warning('These settings come from the file, and may be those of the environment it was written in (the id of a measure, for one). Check them' . ($input->getOption('publish') === true ? ':' : ' before you publish:'));
+            $io->listing($identifiers);
+        }
 
         return Command::SUCCESS;
     }

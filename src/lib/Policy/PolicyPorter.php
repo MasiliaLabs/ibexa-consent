@@ -42,6 +42,40 @@ final class PolicyPorter
     }
 
     /**
+     * What an imported document brings that belongs to the environment it was written in: the settings of the enabled services (the id of a
+     * measure, a script address). A document written in development may carry the id of a test property, so these are to be read before
+     * the policy is published.
+     *
+     * @param array<string, mixed> $payload as exported
+     *
+     * @return list<string> one line per service with settings, such as "ga4: id=G-ABC123"
+     */
+    public static function identifiersToCheck(array $payload): array
+    {
+        $lines = [];
+        $services = is_array($payload['document']['services'] ?? null) ? $payload['document']['services'] : [];
+        foreach ($services as $service) {
+            if (!is_array($service) || ($service['enabled'] ?? true) !== true || !is_array($service['settings'] ?? null)) {
+                continue;
+            }
+            $settings = [];
+            foreach ($service['settings'] as $name => $value) {
+                if (is_scalar($value) && (string) $value !== '') {
+                    $settings[] = sprintf('%s=%s', $name, $value);
+                }
+            }
+            if ($settings === []) {
+                continue;
+            }
+            $name = (string) ($service['provider'] ?? '');
+            $instance = (string) ($service['instance'] ?? '');
+            $lines[] = sprintf('%s: %s', $instance === '' ? $name : $name . ' · ' . $instance, implode(', ', $settings));
+        }
+
+        return $lines;
+    }
+
+    /**
      * Replaces the working copy of the site by the document (creating the policy when the site has none), and publishes it when asked.
      *
      * @param array<string, mixed> $payload as exported

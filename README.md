@@ -174,7 +174,7 @@ for an empty optional one.
 | `masilia:consent:init <site>` | Creates the policy of a site as a draft (4 categories, texts for the languages of the site). |
 | `masilia:consent:publish <site>` | Publishes the working copy: freezes it as a snapshot, raises the version (visitors are asked again). |
 | `masilia:consent:export <site> [file]` | Exports the working copy (settings, texts of every language, categories, services, cookies, style) as JSON. |
-| `masilia:consent:import <file> --site=<id> [--publish]` | Replaces the working copy by an exported document, creating the policy when needed. This is how what an editor wrote in development reaches production. |
+| `masilia:consent:import <file> --site=<id> [--publish]` | Replaces the working copy by an exported document, creating the policy when needed. This is how what an editor wrote in development reaches production. It lists the settings of the services (ids of measure) the file brings: read them before you publish, they may be those of the development. |
 | `masilia:consent:purge-log [--days=N]` | Removes the log entries older than `log.retention_days` (the daily counts are kept). |
 
 The same export and import are buttons of the admin page, next to Save and Publish. The configuration of the bundle (`masilia_ibexa_consent`):

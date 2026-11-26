@@ -652,6 +652,11 @@
         <target>La copie de travail a été remplacée par le fichier.</target>
         <note>key: flash.imported</note>
       </trans-unit>
+      <trans-unit id="import.check" resname="import.check">
+        <source>These settings come from the file and may be those of the environment it was written in (the id of a measure, for one). Check them before you publish:</source>
+        <target>Ces réglages viennent du fichier et peuvent être ceux de l’environnement où il a été écrit (l’identifiant d’une mesure, par exemple). Vérifiez-les avant de publier :</target>
+        <note>key: import.check</note>
+      </trans-unit>
       <trans-unit id="lang.incomplete" resname="lang.incomplete">
         <source>texts missing</source>
         <target>textes manquants</target>
