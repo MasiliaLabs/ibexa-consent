@@ -4,6 +4,10 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-26
+
+The assistant of `masilia/ibexa-ai` can handle the cookie policies. Additive: nothing changes for a project that does not install `masilia/ibexa-ai`.
+
 ### Added
 - With `masilia/ibexa-ai` installed, the assistant of the admin handles the cookie policy of a site, through nine capabilities of the domain `consent`: `consent.sites`, `consent.describe`, `consent.catalogue`, `consent.check`, `consent.stats` (read), `consent.create`, `consent.edit`, `consent.publish` (write, with an approval card) and `consent.discard` (destructive). The roles of the user decide, with the policy `masilia_consent` and its **Site** limitation, as in the admin. `consent.edit` takes a list of operations that follow the rules of the editor of the admin; nothing is kept when one is wrong. Nothing to configure: they are loaded only when `masilia/ibexa-ai` is installed.
 - A skill for the assistant (`Masilia\IbexaConsent\Skill\ConsentSkill`): the order of the steps, never to invent an id of measure, texts in every language of the site, to ask before a publication that asks every visitor again.
@@ -55,5 +59,6 @@ First release: the cookie consent of the front sites of Ibexa 5, one policy per 
 - The menu entry and the title of the page (heading, breadcrumb and browser tab) are **Cookie manager** ("Gestionnaire de cookies" in French). The heading of the list stays "Cookie policies".
 - Fix: the Statistics tab showed no data even though choices were recorded. Reading the counts through the ORM failed (a date cannot be part of the identifier of a managed entity: "DateTimeImmutable could not be converted to string") and the tab showed that failure as "no data". The counts are now read with a plain query (tested against a real SQLite database), and the Statistics and Log tabs show the error when their call fails instead of an empty tab.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-consent/releases/tag/0.1.0
