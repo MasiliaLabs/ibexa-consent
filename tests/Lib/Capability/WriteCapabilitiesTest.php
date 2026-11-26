@@ -23,7 +23,7 @@ final class WriteCapabilitiesTest extends TestCase
 
     private function edit(CapabilityWorld $w): ConsentEditCapability
     {
-        return new ConsentEditCapability($w->scope, $w->documents, $w->patch, $w->validator, $w->editor);
+        return new ConsentEditCapability($w->scope, $w->documents, $w->patch, $w->validator, $w->editor, $w->initializer);
     }
 
     private function publish(CapabilityWorld $w): ConsentPublishCapability
@@ -143,6 +143,47 @@ final class WriteCapabilitiesTest extends TestCase
         self::assertStringContainsString('visitors see nothing until the policy is published', $preview->toApprovalText(Risk::WRITE));
     }
 
+    public function testInABatchTheEditIsShownOnTheDefaultPolicyThatTheCreationMakes(): void
+    {
+        // the card is made before consent.create has run: the site has no policy yet
+        $w = new CapabilityWorld(null, false);
+        $preview = $this->edit($w)->preview(self::ops([
+            ['op' => 'set_text', 'language' => 'fr', 'key' => 'title', 'value' => 'Vos cookies'],
+            ['op' => 'set_category_text', 'identifier' => 'analytics', 'language' => 'fr', 'key' => 'name', 'value' => 'Mesure d\'audience'],
+            ['op' => 'set_category_default', 'identifier' => 'analytics', 'enabled' => true],
+            ['op' => 'set_style', 'field' => 'theme', 'value' => 'dark'],
+        ]));
+
+        self::assertSame('Edit the cookie policy: 4 change(s)', $preview->title, 'the operations on the default categories are not dropped');
+        self::assertSame([['Site', 'Mattcch (mattcch_group)'], ['Applied to', 'the default policy that consent.create makes']], array_slice($preview->rows, 0, 2));
+        $before = $w->initializer->defaultDocument(['en', 'fr'])['texts']['fr']['title'];
+        self::assertContains(['fr · title', '«' . $before . '» → «Vos cookies»'], $preview->rows, 'the "before" is the default text, not "(empty)"');
+        self::assertContains(['category analytics · on by default', '«no» → «yes»'], $preview->rows);
+        self::assertSame([], $w->writer->created, 'a preview writes nothing');
+    }
+
+    public function testThePolicyOfAnExistingSiteIsNotLabelledAsTheDefaultOne(): void
+    {
+        $preview = $this->edit(new CapabilityWorld())->preview(self::ops([['op' => 'set_style', 'field' => 'theme', 'value' => 'dark']]));
+
+        self::assertNotContains(['Applied to', 'the default policy that consent.create makes'], $preview->rows);
+    }
+
+    public function testTheDefaultDocumentIsWhatTheCreationWrites(): void
+    {
+        $w = new CapabilityWorld(null, false);
+        $default = $w->initializer->defaultDocument(['en', 'fr']);
+
+        self::assertTrue($w->initializer->initialize('mattcch_group', ['en', 'fr']));
+        [$record, $texts, $categories] = $w->writer->created[0];
+        self::assertSame($default['texts'], $texts);
+        self::assertSame($default['categories'], $categories);
+        self::assertSame($record->retentionDays, $default['policy']['retentionDays']);
+        self::assertSame($record->cookieName, $default['policy']['cookieName']);
+        self::assertSame([], $default['services']);
+        self::assertSame([], $default['cookies']);
+    }
+
     public function testAnEditThatChangesNothingSaysSoAndWritesNothing(): void
     {
         $w = new CapabilityWorld();
@@ -224,9 +265,10 @@ final class WriteCapabilitiesTest extends TestCase
 
         self::assertNull($publish->validate(['site' => 'mattcch_group']));
         $preview = $publish->preview(['site' => 'mattcch_group']);
-        self::assertContains(['Live now', 'no policy yet'], $preview->rows);
+        self::assertContains(['Live now', 'nothing: no version is live yet'], $preview->rows);
         self::assertContains(['After', 'version 1'], $preview->rows);
         self::assertStringContainsString('goes live on the site for all its visitors', implode(' ', $preview->notes));
+        self::assertStringContainsString('it goes live for all visitors', $preview->title, 'the title is what a batch card always shows');
 
         $answer = $publish->execute(['site' => 'mattcch_group']);
         self::assertTrue($answer->success, $answer->message);
@@ -234,20 +276,23 @@ final class WriteCapabilitiesTest extends TestCase
         self::assertSame(['mattcch_group'], $w->purger->purged);
     }
 
-    public function testAPublicationThatChangesNothingIsSaidAndOneThatChangesSomethingWarnsThatVisitorsAreAskedAgain(): void
+    public function testTheWarningThatVisitorsAreAskedAgainIsInTheTitleWhateverTheStateOfTheWorkingCopy(): void
     {
+        // A batch card shows the title and the first rows of a step, and the notes of a destructive step only: the warning cannot be a note. And
+        // the state read when the card is made is the one before the other steps ran: it cannot say "nothing changes" either.
         $w = new CapabilityWorld();
         $w->publisher->publish($w->site());
         $publish = $this->publish($w);
 
         $same = $publish->preview(['site' => 'mattcch_group']);
-        self::assertSame('Publish the cookie policy: nothing to change', $same->title);
-        self::assertStringContainsString('nobody is asked again', implode(' ', $same->notes));
+        self::assertSame('Publish the cookie policy: visitors are asked again if it changed', $same->title);
+        self::assertContains(['After', 'version 2 if the working copy has changed, else still 1'], $same->rows);
+        self::assertStringContainsString('nobody is asked again', implode(' ', $same->notes), 'said as what is true at this moment, for a publication on its own');
 
         $w->store->translations['policy:mattcch_group']['en']['title'] = 'A new title';
         $changed = $publish->preview(['site' => 'mattcch_group']);
-        self::assertSame('Publish the cookie policy', $changed->title);
-        self::assertContains(['After', 'version 2'], $changed->rows);
+        self::assertSame($same->title, $changed->title, 'the same warning: an edit before it in a batch may change what is live');
+        self::assertStringNotContainsString('nobody is asked again', implode(' ', $changed->notes));
         self::assertStringContainsString('Every visitor is asked for their choice again', $changed->toApprovalText(Risk::WRITE));
         self::assertSame(2, $publish->execute(['site' => 'mattcch_group'])->data['version']);
     }
@@ -297,6 +342,8 @@ final class WriteCapabilitiesTest extends TestCase
         $preview = $discard->preview(['site' => 'mattcch_group']);
         self::assertSame('Back to', $preview->rows[1][0]);
         self::assertStringStartsWith('version 1, published ', $preview->rows[1][1]);
+        self::assertSame(['Lost', 'texts (en): title'], $preview->rows[2], 'what is lost is named, not only said');
+        self::assertStringContainsString('they are lost for good', $preview->title);
         self::assertStringContainsString('lost for good', $preview->toApprovalText(Risk::DESTRUCTIVE));
 
         $answer = $discard->execute(['site' => 'mattcch_group']);

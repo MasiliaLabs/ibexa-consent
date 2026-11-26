@@ -12,6 +12,7 @@ use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\PolicyDocuments;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
+use Masilia\IbexaConsent\Policy\PolicyInitializer;
 use Masilia\IbexaConsent\Policy\PolicyPatch;
 use Masilia\IbexaConsent\Policy\PolicyPatchResult;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
@@ -26,6 +27,7 @@ final class ConsentEditCapability extends ConsentSiteCapability
         private readonly PolicyPatch $patch,
         private readonly PolicyValidator $validator,
         private readonly PolicyEditor $editor,
+        private readonly PolicyInitializer $initializer,
     ) {
         parent::__construct($scope);
     }
@@ -137,8 +139,14 @@ final class ConsentEditCapability extends ConsentSiteCapability
 
     protected function previewFor(Site $site, array $arguments): Preview
     {
-        $result = $this->patch->apply($this->documents->read($site) ?? [], (array) ($arguments['operations'] ?? []), SiteLanguages::of($site));
+        $languages = SiteLanguages::of($site);
+        $document = $this->documents->read($site);
+        // In a batch, the card is made before consent.create has run: the edit is shown on the policy that step makes, not on nothing.
+        $result = $this->patch->apply($document ?? $this->initializer->defaultDocument($languages), (array) ($arguments['operations'] ?? []), $languages);
         $rows = [self::siteRow($site), ...$result->changes];
+        if ($document === null) {
+            array_splice($rows, 1, 0, [['Applied to', 'the default policy that consent.create makes']]);
+        }
         if ($result->changes === []) {
             return new Preview('Edit the cookie policy: nothing changes', $rows, ['The working copy has these values already.']);
         }

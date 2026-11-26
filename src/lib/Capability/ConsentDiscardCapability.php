@@ -75,10 +75,15 @@ final class ConsentDiscardCapability extends ConsentSiteCapability
     protected function previewFor(Site $site, array $arguments): Preview
     {
         $published = $this->editor->read($site)['published'];
+        $lost = $this->publisher->unpublishedChanges($site);
 
         return new Preview(
-            'Discard the changes to the cookie policy',
-            [self::siteRow($site), ['Back to', $published === null ? 'the published version' : sprintf('version %d, published %s', $published['version'], $published['at'])]],
+            'Discard the changes to the cookie policy: they are lost for good',
+            [
+                self::siteRow($site),
+                ['Back to', $published === null ? 'the published version' : sprintf('version %d, published %s', $published['version'], $published['at'])],
+                ['Lost', $lost === [] ? 'nothing now (what an earlier step of the same call changes is lost too)' : implode('; ', $lost)],
+            ],
             ['The changes made since then are lost for good.', 'Visitors are not affected: they see the published version all along.'],
         );
     }

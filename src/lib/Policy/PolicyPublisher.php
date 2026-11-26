@@ -57,6 +57,20 @@ final class PolicyPublisher
         return [];
     }
 
+    /**
+     * What the working copy has that the latest publication has not, in a few words per part (see {@see PolicyDifference}): what is lost
+     * by {@see discard()}. Empty when nothing was published, or nothing moved.
+     *
+     * @return list<string>
+     */
+    public function unpublishedChanges(Site $site): array
+    {
+        $document = $this->documents->read($site);
+        $snapshot = $this->snapshots->latest($site->identifier);
+
+        return $document === null || $snapshot === null ? [] : PolicyDifference::summary($snapshot->payload['source'], $document);
+    }
+
     /** Puts the working copy back as it was at the latest publication. False when there is none. */
     public function discard(Site $site): bool
     {

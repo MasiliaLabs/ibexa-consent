@@ -33,7 +33,7 @@ final class ConsentSkillTest extends TestCase
             new ConsentCheckCapability($w->scope, $w->documents, $w->validator, $w->editor),
             new ConsentStatsCapability($w->scope, $w->stats),
             new ConsentCreateCapability($w->scope, $w->documents, $w->initializer),
-            new ConsentEditCapability($w->scope, $w->documents, $w->patch, $w->validator, $w->editor),
+            new ConsentEditCapability($w->scope, $w->documents, $w->patch, $w->validator, $w->editor, $w->initializer),
             new ConsentPublishCapability($w->scope, $w->documents, $w->validator, $w->editor, $w->publisher),
             new ConsentDiscardCapability($w->scope, $w->editor, $w->publisher),
         ];

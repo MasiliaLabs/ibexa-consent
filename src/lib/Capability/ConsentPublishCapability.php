@@ -81,21 +81,25 @@ final class ConsentPublishCapability extends ConsentSiteCapability
 
     protected function previewFor(Site $site, array $arguments): Preview
     {
+        // What a batch (propose_changes) shows of a step is its title and its first rows, and the notes only of a destructive one: so what the
+        // person must know before approving is in the title. The state read here is the one before the other steps of a batch have run, so the
+        // preview never says "nothing changes": an edit that comes before may change what is live.
         $published = $this->editor->read($site)['published'];
         $rows = [self::siteRow($site)];
         if ($published === null) {
-            $rows[] = ['Live now', 'no policy yet'];
+            $rows[] = ['Live now', 'nothing: no version is live yet'];
             $rows[] = ['After', 'version 1'];
 
-            return new Preview('Publish the cookie policy', $rows, ['The cookie banner goes live on the site for all its visitors.']);
+            return new Preview('Publish the cookie policy: it goes live for all visitors', $rows, ['The cookie banner goes live on the site for all its visitors.']);
         }
         $rows[] = ['Live now', sprintf('version %d, published %s', $published['version'], $published['at'])];
+        $rows[] = ['After', sprintf('version %d if the working copy has changed, else still %d', $published['version'] + 1, $published['version'])];
+        $notes = ['Every visitor is asked for their choice again on their next visit, when something changed.', 'The cache of the site is purged.'];
         if (!$published['hasChanges']) {
-            return new Preview('Publish the cookie policy: nothing to change', $rows, ['The working copy is what is live already: nothing is published and nobody is asked again.']);
+            $notes[] = 'At this moment the working copy is what is live already: publishing changes nothing, and nobody is asked again.';
         }
-        $rows[] = ['After', sprintf('version %d', $published['version'] + 1)];
 
-        return new Preview('Publish the cookie policy', $rows, ['Every visitor is asked for their choice again on their next visit.', 'The cache of the site is purged.']);
+        return new Preview('Publish the cookie policy: visitors are asked again if it changed', $rows, $notes);
     }
 
     protected function run(Site $site, array $arguments): CapabilityResult
