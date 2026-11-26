@@ -2,7 +2,7 @@
 
 Cookie consent for the front sites of Ibexa 5. One policy per site of the `masilia/ibexa-sites` registry, texts in the language of the siteaccess, scripts of other packages held back until the visitor accepts their category, a banner and a preferences panel (React) that a theme can restyle.
 
-**Admin → Cookies** lists the policies of the sites the user may see, with where each site is served (each address with the language it
+**Admin → Cookie manager** lists the policies of the sites the user may see, with where each site is served (each address with the language it
 serves) and where the policy stands (no policy, draft, published, changes not published). A line opens the editor of that site (`/consent/<site>`), and a site without a
 policy gets one from the list.
 
@@ -28,7 +28,7 @@ php bin/console doctrine:migrations:migrate
 php bin/console masilia:consent:init <site identifier>   # default policy, as a draft: 4 categories, texts in en/fr/ar
 ```
 
-Register the bundle and import its routes (`@MasiliaIbexaConsentBundle/Resources/config/routes.yaml`). Publish the policy from the **Cookies** page of the admin.
+Register the bundle and import its routes (`@MasiliaIbexaConsentBundle/Resources/config/routes.yaml`). Publish the policy from the **Cookie manager** page of the admin.
 
 ## Front office
 
@@ -151,7 +151,7 @@ The policy sets `position` (bottom, bottom-left, bottom-right, top), `layout` (c
 
 ## Editing
 
-The first tab of the **Cookies** page, **Banner and panel**, shows the banner and the panel as a visitor gets them, drawn from the policy being
+The first tab of the **Cookie manager** page, **Banner and panel**, shows the banner and the panel as a visitor gets them, drawn from the policy being
 edited (the stylesheet of the real front build, in a frame: the admin's own styles do not reach it). Switch between the banner, the panel and the
 button that is left after the choice, and between a desktop and a phone width.
 

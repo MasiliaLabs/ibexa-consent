@@ -9,7 +9,7 @@
       </trans-unit>
       <trans-unit id="ui.title" resname="ui.title">
         <source>Cookies</source>
-        <target>Cookies</target>
+        <target>Cookie manager</target>
         <note>key: ui.title</note>
       </trans-unit>
       <trans-unit id="ui.intro" resname="ui.intro">
