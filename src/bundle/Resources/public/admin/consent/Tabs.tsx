@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { CheckboxField } from '@masilia-admin-kit/Checkbox';
 import { DropdownField } from '@masilia-admin-kit/Dropdown';
-import { TextField } from '@masilia-admin-kit/Field';
+import { InlineInput, TextField } from '@masilia-admin-kit/Field';
 import { messageFor } from '@masilia-admin-kit/http';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { IconButton } from '@masilia-admin-kit/IconButton';
@@ -11,14 +11,16 @@ import { Notice } from '@masilia-admin-kit/Notice';
 import { Section } from '@masilia-admin-kit/Section';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import { CatalogueDialog } from './Catalogue';
-import { InfoTip } from './InfoTip';
 import type { Column } from '@masilia-admin-kit/Table';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, categoryTone, incompleteLanguages, instanceName, languageLabel, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
+    addCategory, addCookie, addService, canRemoveCategory, categoryTone, incompleteLanguages, instanceName, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setServiceSetting, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
 import { StatTile } from '@masilia-admin-kit/StatTile';
+import { InfoTip } from '@masilia-admin-kit/InfoTip';
+import { FormStack, Inline, Muted, Toolbar } from '@masilia-admin-kit/Layout';
+import { languageLabel } from '@masilia-admin-kit/language';
 import type { LogEntry, SiteDocument, StatsData } from './types';
 
 export interface TabProps {
@@ -46,9 +48,9 @@ export function LanguageSelect({ doc, language, onLanguage }: Pick<TabProps, 'do
 
 function LanguageBar({ doc, language, onLanguage }: Pick<TabProps, 'doc' | 'language' | 'onLanguage'>): React.ReactElement {
     return (
-        <div className="masilia-consent-toolbar">
+        <Toolbar>
             <LanguageSelect doc={doc} language={language} onLanguage={onLanguage} />
-        </div>
+        </Toolbar>
     );
 }
 
@@ -60,12 +62,12 @@ export function hasProblem(problems: FieldProblem[], prefix: string): boolean {
 /** The title of a section, as the AI settings page writes one: the name, tags, then a muted summary. */
 function Title({ name, children, summary, tip }: { name: string; children?: React.ReactNode; summary?: string; tip?: string }): React.ReactElement {
     return (
-        <span className="masilia-consent-title">
+        <Inline>
             <strong>{name}</strong>
             {children}
             {tip !== undefined && tip !== '' ? <InfoTip text={tip} focusable={false} /> : null}
-            {summary !== undefined && summary !== '' ? <span className="masilia-consent-muted">{summary}</span> : null}
-        </span>
+            {summary !== undefined && summary !== '' ? <Muted>{summary}</Muted> : null}
+        </Inline>
     );
 }
 
@@ -74,7 +76,7 @@ export function TextsForm({ doc, language, problems, disabled, onChange }: Omit<
     const texts = doc.texts[language] ?? {};
 
     return (
-        <div className="masilia-consent-form">
+        <FormStack>
             {TEXT_KEYS.map((key) => (
                 <TextField
                     key={`${language}-${key}`}
@@ -86,7 +88,7 @@ export function TextsForm({ doc, language, problems, disabled, onChange }: Omit<
                     onChange={(value) => onChange(setBannerText(doc, language, key, value))}
                 />
             ))}
-        </div>
+        </FormStack>
     );
 }
 
@@ -94,21 +96,14 @@ export function CategoriesTab({ doc, language, problems, disabled, onChange, onL
     const [name, setName] = useState('');
 
     return (
-        <div className="masilia-consent-form">
+        <FormStack>
             <LanguageBar doc={doc} language={language} onLanguage={onLanguage} />
             <TableHeader
                 headline={t('tab.categories')}
                 count={doc.categories.length}
                 actions={(
                     <>
-                        <input
-                            className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
-                            value={name}
-                            placeholder={t('cat.add.placeholder')}
-                            aria-label={t('cat.add')}
-                            disabled={disabled}
-                            onChange={(event) => setName(event.target.value)}
-                        />
+                        <InlineInput value={name} onChange={setName} placeholder={t('cat.add.placeholder')} ariaLabel={t('cat.add')} disabled={disabled} />
                         <Button type="secondary" size="small" icon="add" disabled={disabled || name.trim() === ''} onClick={() => { onChange(addCategory(doc, language, name.trim())); setName(''); }}>
                             {t('cat.add')}
                         </Button>
@@ -159,7 +154,7 @@ export function CategoriesTab({ doc, language, problems, disabled, onChange, onL
                     </Section>
                 );
             })}
-        </div>
+        </FormStack>
     );
 }
 
@@ -168,7 +163,7 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
     const categories = doc.categories.map((c) => ({ value: c.identifier, label: c.texts[doc.languages[0]]?.name ?? c.identifier }));
 
     return (
-        <div className="masilia-consent-form">
+        <FormStack>
             <TableHeader
                 headline={t('tab.services')}
                 count={doc.services.length}
@@ -223,7 +218,7 @@ export function ServicesTab({ doc, problems, disabled, onChange }: TabProps): Re
                     </Section>
                 );
             })}
-        </div>
+        </FormStack>
     );
 }
 
@@ -232,21 +227,14 @@ export function CookiesTab({ doc, language, problems, disabled, onChange, onLang
     const categories = doc.categories.map((c) => ({ value: c.identifier, label: c.texts[language]?.name ?? c.identifier }));
 
     return (
-        <div className="masilia-consent-form">
+        <FormStack>
             <LanguageBar doc={doc} language={language} onLanguage={onLanguage} />
             <TableHeader
                 headline={t('tab.cookies')}
                 count={doc.cookies.length}
                 actions={(
                     <>
-                        <input
-                            className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
-                            value={pattern}
-                            placeholder={t('ck.add.placeholder')}
-                            aria-label={t('ck.add')}
-                            disabled={disabled}
-                            onChange={(event) => setPattern(event.target.value)}
-                        />
+                        <InlineInput value={pattern} onChange={setPattern} placeholder={t('ck.add.placeholder')} ariaLabel={t('ck.add')} disabled={disabled} />
                         <Button type="secondary" size="small" icon="add" disabled={disabled || pattern.trim() === ''} onClick={() => { onChange(addCookie(doc, pattern)); setPattern(''); }}>
                             {t('ck.add')}
                         </Button>
@@ -280,7 +268,7 @@ export function CookiesTab({ doc, language, problems, disabled, onChange, onLang
                     </div>
                 </Section>
             ))}
-        </div>
+        </FormStack>
     );
 }
 
@@ -301,14 +289,14 @@ export function LogTab({ entries }: { entries: LogEntry[] | null }): React.React
     ];
 
     return (
-        <div className="masilia-consent-form masilia-consent-form--wide">
+        <FormStack wide>
             <TableHeader headline={t('tab.log')} count={entries?.length} />
             {entries === null ? (
                 <Notice role="status">{t('ui.loading')}</Notice>
             ) : (
                 <DataTable columns={columns} rows={entries} rowKey={(entry) => `${entry.date}-${entry.siteaccess}-${entry.ip ?? ''}`} empty={{ info: t('log.empty') }} label={t('tab.log')} />
             )}
-        </div>
+        </FormStack>
     );
 }
 
@@ -329,7 +317,7 @@ export function StatsTab({ doc, language, stats, days, onDays }: { doc: SiteDocu
     const peak = Math.max(1, ...stats.days.map((d) => d.decisions));
 
     return (
-        <div className="masilia-consent-form masilia-consent-form--wide">
+        <FormStack wide>
             <TableHeader
                 headline={t('tab.stats')}
                 notice={t('stats.period', { days: stats.days.length })}
@@ -357,6 +345,6 @@ export function StatsTab({ doc, language, stats, days, onDays }: { doc: SiteDocu
                     </span>
                 ))}
             </div>
-        </div>
+        </FormStack>
     );
 }

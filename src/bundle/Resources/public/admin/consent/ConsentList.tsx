@@ -8,10 +8,13 @@ import { SearchInput } from '@masilia-admin-kit/SearchInput';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import type { Column } from '@masilia-admin-kit/Table';
+import { InfoTip } from '@masilia-admin-kit/InfoTip';
+import { Inline, Muted } from '@masilia-admin-kit/Layout';
+import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
+import { Alert } from '@masilia-admin-kit/Alert';
+import { LinkButton } from '@masilia-admin-kit/LinkButton';
 import { apiBase, createApi } from './api';
-import { InfoTip } from './InfoTip';
 import { t } from './messages';
-import { Providers } from './Providers';
 import { matches, rowStatus, ROW_STATUSES, ROW_TONES, sortRows } from './rows';
 import type { RowStatus } from './rows';
 import type { SiteRow } from './types';
@@ -29,10 +32,10 @@ function PolicyState({ row }: { row: SiteRow }): React.ReactElement {
     }
 
     return (
-        <span className="masilia-consent-title">
+        <Inline>
             <Tag type="success" size="small">{t('status.published', { version: row.published?.version ?? 0 })}</Tag>
             {status === 'changes' ? <Tag type="warning" size="small">{t('status.changes')}</Tag> : null}
-        </span>
+        </Inline>
     );
 }
 
@@ -56,7 +59,7 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
     const shown = useMemo(() => sortRows(matches(rows ?? [], query, status)), [rows, query, status]);
 
     if (failed !== null) {
-        return <div className="ibexa-alert ibexa-alert--error" role="alert">{failed === '' ? t('ui.load_failed') : failed}</div>;
+        return <Alert type="error" title={failed === '' ? t('ui.load_failed') : failed} />;
     }
     if (rows === null) {
         return <p role="status"><Spinner label={t('ui.loading')} /> {t('ui.loading')}</p>;
@@ -82,7 +85,7 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
                 <>
                     <a href={row.editUrl}><strong>{row.name}</strong></a>
                     <br />
-                    <span className="masilia-consent-muted">{row.identifier}</span>
+                    <Muted>{row.identifier}</Muted>
                     {row.siteStatus !== 'active' ? <> <Tag type="neutral" size="small">{t('row.site_inactive')}</Tag></> : null}
                 </>
             ),
@@ -95,17 +98,17 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
 
                 return (
                     <div key={front.url + front.language}>
-                        <span className="masilia-consent-title">
-                            {row.siteStatus === 'active' ? <ExternalLink href={front.url} label={t('row.open_front')}>{shown}</ExternalLink> : <span className="masilia-consent-muted">{shown}</span>}
+                        <Inline>
+                            {row.siteStatus === 'active' ? <ExternalLink href={front.url} label={t('row.open_front')}>{shown}</ExternalLink> : <Muted>{shown}</Muted>}
                             <Tag type="neutral" size="small">{front.language.toUpperCase()}</Tag>
-                        </span>
+                        </Inline>
                     </div>
                 );
             }) : (
-                <span className="masilia-consent-title">
+                <Inline>
                     <Tag type="warning" size="small">{t('row.no_front')}</Tag>
                     <InfoTip text={t('row.no_front.tip')} />
-                </span>
+                </Inline>
             )),
         },
         { key: 'policy', header: t('column.policy'), render: (row) => <PolicyState row={row} /> },
@@ -124,15 +127,15 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
                     {creating === row.identifier ? t('action.saving') : t('action.create_policy')}
                 </Button>
             ) : (
-                <a className="btn ibexa-btn ibexa-btn--secondary ibexa-btn--small" href={row.editUrl} aria-label={`${row.canManage ? t('action.edit') : t('action.view')}: ${row.name}`}>
+                <LinkButton href={row.editUrl} size="small" ariaLabel={`${row.canManage ? t('action.edit') : t('action.view')}: ${row.name}`}>
                     {row.canManage ? t('action.edit') : t('action.view')}
-                </a>
+                </LinkButton>
             )),
         },
     ];
 
     return (
-        <Providers>
+        <AdminProviders t={t}>
             <section className="masilia-consent-list">
                 <FilterCard search={<SearchInput value={query} onChange={setQuery} placeholder={t('list.search')} clearLabel={t('list.search.clear')} />}>
                     <FilterSelect
@@ -152,6 +155,6 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
                     empty={rows.length === 0 ? { info: t('list.empty') } : { info: t('list.none_found') }}
                 />
             </section>
-        </Providers>
+        </AdminProviders>
     );
 }

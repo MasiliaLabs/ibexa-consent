@@ -1,65 +1,25 @@
-{% extends "@ibexadesign/ui/layout.html.twig" %}
+{# The cookies pages: the list of the policies the roles allow, and the editor of one site. The skeleton is the admin kit's. #}
+{% extends '@ibexadesign/masilia_kit/page.html.twig' %}
 
 {% trans_default_domain 'masilia_ibexa_consent' %}
 
-{% block body_class %}masilia-consent-view{% endblock %}
+{% set kit_title = site is not null ? site.name : 'ui.title'|trans %}
+{% set kit_breadcrumbs = view == 'edit'
+    ? [{ url: path('masilia.ibexa_consent.page'), value: 'ui.title'|trans }, { value: site.name }]
+    : [{ value: 'ui.title'|trans }] %}
+{% set kit_entry = 'masilia-consent-react' %}
+{% set kit_body_class = 'masilia-consent-view' %}
+{# The list sits in the container of the admin pages (the width, the margins and the card of every list of the admin), as the other lists
+   do; the editor of a site has its own tabs and no container. #}
+{% set kit_container = view == 'list' %}
+{# The actions of a site's policy, in the context menu of the admin: the editor draws a button in each (ContextSlot, by these names). #}
+{% set kit_actions = view == 'edit' ? ['preview', 'export', 'import', 'discard', 'save', 'publish'] : [] %}
+{% set kit_root = {
+    id: 'masilia-consent-root',
+    data: { view: view, api: path('masilia.ibexa_consent.api.sites'), 'list-url': path('masilia.ibexa_consent.page') }|merge(site is not null ? { site: site.identifier } : {}),
+} %}
 
-{% block stylesheets %}
-    {{ encore_entry_link_tags('ibexa-admin-ui-masilia-consent-react-css', null, 'ibexa') }}
-{% endblock %}
-
-{% block breadcrumbs %}
-    {% if view == 'edit' %}
-        {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
-            { value: 'breadcrumb.admin'|trans },
-            { url: path('masilia.ibexa_consent.page'), value: 'ui.title'|trans },
-            { value: site.name }
-        ]} %}
-    {% else %}
-        {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
-            { value: 'breadcrumb.admin'|trans },
-            { value: 'ui.title'|trans }
-        ]} %}
-    {% endif %}
-{% endblock %}
-
-{% block title %}{{ site is not null ? site.name : 'ui.title'|trans }}{% endblock %}
-
-{% block header %}
-    {% include '@ibexadesign/ui/page_title.html.twig' with { title: site is not null ? site.name : 'ui.title'|trans } %}
-{% endblock %}
-
-{% block context_menu %}
-    {# The actions of a site's policy (preview, export, import, discard, save, publish) are in the context menu of the admin, under ".ibexa-content-menu-wrapper", as the
-       other pages of the admin have theirs. The buttons depend on what is being edited, so the app draws them in these items (ids shared with
-       ContextActions.tsx); "force-show" keeps them out of the "more" menu, which the admin builds once, when the page loads and they are empty. #}
-    {% if view == 'edit' %}
-        {% set menu_items %}
-            {% for slot in ['preview', 'export', 'import', 'discard', 'save', 'publish'] %}
-                <li id="masilia-consent-context-{{ slot }}" class="ibexa-context-menu__item ibexa-adaptive-items__item ibexa-adaptive-items__item--force-show masilia-consent-context-item"></li>
-            {% endfor %}
-        {% endset %}
-
-        {{ include('@ibexadesign/ui/component/context_menu/context_menu.html.twig', { menu_items: menu_items }) }}
-    {% endif %}
-{% endblock %}
-
-{% block content %}
+{% block kit_before_root %}
     {# The stylesheet of the banner as a visitor gets it: the preview is drawn in a frame that loads it (empty when the banner is not built, and on the list). #}
     <template id="masilia-consent-preview-head">{{ previewHead|raw }}</template>
-    {# The list sits in the container of the admin pages (the width, the margins and the card of every list of the admin), as the other
-       lists do; the editor of a site has its own tabs and no container. #}
-    {% if view == 'list' %}<section class="container ibexa-container">{% endif %}
-    <div
-        id="masilia-consent-root"
-        data-view="{{ view }}"
-        data-api="{{ path('masilia.ibexa_consent.api.sites') }}"
-        data-list-url="{{ path('masilia.ibexa_consent.page') }}"
-        {% if site is not null %}data-site="{{ site.identifier }}"{% endif %}
-    ></div>
-    {% if view == 'list' %}</section>{% endif %}
-{% endblock %}
-
-{% block javascripts %}
-    {{ encore_entry_script_tags('ibexa-admin-ui-masilia-consent-react-js', null, 'ibexa') }}
 {% endblock %}

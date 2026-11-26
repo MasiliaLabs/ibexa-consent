@@ -4,69 +4,6 @@
 @use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
 @use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
 
-// The title of a section: the name, its tags, then a muted summary
-.masilia-consent-title {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: calculateRem(8px);
-}
-
-.masilia-consent-muted {
-    color: ibexa.$ibexa-color-dark-400;
-    font-size: ibexa.$ibexa-text-font-size-small;
-}
-
-.masilia-consent-react {
-    // The actions of a header (state, save, publish, add…) sit on one line with a gap, vertically centred
-    .ibexa-table-header__actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: flex-end;
-        gap: calculateRem(8px);
-    }
-
-    // A text field and its button in those actions
-    .masilia-consent-inline-input {
-        height: calculateRem(32px);
-    }
-}
-
-.masilia-consent-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: calculateRem(16px);
-    padding-bottom: calculateRem(16px);
-    border-bottom: 1px solid ibexa.$ibexa-color-light;
-
-    // The field leaves room for an error under it that a toolbar never shows
-    .ibexa-form-error { display: none; }
-    .masilia-kit-field { margin-bottom: 0; }
-
-    // The settings button leads away from the choices of the preview, to the end of the line
-    &__end {
-        margin-inline-start: auto;
-    }
-}
-
-.masilia-consent-form {
-    display: flex;
-    flex-direction: column;
-    gap: calculateRem(16px);
-    max-width: calculateRem(720px);
-
-    &--wide {
-        max-width: none;
-    }
-}
-
-// A text field in the actions of a table header ("add a category")
-.masilia-consent-inline-input {
-    width: calculateRem(240px);
-}
-
 // The figures of the statistics tab
 .masilia-consent-tiles {
     display: flex;
@@ -193,66 +130,22 @@
     }
 }
 
-// The window that edits one text, next to the text
-.masilia-consent-slot-editor,
-.masilia-consent-settings {
-    position: absolute;
-    z-index: 5;
-    background: ibexa.$ibexa-color-white;
-    border: 1px solid ibexa.$ibexa-color-light;
-    border-radius: ibexa.$ibexa-border-radius;
-    box-shadow: 0 calculateRem(8px) calculateRem(24px) rgb(0 0 0 / 0.18);
-}
-
+// Where the windows of the preview sit (the window itself is the kit's Popover): over the preview, the editor of a text next to the text,
+// the settings in a corner so that they do not hide it all
 .masilia-consent-slot-editor {
+    width: calculateRem(360px);
+
     // drawn above the text it edits when there is no room under it
     &.is-above {
         transform: translateY(-100%);
     }
-
-    display: flex;
-    flex-direction: column;
-    gap: calculateRem(8px);
-    width: calculateRem(360px);
-    max-width: calc(100% - #{calculateRem(16px)});
-    padding: calculateRem(16px);
-
-    .masilia-kit-field { margin-bottom: 0; }
-
-    &__actions {
-        display: flex;
-        justify-content: flex-end;
-    }
 }
 
-// The settings of the banner: a window over the preview that does not hide it all
 .masilia-consent-settings {
     top: calculateRem(8px);
     inset-inline-end: calculateRem(8px);
+    // over the editor of a text
     z-index: 6;
-    display: flex;
-    flex-direction: column;
-    width: calculateRem(340px);
-    max-width: calc(100% - #{calculateRem(16px)});
-    max-height: calc(100% - #{calculateRem(16px)});
-
-    &__header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: calculateRem(4px) calculateRem(8px) calculateRem(4px) calculateRem(16px);
-        border-bottom: 1px solid ibexa.$ibexa-color-light;
-    }
-
-    &__body {
-        display: flex;
-        flex-direction: column;
-        gap: calculateRem(16px);
-        padding: calculateRem(16px);
-        overflow-y: auto;
-
-        .masilia-kit-field { margin-bottom: 0; }
-    }
 
     &__group {
         display: flex;
@@ -260,45 +153,6 @@
         gap: calculateRem(8px);
         padding-top: calculateRem(16px);
         border-top: 1px solid ibexa.$ibexa-color-light;
-    }
-}
-
-// A few choices side by side, one picked
-.masilia-consent-seg {
-    display: inline-flex;
-    overflow: hidden;
-    background: ibexa.$ibexa-color-white;
-    border: 1px solid ibexa.$ibexa-color-light-500;
-    border-radius: ibexa.$ibexa-border-radius;
-
-    &__item {
-        position: relative;
-        display: flex;
-        align-items: center;
-        padding: calculateRem(6px) calculateRem(12px);
-        font-size: ibexa.$ibexa-text-font-size-small;
-        cursor: pointer;
-        border-inline-start: 1px solid ibexa.$ibexa-color-light-500;
-
-        &:first-child { border-inline-start: 0; }
-
-        input {
-            position: absolute;
-            inset: 0;
-            margin: 0;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        &.is-active {
-            color: ibexa.$ibexa-color-white;
-            background: ibexa.$ibexa-color-primary;
-        }
-
-        &:focus-within {
-            outline: 2px solid ibexa.$ibexa-color-primary-300;
-            outline-offset: calculateRem(-2px);
-        }
     }
 }
 
@@ -362,125 +216,7 @@
     }
 }
 
-// The accent colour: the picker, the code, colours to start from
-.masilia-consent-color {
-    display: flex;
-    align-items: center;
-    gap: calculateRem(8px);
-
-    &__picker {
-        width: calculateRem(40px);
-        height: calculateRem(32px);
-        padding: 0;
-        cursor: pointer;
-        background: none;
-        border: 1px solid ibexa.$ibexa-color-light-500;
-        border-radius: ibexa.$ibexa-border-radius;
-    }
-
-    &__text {
-        max-width: calculateRem(120px);
-        font-family: monospace;
-    }
-}
-
-.masilia-consent-swatches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calculateRem(8px);
-    margin-top: calculateRem(8px);
-
-    &__item {
-        width: calculateRem(24px);
-        height: calculateRem(24px);
-        padding: 0;
-        cursor: pointer;
-        border: 2px solid ibexa.$ibexa-color-white;
-        border-radius: 50%;
-        box-shadow: 0 0 0 1px ibexa.$ibexa-color-light-500;
-
-        &.is-active { box-shadow: 0 0 0 2px ibexa.$ibexa-color-primary; }
-
-        &:focus-visible {
-            outline: 2px solid ibexa.$ibexa-color-primary-300;
-            outline-offset: 2px;
-        }
-    }
-}
-
-// An information icon that explains in a tooltip (hover, and keyboard focus for the one that can take it)
-.masilia-consent-infotip {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    color: ibexa.$ibexa-color-dark-400;
-    background: none;
-    border: 0;
-    cursor: help;
-
-    &:hover,
-    &:focus-visible {
-        color: ibexa.$ibexa-color-primary;
-    }
-
-    &:focus-visible {
-        outline: 2px solid ibexa.$ibexa-color-primary-300;
-        outline-offset: 2px;
-        border-radius: 50%;
-    }
-
-    // The tooltip: under the icon, as wide as its text up to a limit, over what follows
-    &::after {
-        content: attr(data-tip);
-        position: absolute;
-        inset-block-start: calc(100% + #{calculateRem(6px)});
-        inset-inline-start: 0;
-        z-index: 20;
-        width: max-content;
-        max-width: calculateRem(280px);
-        padding: calculateRem(6px) calculateRem(10px);
-        font-size: ibexa.$ibexa-text-font-size-small;
-        font-weight: normal;
-        line-height: 1.4;
-        color: ibexa.$ibexa-color-white;
-        text-align: start;
-        white-space: normal;
-        background: ibexa.$ibexa-color-dark;
-        border-radius: calculateRem(4px);
-        box-shadow: 0 calculateRem(4px) calculateRem(12px) rgb(0 0 0 / 0.25);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition: opacity 0.15s;
-    }
-
-    &:hover::after,
-    &:focus-visible::after {
-        opacity: 1;
-        visibility: visible;
-    }
-}
-
 // The way back from the editor of a site to the list of the policies
 .masilia-consent-back {
     margin: 0 0 calculateRem(16px);
-}
-
-// The preview of the page, a split button of the context menu of the admin (the .ibexa-context-menu of page.html.twig): the list of the
-// languages opens under it, from its left edge, as the menu of a split button of the admin does (the menu of "more" has a fixed place).
-.masilia-consent-context-preview {
-    position: relative;
-}
-
-.ibexa-context-menu .ibexa-popup-menu.masilia-consent-context-menu {
-    top: calc(100% + #{calculateRem(8px)});
-    right: auto;
-    inset-inline-start: 0;
-    min-width: calculateRem(200px);
-}
-
-// A slot of the context menu with nothing in it (no right to do it, nothing to do) takes no room: an item of the menu has a margin of its own
-.masilia-consent-context-item:empty {
-    display: none;
 }

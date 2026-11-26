@@ -4,8 +4,9 @@ import { Dialog } from '@masilia-admin-kit/Dialog';
 import { Button, Tag } from '@masilia-admin-kit/ids';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { SearchInput } from '@masilia-admin-kit/SearchInput';
+import { InfoTip } from '@masilia-admin-kit/InfoTip';
+import { InlineInput } from '@masilia-admin-kit/Field';
 import { categoryTone, filterCatalogue, instanceName } from './doc';
-import { InfoTip } from './InfoTip';
 import { t } from './messages';
 import type { SiteDocument } from './types';
 
@@ -50,13 +51,7 @@ export function CatalogueDialog({ doc, onAdd, onClose }: CatalogueDialogProps): 
                                     </div>
                                 </div>
                                 {entry.multiple ? (
-                                    <input
-                                        className="ibexa-input ibexa-input--text form-control masilia-consent-inline-input"
-                                        value={name}
-                                        placeholder={t('svc.instance.placeholder')}
-                                        aria-label={`${t('svc.instance')} (${entry.label})`}
-                                        onChange={(event) => setNames({ ...names, [entry.identifier]: event.target.value })}
-                                    />
+                                    <InlineInput value={name} onChange={(value) => setNames({ ...names, [entry.identifier]: value })} placeholder={t('svc.instance.placeholder')} ariaLabel={`${t('svc.instance')} (${entry.label})`} />
                                 ) : null}
                                 <Button type="secondary" size="small" icon="add" disabled={!ready} onClick={() => { onAdd(entry.identifier, name); onClose(); }}>{t('catalogue.add')}</Button>
                             </li>

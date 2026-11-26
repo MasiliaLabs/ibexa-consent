@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 
-import { TextField } from '@masilia-admin-kit/Field';
+import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
 import { messageFor } from '@masilia-admin-kit/http';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { Button } from '@masilia-admin-kit/ids';
+import { Popover } from '@masilia-admin-kit/Popover';
 import type { TextSlot } from '../../front/types/consent.types';
-import { TextAreaField } from './controls';
 import { t } from './messages';
 import { setSlot, slotProblemPaths, slotValue } from './preview';
 import type { SiteDocument } from './types';
@@ -50,33 +50,22 @@ interface SlotEditorProps {
  * also asks for its address; the close button, which has no text to see, says it is read aloud.
  */
 export function SlotEditor({ slot, doc, language, problems, disabled, left, top, above, onChange, onClose }: SlotEditorProps): React.ReactElement {
-    const box = useRef<HTMLDivElement>(null);
     const key = slot.key;
     const multiline = slot.kind === 'category' ? slot.key === 'description' : MULTILINE.includes(slot.key);
     const error = slotError(problems, doc, language, slot);
     const label = slotLabel(slot);
-
-    useEffect(() => {
-        box.current?.querySelector<HTMLElement>('input, textarea')?.focus();
-        // set up for a text; another text opens another editor
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [slot.kind, slot.key, slot.kind === 'category' ? slot.id : '']);
-
     const write = (value: string): void => onChange(setSlot(doc, language, slot, value));
 
     return (
-        <div
-            ref={box}
+        <Popover
             className={`masilia-consent-slot-editor${above === true ? ' is-above' : ''}`}
-            role="dialog"
-            aria-label={label}
+            label={label}
             style={{ left, top }}
-            onKeyDown={(event) => {
-                if (event.key === 'Escape' || (event.key === 'Enter' && !multiline && (event.target as HTMLElement).tagName === 'INPUT')) {
-                    event.stopPropagation();
-                    onClose();
-                }
-            }}
+            onClose={onClose}
+            // set up for a text; another text opens another editor in the same window
+            focusKey={`${slot.kind}:${slot.key}:${slot.kind === 'category' ? slot.id : ''}`}
+            closeOnEnter={!multiline}
+            footer={<Button type="secondary" size="small" onClick={onClose}>{t('slot.done')}</Button>}
         >
             {multiline ? (
                 <TextAreaField label={label} value={slotValue(doc, language, slot)} disabled={disabled} error={error} onChange={write} />
@@ -100,9 +89,6 @@ export function SlotEditor({ slot, doc, language, problems, disabled, left, top,
                     onChange={(value) => onChange(setSlot(doc, language, { kind: 'text', key: 'policy_url' }, value))}
                 />
             ) : null}
-            <div className="masilia-consent-slot-editor__actions">
-                <Button type="secondary" size="small" onClick={onClose}>{t('slot.done')}</Button>
-            </div>
-        </div>
+        </Popover>
     );
 }

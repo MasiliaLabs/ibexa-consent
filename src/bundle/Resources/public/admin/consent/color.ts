@@ -1,11 +1,4 @@
-/** The accent colour as an editor types or picks it. The server takes #RRGGBB only (a colour is written in a style attribute). */
-
-/** The colour written as #RRGGBB (upper case), or null when the text is not one. A missing "#" is forgiven; the short form "#abc" is not. */
-export function parseHex(input: string): string | null {
-    const match = /^#?([0-9a-fA-F]{6})$/.exec(input.trim());
-
-    return match === null ? null : `#${match[1].toUpperCase()}`;
-}
+/** What the accent colour of the banner can and cannot do. (Parsing what is typed is the kit's: `@masilia-admin-kit/color`.) */
 
 import { contrastRatio, readableOn } from '../../front/state/color';
 

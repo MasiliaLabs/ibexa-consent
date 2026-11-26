@@ -12,11 +12,6 @@
         <target>Cookies</target>
         <note>key: ui.title</note>
       </trans-unit>
-      <trans-unit id="breadcrumb.admin" resname="breadcrumb.admin">
-        <source>Admin</source>
-        <target>Admin</target>
-        <note>key: breadcrumb.admin</note>
-      </trans-unit>
       <trans-unit id="ui.intro" resname="ui.intro">
         <source>The cookie banner of each site: its texts, categories and services. Scripts of the services stay blocked until the visitor accepts their category.</source>
         <target>Le bandeau de cookies de chaque site : ses textes, ses catégories et ses services. Les scripts des services restent bloqués tant que le visiteur n’a pas accepté leur catégorie.</target>

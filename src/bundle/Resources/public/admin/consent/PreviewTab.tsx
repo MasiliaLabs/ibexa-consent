@@ -4,13 +4,14 @@ import type { CSSProperties } from 'react';
 import { Button } from '@masilia-admin-kit/ids';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Section } from '@masilia-admin-kit/Section';
+import { FormStack, Toolbar, ToolbarEnd } from '@masilia-admin-kit/Layout';
+import { SegmentedField } from '@masilia-admin-kit/Segmented';
 import { ConsentBanner } from '../../front/components/ConsentBanner';
 import { PreferencesModal } from '../../front/components/PreferencesModal';
 import { ReopenButton } from '../../front/components/ReopenButton';
 import { readableOn } from '../../front/state/color';
 import { safeAccent } from '../../front/state/tabs';
 import type { ConsentConfig, RenderText, TextSlot } from '../../front/types/consent.types';
-import { Segmented } from './controls';
 import { PageBackdrop, PreviewFrame } from './PreviewFrame';
 import type { FrameClick, PreviewFrameHandle } from './PreviewFrame';
 import { isRequiredSlot, parseSlotKey, previewConfig, slotKey, slotValue } from './preview';
@@ -138,24 +139,24 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
     };
 
     return (
-        <div className="masilia-consent-form masilia-consent-form--wide">
-            <div className="masilia-consent-toolbar">
+        <FormStack wide>
+            <Toolbar>
                 <LanguageSelect doc={doc} language={language} onLanguage={onLanguage} />
-                <Segmented
+                <SegmentedField
                     hideLabel
                     label={t('preview.view')}
                     value={view}
                     options={[{ value: 'banner', label: t('view.banner') }, { value: 'panel', label: t('view.panel') }, { value: 'reopen', label: t('view.reopen') }]}
                     onChange={setView}
                 />
-                <Segmented
+                <SegmentedField
                     hideLabel
                     label={t('preview.width')}
                     value={mobile ? 'mobile' : 'desktop'}
                     options={[{ value: 'desktop', label: t('width.desktop') }, { value: 'mobile', label: t('width.mobile') }]}
                     onChange={(value) => setMobile(value === 'mobile')}
                 />
-                <div className="masilia-consent-toolbar__end">
+                <ToolbarEnd>
                     <Button
                         type="secondary"
                         size="small"
@@ -168,8 +169,8 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
                     >
                         {t('preview.settings')}
                     </Button>
-                </div>
-            </div>
+                </ToolbarEnd>
+            </Toolbar>
             <Notice>{t('preview.help')}</Notice>
             {view === 'reopen' && doc.policy?.style.reopen === 'none' ? <Notice role="status">{t('preview.reopen_none')}</Notice> : null}
             {head === '' ? (
@@ -188,6 +189,6 @@ export function PreviewTab({ doc, language, problems, disabled, onChange, onLang
             <Section title={<strong>{t('preview.all_texts')}</strong>} open={hasProblem(problems, 'texts')}>
                 <TextsForm doc={doc} language={language} problems={problems} disabled={disabled} onChange={onChange} />
             </Section>
-        </div>
+        </FormStack>
     );
 }

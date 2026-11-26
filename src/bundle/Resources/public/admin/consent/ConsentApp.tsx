@@ -1,24 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
+import { Alert } from '@masilia-admin-kit/Alert';
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
+import { ContextButton, ContextSlot } from '@masilia-admin-kit/ContextMenu';
+import { downloadFile } from '@masilia-admin-kit/files';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { Button, Tag } from '@masilia-admin-kit/ids';
+import { LinkButton } from '@masilia-admin-kit/LinkButton';
 import { notify } from '@masilia-admin-kit/notify';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
+import { TableHeader } from '@masilia-admin-kit/Table';
 import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
-import { ContextSlot, downloadFile, PreviewMenu, SLOTS } from './ContextActions';
 import { isDirty, servicesToCheck } from './doc';
 import { t } from './messages';
+import { PreviewMenu } from './PreviewMenu';
 import { PreviewTab } from './PreviewTab';
-import { Providers } from './Providers';
 import { CategoriesTab, CookiesTab, LogTab, ServicesTab, StatsTab } from './Tabs';
 import type { LogEntry, SiteDocument, StatsData } from './types';
 
 /** What a tab shows when its data could not be loaded. */
 function TabError({ message }: { message: string }): React.ReactElement {
-    return <div className="ibexa-alert ibexa-alert--error" role="alert">{message === '' ? t('ui.failed') : message}</div>;
+    return <Alert type="error" title={message === '' ? t('ui.failed') : message} />;
 }
 
 interface ConsentAppProps {
@@ -150,7 +155,7 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
         return <p role="status"><Spinner label={t('ui.loading')} /> {t('ui.loading')}</p>;
     }
     if (failed !== null || doc === null) {
-        return <div className="ibexa-alert ibexa-alert--error" role="alert">{failed === null || failed === '' ? t('ui.load_failed') : failed}</div>;
+        return <Alert type="error" title={failed === null || failed === '' ? t('ui.load_failed') : failed} />;
     }
 
     const canManage = doc.canManage;
@@ -175,25 +180,22 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
     const nothingToPublish = published !== null && !changed;
 
     return (
-        <Providers>
+        <AdminProviders t={t}>
             <>
                 <p className="masilia-consent-back">
-                    <a className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href={listUrl}>← {t('back.list')}</a>
+                    <LinkButton href={listUrl} variant="ghost" size="small">← {t('back.list')}</LinkButton>
                 </p>
                 {!doc.hasFront ? <Notice role="status">{t('nofront.notice')}</Notice> : null}
                 <section aria-label={siteName}>
-                    {/* The header of the kit's tables (same classes) with the state of the policy beside the name: the kit's TableHeader takes a text for its headline */}
-                    <div className="ibexa-table-header masilia-kit-table-header--plain">
-                        <div className="ibexa-table-header__headline">
-                            <span className="masilia-consent-title">{siteName}{state}</span>
-                            <Notice>{dirty ? `${t('ui.intro')} · ${t('action.unsaved')}` : t('ui.intro')}</Notice>
-                        </div>
-                        <div className="ibexa-table-header__actions">
-                            {canManage && !doc.exists ? (
-                                <Button type="primary" size="small" icon="add" ariaLabel={t('action.create_policy.aria', { name: siteName })} disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>{t('policy.create')}</Button>
-                            ) : null}
-                        </div>
-                    </div>
+                    <TableHeader
+                        plain
+                        headline={siteName}
+                        tags={state}
+                        notice={dirty ? `${t('ui.intro')} · ${t('action.unsaved')}` : t('ui.intro')}
+                        actions={canManage && !doc.exists ? (
+                            <Button type="primary" size="small" icon="add" ariaLabel={t('action.create_policy.aria', { name: siteName })} disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>{t('policy.create')}</Button>
+                        ) : undefined}
+                    />
                     {doc !== null && !doc.exists ? <Notice role="status">{t('policy.none')}</Notice> : null}
                     {toCheck.length > 0 ? (
                         <Notice role="status">
@@ -202,39 +204,38 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                         </Notice>
                     ) : null}
                     {alert !== null && alert.problems.length > 0 ? (
-                        <div className="ibexa-alert ibexa-alert--error" role="alert">
-                            <strong>{alert.title}</strong>
+                        <Alert type="error" title={<strong>{alert.title}</strong>}>
                             <ul>{alert.problems.map((problem) => <li key={`${problem.path}-${problem.message}`}><code>{problem.path}</code> {problem.message}</li>)}</ul>
-                        </div>
+                        </Alert>
                     ) : null}
                 </section>
-                {/* The actions of the page are in the context menu of the admin, as the pages of the admin have them */}
+                {/* The actions of the page are in the context menu of the admin, as the pages of the admin have them (the page template draws their items) */}
                 {doc.exists ? (
                     <>
-                        <ContextSlot id={SLOTS.preview}><PreviewMenu previews={doc.previews} current={language} /></ContextSlot>
+                        <ContextSlot name="preview"><PreviewMenu previews={doc.previews} current={language} /></ContextSlot>
                         {canManage ? (
                             <>
-                                <ContextSlot id={SLOTS.export}>
-                                    <Button type="secondary" onClick={() => downloadFile(api.exportUrl(siteId), `consent-${siteId}.json`)}>{t('action.export')}</Button>
+                                <ContextSlot name="export">
+                                    <ContextButton onClick={() => downloadFile(api.exportUrl(siteId), `consent-${siteId}.json`)}>{t('action.export')}</ContextButton>
                                 </ContextSlot>
-                                <ContextSlot id={SLOTS.import}>
-                                    <Button type="secondary" disabled={busy} onClick={() => fileInput.current?.click()}>{t('action.import')}</Button>
+                                <ContextSlot name="import">
+                                    <ContextButton disabled={busy} onClick={() => fileInput.current?.click()}>{t('action.import')}</ContextButton>
                                     <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(event) => { void chooseFile(event.target.files?.[0]); event.target.value = ''; }} />
                                 </ContextSlot>
                                 {published !== null && changed ? (
-                                    <ContextSlot id={SLOTS.discard}>
-                                        <Button type="secondary" disabled={busy} onClick={() => setDiscarding(true)}>{t('action.discard')}</Button>
+                                    <ContextSlot name="discard">
+                                        <ContextButton disabled={busy} onClick={() => setDiscarding(true)}>{t('action.discard')}</ContextButton>
                                     </ContextSlot>
                                 ) : null}
-                                <ContextSlot id={SLOTS.save}>
-                                    <Button type="secondary" disabled={busy || !dirty} onClick={() => void run(() => api.save(doc), t('flash.saved'))}>
+                                <ContextSlot name="save">
+                                    <ContextButton disabled={busy || !dirty} onClick={() => void run(() => api.save(doc), t('flash.saved'))}>
                                         {busy ? t('action.saving') : t('action.save')}
-                                    </Button>
+                                    </ContextButton>
                                 </ContextSlot>
-                                <ContextSlot id={SLOTS.publish}>
-                                    <Button type="primary" disabled={busy || dirty || nothingToPublish} title={dirty ? t('publish.unsaved') : nothingToPublish ? t('publish.nothing') : undefined} onClick={() => setConfirming(true)}>
+                                <ContextSlot name="publish">
+                                    <ContextButton variant="primary" disabled={busy || dirty || nothingToPublish} title={dirty ? t('publish.unsaved') : nothingToPublish ? t('publish.nothing') : undefined} onClick={() => setConfirming(true)}>
                                         {t('action.publish')}
-                                    </Button>
+                                    </ContextButton>
                                 </ContextSlot>
                             </>
                         ) : null}
@@ -296,6 +297,6 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                     </ConfirmDialog>
                 ) : null}
             </>
-        </Providers>
+        </AdminProviders>
     );
 }
