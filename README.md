@@ -2,8 +2,8 @@
 
 Cookie consent for the front sites of Ibexa 5. One policy per site of the `masilia/ibexa-sites` registry, texts in the language of the siteaccess, scripts of other packages held back until the visitor accepts their category, a banner and a preferences panel (React) that a theme can restyle.
 
-**Admin → Cookies** lists the policies of the sites the user may see, with where each site is served, its languages and where the policy
-stands (no policy, draft, published, changes not published). A line opens the editor of that site (`/consent/<site>`), and a site without a
+**Admin → Cookies** lists the policies of the sites the user may see, with where each site is served (each address with the language it
+serves) and where the policy stands (no policy, draft, published, changes not published). A line opens the editor of that site (`/consent/<site>`), and a site without a
 policy gets one from the list.
 
 ## Permissions
@@ -177,7 +177,7 @@ for an empty optional one.
 | `masilia:consent:import <file> --site=<id> [--publish]` | Replaces the working copy by an exported document, creating the policy when needed. This is how what an editor wrote in development reaches production. It lists the settings of the services (ids of measure) the file brings: read them before you publish, they may be those of the development. |
 | `masilia:consent:purge-log [--days=N]` | Removes the log entries older than `log.retention_days` (the daily counts are kept). |
 
-The same export and import are buttons of the admin page, next to Save and Publish. The configuration of the bundle (`masilia_ibexa_consent`):
+The same export and import are buttons of the admin page. **Preview**, **Export**, **Import**, **Discard changes** (when the working copy differs from what is published), **Save** and **Publish** are in the context menu of the admin (top right, as on the other pages of the admin); Preview is a split button, as the admin's "Save and close": the button opens the draft on the site of the language being edited, the chevron lists the languages of the site and opens the one chosen. The state of the policy (the published version, unpublished changes) is a badge beside the name of the site. The configuration of the bundle (`masilia_ibexa_consent`):
 
 ```yaml
 masilia_ibexa_consent:

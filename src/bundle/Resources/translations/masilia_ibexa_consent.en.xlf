@@ -43,8 +43,8 @@
         <note>key: policy.none</note>
       </trans-unit>
       <trans-unit id="policy.create" resname="policy.create">
-        <source>Create the policy</source>
-        <target>Create the policy</target>
+        <source>Add</source>
+        <target>Add</target>
         <note>key: policy.create</note>
       </trans-unit>
       <trans-unit id="policy.created" resname="policy.created">
@@ -517,6 +517,11 @@
         <target>Preview (%language%)</target>
         <note>key: action.preview</note>
       </trans-unit>
+      <trans-unit id="preview.choose" resname="preview.choose">
+        <source>Preview on the site of a language</source>
+        <target>Preview on the site of a language</target>
+        <note>key: preview.choose</note>
+      </trans-unit>
       <trans-unit id="discard.title" resname="discard.title">
         <source>Discard the changes</source>
         <target>Discard the changes</target>
@@ -972,11 +977,6 @@
         <target>Front</target>
         <note>key: column.fronts</note>
       </trans-unit>
-      <trans-unit id="column.languages" resname="column.languages">
-        <source>Languages</source>
-        <target>Languages</target>
-        <note>key: column.languages</note>
-      </trans-unit>
       <trans-unit id="column.policy" resname="column.policy">
         <source>Policy</source>
         <target>Policy</target>
@@ -1043,9 +1043,14 @@
         <note>key: action.view</note>
       </trans-unit>
       <trans-unit id="action.create_policy" resname="action.create_policy">
-        <source>Create the policy</source>
-        <target>Create the policy</target>
+        <source>Add</source>
+        <target>Add</target>
         <note>key: action.create_policy</note>
+      </trans-unit>
+      <trans-unit id="action.create_policy.aria" resname="action.create_policy.aria">
+        <source>Add the cookie policy of %name%</source>
+        <target>Add the cookie policy of %name%</target>
+        <note>key: action.create_policy.aria</note>
       </trans-unit>
       <trans-unit id="back.list" resname="back.list">
         <source>Cookie policies</source>

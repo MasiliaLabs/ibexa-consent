@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { categoryTone, servicesToCheck, filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
+import { categoryTone, languageLabel, servicesToCheck, filterCatalogue, incompleteLanguages, addCategory, addCookie, addService, canRemoveCategory, removeService, serviceKey, setServiceSetting, isDirty, removeCategory, setBannerText, setCategoryDefault, setPolicyField, setStyle, slug, toBody, updateCookie } from './doc';
 import type { SiteDocument } from './types';
 
 function doc(): SiteDocument {
@@ -162,4 +162,10 @@ test('what a file brings from its environment is listed per enabled service that
 
     assert.deepEqual(servicesToCheck(withServices), ['GA4: id=G-ABC123', 'Custom script · chat: src=https://chat.example/x.js']);
     assert.deepEqual(servicesToCheck(base), []);
+});
+
+test('a language is named in the language of the admin, and left as its code when it is not known', () => {
+    assert.equal(languageLabel('fr', 'en'), 'French (fr)');
+    assert.equal(languageLabel('fr', 'fr'), 'français (fr)');
+    assert.equal(languageLabel('not a language code', 'en'), 'not a language code');
 });

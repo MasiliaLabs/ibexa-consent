@@ -141,6 +141,17 @@ export function removeCookie(doc: SiteDocument, index: number): SiteDocument {
 }
 
 /** What the API takes: the document without what is read-only. */
+/** The name of a language in the language of the admin: "French (fr)"; the code alone when the runtime does not know it. */
+export function languageLabel(code: string, locale: string = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en'): string {
+    try {
+        const name = new Intl.DisplayNames([locale], { type: 'language' }).of(code);
+
+        return name !== undefined && name !== code ? `${name} (${code})` : code;
+    } catch {
+        return code;
+    }
+}
+
 /** What a policy that was brought by a file carries from the environment it was written in: the filled settings of the enabled services (the id of a measure, a script address). One line per service, "Name: id=…". */
 export function servicesToCheck(doc: SiteDocument): string[] {
     return doc.services.flatMap((service) => {

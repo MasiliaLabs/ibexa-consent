@@ -6,9 +6,9 @@ import { Button, Tag } from '@masilia-admin-kit/ids';
 import { notify } from '@masilia-admin-kit/notify';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
-import { TableHeader } from '@masilia-admin-kit/Table';
 import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
+import { ContextSlot, downloadFile, PreviewMenu, SLOTS } from './ContextActions';
 import { isDirty, servicesToCheck } from './doc';
 import { t } from './messages';
 import { PreviewTab } from './PreviewTab';
@@ -182,40 +182,18 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                 </p>
                 {!doc.hasFront ? <Notice role="status">{t('nofront.notice')}</Notice> : null}
                 <section aria-label={siteName}>
-                    <TableHeader
-                        plain
-                        headline={siteName}
-                        notice={dirty ? `${t('ui.intro')} · ${t('action.unsaved')}` : t('ui.intro')}
-                        actions={(
-                            <>
-                                {state}
-                                {canManage && doc !== null && !doc.exists ? (
-                                    <Button type="primary" size="small" disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>{t('policy.create')}</Button>
-                                ) : null}
-                                {doc !== null && doc.exists ? doc.previews.map((preview) => (
-                                    <a key={preview.language} className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href={preview.url} target="_blank" rel="noopener noreferrer">
-                                        {t('action.preview', { language: preview.language })}
-                                    </a>
-                                )) : null}
-                                {canManage && doc !== null && doc.exists ? (
-                                    <>
-                                        <a className="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href={api.exportUrl(siteId)} download={`consent-${siteId}.json`}>{t('action.export')}</a>
-                                        <Button type="tertiary" size="small" disabled={busy} onClick={() => fileInput.current?.click()}>{t('action.import')}</Button>
-                                        <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(event) => { void chooseFile(event.target.files?.[0]); event.target.value = ''; }} />
-                                        {published !== null && changed ? (
-                                            <Button type="tertiary" size="small" disabled={busy} onClick={() => setDiscarding(true)}>{t('action.discard')}</Button>
-                                        ) : null}
-                                        <Button type="secondary" size="small" disabled={busy || !dirty} onClick={() => doc !== null && void run(() => api.save(doc), t('flash.saved'))}>
-                                            {busy ? t('action.saving') : t('action.save')}
-                                        </Button>
-                                        <Button type="primary" size="small" disabled={busy || dirty || nothingToPublish} title={dirty ? t('publish.unsaved') : nothingToPublish ? t('publish.nothing') : undefined} onClick={() => setConfirming(true)}>
-                                            {t('action.publish')}
-                                        </Button>
-                                    </>
-                                ) : null}
-                            </>
-                        )}
-                    />
+                    {/* The header of the kit's tables (same classes) with the state of the policy beside the name: the kit's TableHeader takes a text for its headline */}
+                    <div className="ibexa-table-header masilia-kit-table-header--plain">
+                        <div className="ibexa-table-header__headline">
+                            <span className="masilia-consent-title">{siteName}{state}</span>
+                            <Notice>{dirty ? `${t('ui.intro')} · ${t('action.unsaved')}` : t('ui.intro')}</Notice>
+                        </div>
+                        <div className="ibexa-table-header__actions">
+                            {canManage && !doc.exists ? (
+                                <Button type="primary" size="small" icon="add" ariaLabel={t('action.create_policy.aria', { name: siteName })} disabled={busy} onClick={() => void run(() => api.init(siteId), t('policy.created'))}>{t('policy.create')}</Button>
+                            ) : null}
+                        </div>
+                    </div>
                     {doc !== null && !doc.exists ? <Notice role="status">{t('policy.none')}</Notice> : null}
                     {toCheck.length > 0 ? (
                         <Notice role="status">
@@ -230,6 +208,38 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                         </div>
                     ) : null}
                 </section>
+                {/* The actions of the page are in the context menu of the admin, as the pages of the admin have them */}
+                {doc.exists ? (
+                    <>
+                        <ContextSlot id={SLOTS.preview}><PreviewMenu previews={doc.previews} current={language} /></ContextSlot>
+                        {canManage ? (
+                            <>
+                                <ContextSlot id={SLOTS.export}>
+                                    <Button type="secondary" onClick={() => downloadFile(api.exportUrl(siteId), `consent-${siteId}.json`)}>{t('action.export')}</Button>
+                                </ContextSlot>
+                                <ContextSlot id={SLOTS.import}>
+                                    <Button type="secondary" disabled={busy} onClick={() => fileInput.current?.click()}>{t('action.import')}</Button>
+                                    <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(event) => { void chooseFile(event.target.files?.[0]); event.target.value = ''; }} />
+                                </ContextSlot>
+                                {published !== null && changed ? (
+                                    <ContextSlot id={SLOTS.discard}>
+                                        <Button type="secondary" disabled={busy} onClick={() => setDiscarding(true)}>{t('action.discard')}</Button>
+                                    </ContextSlot>
+                                ) : null}
+                                <ContextSlot id={SLOTS.save}>
+                                    <Button type="secondary" disabled={busy || !dirty} onClick={() => void run(() => api.save(doc), t('flash.saved'))}>
+                                        {busy ? t('action.saving') : t('action.save')}
+                                    </Button>
+                                </ContextSlot>
+                                <ContextSlot id={SLOTS.publish}>
+                                    <Button type="primary" disabled={busy || dirty || nothingToPublish} title={dirty ? t('publish.unsaved') : nothingToPublish ? t('publish.nothing') : undefined} onClick={() => setConfirming(true)}>
+                                        {t('action.publish')}
+                                    </Button>
+                                </ContextSlot>
+                            </>
+                        ) : null}
+                    </>
+                ) : null}
                 {doc !== null && doc.exists && tabProps !== null ? (
                     <>
                         <Tabs

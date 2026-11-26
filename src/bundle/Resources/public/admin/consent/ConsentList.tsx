@@ -37,8 +37,8 @@ function PolicyState({ row }: { row: SiteRow }): React.ReactElement {
 }
 
 /**
- * The cookie policies of the sites the roles of the user let him see, one line each: where the site is served, its languages, where the
- * policy stands. The server already left out the sites he may not see; a search and a filter narrow the rest. A line opens the editor
+ * The cookie policies of the sites the roles of the user let him see, one line each: where the site is served (each address with the
+ * language it serves), where the policy stands. The server already left out the sites he may not see; a search and a filter narrow the rest. A line opens the editor
  * of its site; a site without a policy gets one from here when the role may manage it.
  */
 export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement {
@@ -95,8 +95,10 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
 
                 return (
                     <div key={front.url + front.language}>
-                        {row.siteStatus === 'active' ? <ExternalLink href={front.url} label={t('row.open_front')}>{shown}</ExternalLink> : <span className="masilia-consent-muted">{shown}</span>}
-                        {' '}<span className="masilia-consent-muted">{front.language}</span>
+                        <span className="masilia-consent-title">
+                            {row.siteStatus === 'active' ? <ExternalLink href={front.url} label={t('row.open_front')}>{shown}</ExternalLink> : <span className="masilia-consent-muted">{shown}</span>}
+                            <Tag type="neutral" size="small">{front.language.toUpperCase()}</Tag>
+                        </span>
                     </div>
                 );
             }) : (
@@ -105,11 +107,6 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
                     <InfoTip text={t('row.no_front.tip')} />
                 </span>
             )),
-        },
-        {
-            key: 'languages',
-            header: t('column.languages'),
-            render: (row) => <span className="masilia-consent-title">{row.languages.map((code) => <Tag key={code} type="neutral" size="small">{code.toUpperCase()}</Tag>)}</span>,
         },
         { key: 'policy', header: t('column.policy'), render: (row) => <PolicyState row={row} /> },
         { key: 'services', header: t('column.services'), render: (row) => (row.policy.exists ? String(row.services) : '—') },
@@ -123,7 +120,7 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
             header: <span className="masilia-kit-sr-only">{t('column.actions')}</span>,
             actions: true,
             render: (row) => (!row.policy.exists && row.canManage ? (
-                <Button type="primary" size="small" ariaLabel={`${t('action.create_policy')}: ${row.name}`} disabled={creating !== ''} onClick={() => void create(row)}>
+                <Button type="primary" size="small" icon={creating === row.identifier ? undefined : 'add'} ariaLabel={t('action.create_policy.aria', { name: row.name })} disabled={creating !== ''} onClick={() => void create(row)}>
                     {creating === row.identifier ? t('action.saving') : t('action.create_policy')}
                 </Button>
             ) : (

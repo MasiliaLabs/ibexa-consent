@@ -14,7 +14,7 @@ import { CatalogueDialog } from './Catalogue';
 import { InfoTip } from './InfoTip';
 import type { Column } from '@masilia-admin-kit/Table';
 import {
-    addCategory, addCookie, addService, canRemoveCategory, categoryTone, incompleteLanguages, instanceName, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
+    addCategory, addCookie, addService, canRemoveCategory, categoryTone, incompleteLanguages, instanceName, languageLabel, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setServiceSetting, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
@@ -28,17 +28,6 @@ export interface TabProps {
     disabled: boolean;
     onChange: (doc: SiteDocument) => void;
     onLanguage: (language: string) => void;
-}
-
-/** The name of a language in the language of the admin: "French (fr)". */
-function languageLabel(code: string): string {
-    try {
-        const name = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'language' }).of(code);
-
-        return name !== undefined && name !== code ? `${name} (${code})` : code;
-    } catch {
-        return code;
-    }
 }
 
 /**

@@ -466,3 +466,21 @@
 .masilia-consent-back {
     margin: 0 0 calculateRem(16px);
 }
+
+// The preview of the page, a split button of the context menu of the admin (the .ibexa-context-menu of page.html.twig): the list of the
+// languages opens under it, from its left edge, as the menu of a split button of the admin does (the menu of "more" has a fixed place).
+.masilia-consent-context-preview {
+    position: relative;
+}
+
+.ibexa-context-menu .ibexa-popup-menu.masilia-consent-context-menu {
+    top: calc(100% + #{calculateRem(8px)});
+    right: auto;
+    inset-inline-start: 0;
+    min-width: calculateRem(200px);
+}
+
+// A slot of the context menu with nothing in it (no right to do it, nothing to do) takes no room: an item of the menu has a margin of its own
+.masilia-consent-context-item:empty {
+    display: none;
+}
