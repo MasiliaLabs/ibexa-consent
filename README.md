@@ -9,9 +9,14 @@ policy gets one from the list.
 ## Permissions
 
 The roles of the user decide, from whichever admin siteaccess he works in: the policy `masilia_consent` with the function `view` (see the
-list and open a policy, read only) or `manage` (change, publish, import). Both take the limitation **Site**, which names the sites of the
+list and open a policy, read only) or `manage` (change, publish, import; it **includes `view`**: a role with `manage` and no `view` sees
+the menu entry, the list and the editor of the sites it manages). Both take the limitation **Site**, which names the sites of the
 registry a role reaches. **A role without that limitation reaches every site**: to keep an editor to his own site, give him the limitation.
 A site the roles do not allow is not in the list, and its editor answers 403.
+
+**Where the menu entry is.** Under **Admin** for those who see that group. Ibexa takes the whole Admin group away from a user who lacks the
+policy `setup/administrate`, which is only a menu switch (it shows the Admin group and the Languages entry; every page keeps its own policy): for
+him "Cookie manager" is a first-level entry of the sidebar, right after "Content". Either way it needs `masilia_consent/view` or `/manage`.
 
 A site without a front siteaccess is served nowhere, so nothing of its policy is shown to visitors: the list and the editor say so.
 
