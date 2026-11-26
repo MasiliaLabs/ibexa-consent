@@ -41,6 +41,12 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
         if ($container->hasExtension('bazinga_js_translation')) {
             $container->prependExtensionConfig('bazinga_js_translation', ['active_domains' => ['masilia_ibexa_consent']]);
         }
+        // The role pages of the admin show the value of a limitation with a block named after it: the one of the "Site" limitation is here.
+        if ($container->hasExtension('ibexa')) {
+            $container->prependExtensionConfig('ibexa', ['system' => ['default' => ['limitation_value_templates' => [
+                ['template' => '@ibexadesign/limitation/masilia_consent_site_value.html.twig', 'priority' => 0],
+            ]]]]);
+        }
         $container->prependExtensionConfig('doctrine_migrations', [
             'migrations_paths' => [
                 'Masilia\\Bundle\\IbexaConsent\\Migrations' => __DIR__ . '/../Migrations',

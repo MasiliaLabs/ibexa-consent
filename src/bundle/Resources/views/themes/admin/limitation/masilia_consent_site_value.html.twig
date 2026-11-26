@@ -1,0 +1,4 @@
+{# How the role pages of the admin show the "Site" limitation: the names of the sites the role reaches (see SiteLimitationMapper). #}
+{% block ibexa_limitation_site_value %}
+    {{ values|join(', ') }}
+{% endblock %}

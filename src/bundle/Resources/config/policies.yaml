@@ -1,8 +1,10 @@
-# The cookie consent of the front sites. "manage" changes the policy, the texts and the services of a site. Both can be limited to some
+# The cookie consent of the front sites. "manage" changes the policy, the texts and the services of a site, and includes "view" (a role
+# that may change a policy may see it, and finds the menu entry). Both can be limited to some
 # sites of the registry (limitation "Site"); without that limitation a role reaches every site, from any admin siteaccess
 # (see Masilia\IbexaConsent\Access\SiteScope).
+#
+# The limitations of a function are a LIST of identifiers ([Site]), as Ibexa reads them: written as a map (`Site: ~`) the value null
+# becomes an empty identifier and the role editor refuses the policy ("non-existent identifier").
 masilia_consent:
-    view:
-        Site: ~
-    manage:
-        Site: ~
+    view: [Site]
+    manage: [Site]
