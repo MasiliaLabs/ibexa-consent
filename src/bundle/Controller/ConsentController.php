@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\Controller;
 
 use Ibexa\Contracts\AdminUi\Controller\Controller;
-use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewAssets;
+use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\IbexaConsent\Access\SiteScope;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,13 +25,16 @@ final class ConsentController extends Controller
         private readonly PreviewAssets $previewAssets,
         private readonly SiteScope $scope,
         private readonly SiteRegistry $sites,
+        private readonly ConsentAccess $access,
     ) {
     }
 
     public function performAccessCheck(): void
     {
         parent::performAccessCheck();
-        $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'view'));
+        if (!$this->access->mayEnter()) {
+            throw $this->createAccessDeniedException('Your roles give you no access to the cookie policies.');
+        }
     }
 
     #[Route('/consent', name: self::ROUTE_LIST, methods: ['GET'])]

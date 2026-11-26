@@ -6,6 +6,7 @@ namespace Masilia\IbexaConsent\Tests\Bundle;
 
 use Masilia\Bundle\IbexaConsent\Consent\PreviewAssets;
 use Masilia\Bundle\IbexaConsent\Controller\ConsentController;
+use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\IbexaConsent\Access\SitePermissions;
@@ -17,6 +18,7 @@ use Symfony\Component\Asset\Packages;
 use Symfony\Component\Asset\VersionStrategy\EmptyVersionStrategy;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\WebpackEncoreBundle\Asset\EntrypointLookup;
 use Symfony\WebpackEncoreBundle\Asset\EntrypointLookupCollection;
@@ -53,7 +55,8 @@ final class ConsentControllerTest extends TestCase
 
             return 'page';
         });
-        $controller = new ConsentController($assets, new SiteScope($registry, $role), $registry);
+        $access = new ConsentAccess($this->createStub(AuthorizationCheckerInterface::class));
+        $controller = new ConsentController($assets, new SiteScope($registry, $role), $registry, $access);
         $controller->setContainer(new ServiceLocator(['twig' => static fn (): Environment => $twig]));
 
         return $controller;

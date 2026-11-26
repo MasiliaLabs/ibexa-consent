@@ -68,10 +68,4 @@ final class PolicyListTest extends TestCase
 
         self::assertSame(['mattcch' => false, 'fossil' => true], array_column($rows, 'canManage', 'identifier'));
     }
-
-    public function testManagingWithoutViewingShowsNothing(): void
-    {
-        // the list is what the role lets him SEE: a manage grant alone does not put a site on it
-        self::assertSame([], $this->list(['view' => [], 'manage' => ['mattcch']])->rows());
-    }
 }

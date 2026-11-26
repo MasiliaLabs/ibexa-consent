@@ -7,6 +7,7 @@ namespace Masilia\Bundle\IbexaConsent\Controller;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Masilia\Bundle\IbexaConsent\Controller\Argument\MapSite;
+use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Language\SiteLanguages;
@@ -44,13 +45,16 @@ final class ConsentApiController extends Controller
         private readonly PolicyPorter $porter,
         private readonly StatStore $stats,
         private readonly LogRecorder $log,
+        private readonly ConsentAccess $access,
     ) {
     }
 
     public function performAccessCheck(): void
     {
         parent::performAccessCheck();
-        $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'view'));
+        if (!$this->access->mayEnter()) {
+            throw $this->createAccessDeniedException('Your roles give you no access to the cookie policies.');
+        }
     }
 
     #[Route('/sites', name: self::ROUTE_PREFIX . 'sites', methods: ['GET'])]

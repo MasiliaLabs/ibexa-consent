@@ -7,6 +7,7 @@ services:
     Masilia\IbexaConsent\Access\SitePermissions:
         alias: Masilia\Bundle\IbexaConsent\Security\IbexaSitePermissions
     Masilia\Bundle\IbexaConsent\Security\IbexaSitePermissions: ~
+    Masilia\Bundle\IbexaConsent\Security\ConsentAccess: ~
 
     # The "Site" limitation of a role: its type (the check), and its mapper (the role editor of the admin)
     Masilia\Bundle\IbexaConsent\Security\Limitation\SiteLimitationType:

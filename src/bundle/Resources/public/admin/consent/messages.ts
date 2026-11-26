@@ -2,7 +2,7 @@ import { createTranslator } from '@masilia-admin-kit/i18n';
 
 /** The texts of the cookies page, in English: what shows when the admin has no translation of a key (see the translation files of the bundle). */
 export const DEFAULTS: Readonly<Record<string, string>> = {
-    'menu.consent': 'Cookies',
+    'menu.consent': 'Cookie manager',
     'ui.title': 'Cookies',
     'breadcrumb.admin': 'Admin',
     'ui.intro': 'The cookie banner of each site: its texts, categories and services. Scripts of the services stay blocked until the visitor accepts their category.',

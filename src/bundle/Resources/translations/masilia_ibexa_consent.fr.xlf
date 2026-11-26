@@ -3,8 +3,8 @@
   <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
     <body>
       <trans-unit id="menu.consent" resname="menu.consent">
-        <source>Cookies</source>
-        <target>Cookies</target>
+        <source>Cookie manager</source>
+        <target>Gestionnaire de cookies</target>
         <note>key: menu.consent</note>
       </trans-unit>
       <trans-unit id="ui.title" resname="ui.title">

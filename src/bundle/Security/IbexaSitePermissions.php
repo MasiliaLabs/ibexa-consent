@@ -9,7 +9,7 @@ use Masilia\Contracts\IbexaConsent\SiteResource;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SitePermissions;
 
-/** What the roles of the current user say about a site, asked to Ibexa (the policy masilia_consent and its "Site" limitation). */
+/** What the roles of the current user say about a site, asked to Ibexa (the policy masilia_consent and its "Site" limitation); `manage` includes `view`. */
 final class IbexaSitePermissions implements SitePermissions
 {
     public function __construct(private readonly PermissionResolver $permissions)
@@ -18,6 +18,12 @@ final class IbexaSitePermissions implements SitePermissions
 
     public function can(string $function, Site $site): bool
     {
-        return $this->permissions->canUser('masilia_consent', $function, new SiteResource($site->identifier));
+        $resource = new SiteResource($site->identifier);
+        if ($this->permissions->canUser('masilia_consent', $function, $resource)) {
+            return true;
+        }
+
+        // Who may change the policy of a site may see it: a role with `manage` and no `view` would find an empty list.
+        return $function === 'view' && $this->permissions->canUser('masilia_consent', 'manage', $resource);
     }
 }
