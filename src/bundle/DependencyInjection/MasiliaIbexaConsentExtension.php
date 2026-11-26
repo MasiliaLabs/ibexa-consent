@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\DependencyInjection;
 
+use Masilia\Contracts\IbexaAi\Os\Capability;
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -60,6 +61,10 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
         // A package that brings a service (analytics, maps…) only implements the contract: it is tagged here.
         $container->registerForAutoconfiguration(ConsentServiceProvider::class)->addTag('masilia.consent.service');
         $loader->load('services.yaml');
+        // The capabilities of the assistant only when masilia/ibexa-ai is there to run them.
+        if (interface_exists(Capability::class)) {
+            $loader->load('capabilities.yaml');
+        }
 
         $config = $this->processConfiguration(new Configuration(), $configs);
         $container->setParameter('masilia_ibexa_consent.cookie.name', $config['cookie']['name']);

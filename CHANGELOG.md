@@ -4,6 +4,15 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+### Added
+- With `masilia/ibexa-ai` installed, the assistant of the admin handles the cookie policy of a site, through nine capabilities of the domain `consent`: `consent.sites`, `consent.describe`, `consent.catalogue`, `consent.check`, `consent.stats` (read), `consent.create`, `consent.edit`, `consent.publish` (write, with an approval card) and `consent.discard` (destructive). The roles of the user decide, with the policy `masilia_consent` and its **Site** limitation, as in the admin. `consent.edit` takes a list of operations that follow the rules of the editor of the admin; nothing is kept when one is wrong. Nothing to configure: they are loaded only when `masilia/ibexa-ai` is installed.
+- A skill for the assistant (`Masilia\IbexaConsent\Skill\ConsentSkill`): the order of the steps, never to invent an id of measure, texts in every language of the site, to ask before a publication that asks every visitor again.
+- Steps for `masilia:ai:os:selftest`: the policy of a throwaway site is created, edited, checked, published and given up, and what must be refused is; the site and its policy are deleted at the end.
+
+### Changed
+- `Masilia\IbexaConsent\Persistence\PolicyWriter` (internal, in `src/lib`: not a contract) has a new method, `delete(string $site)`, which removes everything kept for a site (used by the selftest). A project that implements the interface itself must add it.
+- `masilia/ibexa-ai` (`^3.0`) is a `require-dev` and a `suggest` dependency: it is optional.
+
 ## [0.1.0] - 2026-11-26
 
 First release: the cookie consent of the front sites of Ibexa 5, one policy per site of the `masilia/ibexa-sites` registry.

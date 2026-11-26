@@ -30,6 +30,15 @@ final class RecordingWriter implements PolicyWriter
         $this->saved[] = $body;
     }
 
+    /** @var list<string> */
+    public array $deleted = [];
+
+    public function delete(string $site): void
+    {
+        $this->deleted[] = $site;
+        $this->store->policy = null;
+    }
+
     public function publish(string $site, \Closure $snapshot): PolicyRecord
     {
         $policy = $this->store->policy ?? throw new \LogicException('No policy: create it first.');

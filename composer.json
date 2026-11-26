@@ -54,8 +54,12 @@
         "twig/twig": "^3.8"
     },
     "require-dev": {
+        "masilia/ibexa-ai": "^3.0",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5"
+    },
+    "suggest": {
+        "masilia/ibexa-ai": "The assistant reads, edits and publishes the cookie policy of a site (consent.* capabilities)"
     },
     "autoload": {
         "psr-4": {

@@ -7,8 +7,11 @@ namespace Masilia\IbexaConsent\Persistence;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
 use Masilia\IbexaConsent\Persistence\Entity\CookieRecord;
+use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
+use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
+use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
 
 final class DoctrinePolicyWriter implements PolicyWriter
@@ -89,6 +92,24 @@ final class DoctrinePolicyWriter implements PolicyWriter
         });
 
         return $policy;
+    }
+
+    public function delete(string $site): void
+    {
+        $this->em->wrapInTransaction(function () use ($site): void {
+            $this->clear($site, ['category' => CategoryRecord::class, 'cookie' => CookieRecord::class], [ServiceRecord::class]);
+            foreach ($this->em->getRepository(TranslationRecord::class)->findBy(['ownerKind' => 'policy', 'ownerId' => $site]) as $text) {
+                $this->em->remove($text);
+            }
+            if (($policy = $this->em->find(PolicyRecord::class, $site)) !== null) {
+                $this->em->remove($policy);
+            }
+            $this->em->flush();
+            // Rows that are removed without being read (the counts carry a date in their identifier, which the ORM cannot hydrate).
+            foreach ([SnapshotRecord::class, StatRecord::class, LogRecord::class] as $class) {
+                $this->em->createQuery(sprintf('DELETE FROM %s r WHERE r.siteIdentifier = :site', $class))->setParameter('site', $site)->execute();
+            }
+        });
     }
 
     /**

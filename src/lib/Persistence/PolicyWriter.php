@@ -36,4 +36,10 @@ interface PolicyWriter
      * @throws \LogicException when the site has no policy
      */
     public function publish(string $site, \Closure $snapshot): PolicyRecord;
+
+    /**
+     * Removes everything kept for a site: the policy and its texts, categories, services and cookies, the published snapshots, the counts and
+     * the log of choices. Nothing in the admin does this (a site that goes away leaves its policy); it is for what a test made.
+     */
+    public function delete(string $site): void;
 }

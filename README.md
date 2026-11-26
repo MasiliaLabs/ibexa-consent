@@ -187,6 +187,28 @@ masilia_ibexa_consent:
 
 The statistics tab counts the choices per category and per day without keeping anything about the visitors.
 
+## The assistant
+
+With [`masilia/ibexa-ai`](https://github.com/MasiliaLabs/ibexa-ai) installed (nothing to configure: the capabilities are loaded only when it is there), the assistant of the admin can handle the cookie policy of a site: read it, write the texts of the banner in each language of the site, add a service, check the policy and publish it. Nine capabilities, of the domain `consent`:
+
+| Capability | Risk | `masilia_consent` | What it does |
+|---|---|---|---|
+| `consent.sites` | read | `view` | The sites whose policy the user may see, and where each stands (policy, published, changes not published, counts). |
+| `consent.describe(site)` | read | `view` | The working copy: texts by language, categories, services, cookies, style. |
+| `consent.catalogue` | read | `view` | The services that can be added and the settings each needs. |
+| `consent.check(site)` | read | `view` | Whether the policy can be published, and the fields that stop it. Writes nothing. |
+| `consent.stats(site, days?)` | read | `view` | The choices visitors made, aggregated by category and by day. |
+| `consent.create(site)` | write | `manage` | The default policy (a draft) of a site that has none. |
+| `consent.edit(site, operations)` | write | `manage` | Changes the working copy with a list of operations. |
+| `consent.publish(site)` | write | `manage` | Puts the working copy live; visitors are asked again when something changed. |
+| `consent.discard(site)` | destructive | `manage` | Gives up the changes made since the latest publication, for good. |
+
+- **Rights.** The roles of the user decide, as in the admin: `masilia_consent/view` to read and `/manage` to change, with the **Site** limitation (a site the roles do not allow is neither listed nor reachable, and a call about it is refused before and again when it runs). A write also needs the permission of its risk in `masilia_ai` (`write`, `destructive`).
+- **Approval.** Every write is shown first: `consent.edit` as one line per change (`fr · title: «…» → «…»`), `consent.publish` with the warning that every visitor is asked again, `consent.discard` with what is lost. `consent.create`, `consent.edit` and `consent.publish` can go in one `propose_changes`, approved once.
+- **`consent.edit` operations**: `set_text`, `set_style`, `set_policy`, `add_category`, `set_category_text`, `set_category_default`, `remove_category`, `add_service`, `set_service`, `set_service_setting`, `remove_service`, `add_cookie`, `set_cookie`, `set_cookie_text`, `remove_cookie`. They follow the rules of the editor of the admin; the result must pass the same validation as a save (one wrong operation refuses the whole call and nothing is kept). A category added with `add_category` is named in one language: the others are named with `set_category_text`, or the policy cannot be published.
+- **What it never does.** It does not invent the id of a measure or a script address (a service with a missing setting is refused), and it never sees the log of choices (it holds addresses): `consent.stats` gives counts only. There is no capability to export or import a file.
+- `masilia:ai:os:selftest <location>` runs this package's steps too (it makes a throwaway site and deletes it, with its policy, at the end).
+
 ## Tests
 
 ```bash
