@@ -32,6 +32,9 @@
 {% block content %}
     {# The stylesheet of the banner as a visitor gets it: the preview is drawn in a frame that loads it (empty when the banner is not built, and on the list). #}
     <template id="masilia-consent-preview-head">{{ previewHead|raw }}</template>
+    {# The list sits in the container of the admin pages (the width, the margins and the card of every list of the admin), as the other
+       lists do; the editor of a site has its own tabs and no container. #}
+    {% if view == 'list' %}<section class="container ibexa-container">{% endif %}
     <div
         id="masilia-consent-root"
         data-view="{{ view }}"
@@ -39,6 +42,7 @@
         data-list-url="{{ path('masilia.ibexa_consent.page') }}"
         {% if site is not null %}data-site="{{ site.identifier }}"{% endif %}
     ></div>
+    {% if view == 'list' %}</section>{% endif %}
 {% endblock %}
 
 {% block javascripts %}
