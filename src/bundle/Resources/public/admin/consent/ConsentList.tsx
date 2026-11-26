@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
+import { CapsTag } from '@masilia-admin-kit/CapsTag';
 import { ExternalLink } from '@masilia-admin-kit/ExternalLink';
 import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
 import { Button, Tag } from '@masilia-admin-kit/ids';
@@ -100,7 +101,7 @@ export function ConsentList({ sitesUrl }: ConsentListProps): React.ReactElement 
                     <div key={front.url + front.language}>
                         <Inline>
                             {row.siteStatus === 'active' ? <ExternalLink href={front.url} label={t('row.open_front')}>{shown}</ExternalLink> : <Muted>{shown}</Muted>}
-                            <Tag type="neutral" size="small">{front.language.toUpperCase()}</Tag>
+                            <CapsTag type="neutral" size="small">{front.language.toUpperCase()}</CapsTag>
                         </Inline>
                     </div>
                 );
