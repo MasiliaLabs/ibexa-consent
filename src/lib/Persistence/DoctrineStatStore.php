@@ -28,11 +28,23 @@ final class DoctrineStatStore implements StatStore
 
     public function between(string $site, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
-        return $this->em->createQueryBuilder()
-            ->select('s')->from(StatRecord::class, 's')
-            ->where('s.siteIdentifier = :site')->andWhere('s.day >= :from')->andWhere('s.day <= :to')
-            ->orderBy('s.day', 'ASC')
-            ->setParameter('site', $site)->setParameter('from', $from, 'date_immutable')->setParameter('to', $to, 'date_immutable')
-            ->getQuery()->getResult();
+        // A plain query, not the ORM: the identifier of a StatRecord holds a date, which the unit of work cannot turn into a key ("Object of
+        // class DateTimeImmutable could not be converted to string"). The records are values to read, never managed.
+        $rows = $this->em->getConnection()->fetchAllAssociative(
+            'SELECT day, version, category, accepted, refused FROM masilia_consent_stat WHERE site_identifier = ? AND day >= ? AND day <= ? ORDER BY day ASC, version ASC, category ASC',
+            [$site, $from->format('Y-m-d'), $to->format('Y-m-d')],
+        );
+
+        return array_map(
+            static fn (array $row): StatRecord => new StatRecord(
+                $site,
+                new \DateTimeImmutable((string) $row['day'], new \DateTimeZone('UTC')),
+                (int) $row['version'],
+                (string) $row['category'],
+                (int) $row['accepted'],
+                (int) $row['refused'],
+            ),
+            $rows,
+        );
     }
 }

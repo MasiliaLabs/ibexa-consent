@@ -16,6 +16,11 @@ import { Providers } from './Providers';
 import { CategoriesTab, CookiesTab, LogTab, ServicesTab, StatsTab } from './Tabs';
 import type { LogEntry, SiteDocument, StatsData } from './types';
 
+/** What a tab shows when its data could not be loaded. */
+function TabError({ message }: { message: string }): React.ReactElement {
+    return <div className="ibexa-alert ibexa-alert--error" role="alert">{message === '' ? t('ui.failed') : message}</div>;
+}
+
 interface ConsentAppProps {
     /** The address of the `sites` route of the API, as the page's siteaccess builds it */
     sitesUrl: string;
@@ -47,6 +52,8 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
     const [alert, setAlert] = useState<{ title: string; problems: FieldProblem[] } | null>(null);
     const [stats, setStats] = useState<StatsData | null>(null);
     const [statsDays, setStatsDays] = useState(30);
+    /** The message of a log or statistics call that failed: shown instead of the tab, never as an empty tab */
+    const [tabError, setTabError] = useState<{ tab: string; message: string } | null>(null);
     const [importing, setImporting] = useState<{ file: string; payload: unknown } | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
 
@@ -71,14 +78,28 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
 
     useEffect(() => {
         if (tab === 'log' && siteId !== '' && saved?.exists === true) {
-            void api.log(siteId).then((result) => setEntries(result.ok ? result.data.entries : []));
+            setTabError(null);
+            void api.log(siteId).then((result) => {
+                if (result.ok) {
+                    setEntries(result.data.entries);
+                } else {
+                    setTabError({ tab: 'log', message: result.message });
+                }
+            });
         }
     }, [api, tab, siteId, saved?.exists]);
 
     useEffect(() => {
         if (tab === 'stats' && siteId !== '' && saved?.exists === true) {
             setStats(null);
-            void api.stats(siteId, statsDays).then((result) => setStats(result.ok ? result.data : { from: '', to: '', decisions: 0, categories: [], days: [] }));
+            setTabError(null);
+            void api.stats(siteId, statsDays).then((result) => {
+                if (result.ok) {
+                    setStats(result.data);
+                } else {
+                    setTabError({ tab: 'stats', message: result.message });
+                }
+            });
         }
     }, [api, tab, siteId, statsDays, saved?.exists]);
 
@@ -211,8 +232,8 @@ export function ConsentApp({ sitesUrl, siteId, listUrl, previewHead = '' }: Cons
                                 { id: 'categories', label: t('tab.categories'), content: <CategoriesTab {...tabProps} /> },
                                 { id: 'services', label: t('tab.services'), content: <ServicesTab {...tabProps} /> },
                                 { id: 'cookies', label: t('tab.cookies'), content: <CookiesTab {...tabProps} /> },
-                                { id: 'stats', label: t('tab.stats'), content: <StatsTab doc={doc} language={language} stats={stats} days={statsDays} onDays={setStatsDays} /> },
-                                { id: 'log', label: t('tab.log'), content: <LogTab entries={entries} /> },
+                                { id: 'stats', label: t('tab.stats'), content: tabError?.tab === 'stats' ? <TabError message={tabError.message} /> : <StatsTab doc={doc} language={language} stats={stats} days={statsDays} onDays={setStatsDays} /> },
+                                { id: 'log', label: t('tab.log'), content: tabError?.tab === 'log' ? <TabError message={tabError.message} /> : <LogTab entries={entries} /> },
                             ]}
                         />
                     </>
