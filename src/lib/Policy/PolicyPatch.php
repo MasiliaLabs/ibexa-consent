@@ -83,6 +83,16 @@ final class PolicyPatch
         return new PolicyPatchResult($document, $changes, $problems);
     }
 
+    /**
+     * The items joined for a message, or what to say when there are none.
+     *
+     * @param array<array-key, int|string> $items
+     */
+    private static function listOr(array $items, string $none): string
+    {
+        return $items === [] ? $none : implode(', ', $items);
+    }
+
     /** The identifier a name gives to a category or an instance: lower case, letters and digits, "_" between (the rule of the admin). */
     public static function slug(string $name): string
     {
@@ -96,7 +106,12 @@ final class PolicyPatch
 
     // ---- the banner, the style, the settings
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<string> $languages @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<string> $languages
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setText(array &$document, array $op, array $languages, array &$changes): ?string
     {
         $key = $op['key'] ?? null;
@@ -119,7 +134,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setStyle(array &$document, array $op, array &$changes): ?string
     {
         $field = $op['field'] ?? null;
@@ -138,7 +157,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setPolicy(array &$document, array $op, array &$changes): ?string
     {
         $field = $op['field'] ?? null;
@@ -165,7 +188,12 @@ final class PolicyPatch
 
     // ---- the categories
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<string> $languages @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<string> $languages
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function addCategory(array &$document, array $op, array $languages, array &$changes): ?string
     {
         if (($problem = self::languageProblem($op['language'] ?? null, $languages)) !== null) {
@@ -188,7 +216,12 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<string> $languages @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<string> $languages
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setCategoryText(array &$document, array $op, array $languages, array &$changes): ?string
     {
         $index = self::categoryIndex($document, (string) ($op['identifier'] ?? ''));
@@ -215,7 +248,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setCategoryDefault(array &$document, array $op, array &$changes): ?string
     {
         $index = self::categoryIndex($document, (string) ($op['identifier'] ?? ''));
@@ -237,7 +274,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function removeCategory(array &$document, array $op, array &$changes): ?string
     {
         $identifier = (string) ($op['identifier'] ?? '');
@@ -320,7 +361,7 @@ final class PolicyPatch
         $settings = array_fill_keys($definition->requiredSettings, '');
         foreach ((array) ($op['settings'] ?? []) as $name => $value) {
             if (!is_string($name) || !in_array($name, $definition->requiredSettings, true) || !is_scalar($value)) {
-                return sprintf('"%s" has no setting "%s" (its settings: %s).', $provider, (string) $name, implode(', ', $definition->requiredSettings) ?: 'none');
+                return sprintf('"%s" has no setting "%s" (its settings: %s).', $provider, (string) $name, self::listOr($definition->requiredSettings, 'none'));
             }
             $settings[$name] = (string) $value;
         }
@@ -335,7 +376,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setService(array &$document, array $op, array &$changes): ?string
     {
         $index = self::serviceIndex($document, (string) ($op['provider'] ?? ''), (string) ($op['instance'] ?? ''));
@@ -385,7 +430,7 @@ final class PolicyPatch
         $name = $op['name'] ?? null;
         $known = array_unique([...array_keys((array) ($document['services'][$index]['settings'] ?? [])), ...($catalogue[$document['services'][$index]['provider']]->requiredSettings ?? [])]);
         if (!is_string($name) || !in_array($name, $known, true)) {
-            return sprintf('"name" is one of the settings of this service: %s.', implode(', ', $known) ?: 'it has none');
+            return sprintf('"name" is one of the settings of this service: %s.', self::listOr($known, 'it has none'));
         }
         if (!is_string($op['value'] ?? null)) {
             return '"value" is the text of the setting.';
@@ -399,7 +444,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function removeService(array &$document, array $op, array &$changes): ?string
     {
         $index = self::serviceIndex($document, (string) ($op['provider'] ?? ''), (string) ($op['instance'] ?? ''));
@@ -415,7 +464,11 @@ final class PolicyPatch
 
     // ---- the cookies
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function addCookie(array &$document, array $op, array &$changes): ?string
     {
         $pattern = is_string($op['pattern'] ?? null) ? trim($op['pattern']) : '';
@@ -436,7 +489,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setCookie(array &$document, array $op, array &$changes): ?string
     {
         $index = self::cookieIndex($document, (string) ($op['pattern'] ?? ''));
@@ -475,7 +532,12 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<string> $languages @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<string> $languages
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function setCookieText(array &$document, array $op, array $languages, array &$changes): ?string
     {
         $index = self::cookieIndex($document, (string) ($op['pattern'] ?? ''));
@@ -498,7 +560,11 @@ final class PolicyPatch
         return null;
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op @param list<array{0: string, 1: string}> $changes */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     * @param list<array{0: string, 1: string}> $changes
+     */
     private function removeCookie(array &$document, array $op, array &$changes): ?string
     {
         $index = self::cookieIndex($document, (string) ($op['pattern'] ?? ''));
@@ -562,18 +628,21 @@ final class PolicyPatch
     {
         $known = array_map(static fn (array $c): string => (string) $c['identifier'], array_values((array) ($document['categories'] ?? [])));
         if (!is_scalar($identifier)) {
-            return sprintf('give the identifier of a category (the categories: %s).', implode(', ', $known) ?: 'none');
+            return sprintf('give the identifier of a category (the categories: %s).', self::listOr($known, 'none'));
         }
 
-        return sprintf('there is no category "%s" (the categories: %s).', (string) $identifier, implode(', ', $known) ?: 'none');
+        return sprintf('there is no category "%s" (the categories: %s).', (string) $identifier, self::listOr($known, 'none'));
     }
 
-    /** @param array<string, mixed> $document @param array<string, mixed> $op */
+    /**
+     * @param array<string, mixed> $document
+     * @param array<string, mixed> $op
+     */
     private static function noService(array $document, array $op): string
     {
         $known = array_map(static fn (array $s): string => self::serviceLabel($s), array_values((array) ($document['services'] ?? [])));
 
-        return sprintf('the policy has no service %s (its services: %s).', self::serviceLabel($op), implode(', ', $known) ?: 'none');
+        return sprintf('the policy has no service %s (its services: %s).', self::serviceLabel($op), self::listOr($known, 'none'));
     }
 
     /** @param array<string, mixed> $document */
@@ -581,7 +650,7 @@ final class PolicyPatch
     {
         $known = array_map(static fn (array $c): string => (string) $c['pattern'], array_values((array) ($document['cookies'] ?? [])));
 
-        return sprintf('there is no cookie "%s" (the cookies: %s).', is_scalar($pattern) ? (string) $pattern : '?', implode(', ', $known) ?: 'none');
+        return sprintf('there is no cookie "%s" (the cookies: %s).', is_scalar($pattern) ? (string) $pattern : '?', self::listOr($known, 'none'));
     }
 
     /** @param list<string> $languages */
@@ -591,7 +660,7 @@ final class PolicyPatch
             return null;
         }
 
-        return sprintf('"language" is one of the languages of the site: %s.', implode(', ', $languages) ?: 'none');
+        return sprintf('"language" is one of the languages of the site: %s.', self::listOr($languages, 'none'));
     }
 
     /** "before → after", each shortened: what a line of the approval shows. */

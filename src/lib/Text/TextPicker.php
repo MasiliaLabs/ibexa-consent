@@ -27,7 +27,7 @@ final class TextPicker
             }
         }
         foreach ($byLanguage as $iso => $texts) {
-            return $this->result((string) $iso, $texts);
+            return $this->result($iso, $texts);
         }
 
         $first = $siteaccessLanguages !== [] ? LanguageCodes::toIso($siteaccessLanguages[0]) : 'en';

@@ -178,7 +178,11 @@ final class ConsentApiController extends Controller
         return new JsonResponse($this->document($site));
     }
 
-    /** The policy of a site as the editor of the page reads it, with what the user may do on it. */
+    /**
+     * The policy of a site as the editor of the page reads it, with what the user may do on it.
+     *
+     * @return array<string, mixed>
+     */
     private function document(Site $site): array
     {
         return $this->editor->read($site) + ['canManage' => $this->scope->can($site, 'manage')];

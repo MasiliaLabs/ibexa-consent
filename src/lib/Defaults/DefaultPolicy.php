@@ -63,7 +63,7 @@ final class DefaultPolicy
     {
         $all = self::policyTexts();
 
-        return array_combine($languages, array_map(static fn (string $language): array => $all[$language] ?? $all['en'], $languages)) ?: [];
+        return array_combine($languages, array_map(static fn (string $language): array => $all[$language] ?? $all['en'], $languages));
     }
 
     /**

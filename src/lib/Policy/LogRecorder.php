@@ -89,7 +89,9 @@ final class LogRecorder
             return null;
         }
 
-        return inet_ntop(substr($packed, 0, 6) . str_repeat("\0", 10)) ?: null;
+        $address = inet_ntop(substr($packed, 0, 6) . str_repeat("\0", 10));
+
+        return $address === false ? null : $address;
     }
 
     private static function valid(?string $ip): ?string

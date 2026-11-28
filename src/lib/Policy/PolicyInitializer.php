@@ -10,7 +10,11 @@ use Masilia\IbexaConsent\Persistence\PolicyStore;
 use Masilia\IbexaConsent\Persistence\PolicyWriter;
 use Masilia\IbexaConsent\Settings\Settings;
 
-/** The policy a site starts with: draft, four categories, texts for the languages of the site, the cookie settings of the project. */
+/**
+ * The policy a site starts with: draft, four categories, texts for the languages of the site, the cookie settings of the project.
+ *
+ * @phpstan-import-type Document from PolicyDocuments
+ */
 final class PolicyInitializer
 {
     public function __construct(
@@ -47,7 +51,7 @@ final class PolicyInitializer
      *
      * @param list<string> $languages the languages of the site (ISO)
      *
-     * @return array{policy: array<string, mixed>, texts: array<string, array<string, string>>, categories: list<array<string, mixed>>, services: list<array<string, mixed>>, cookies: list<array<string, mixed>>}
+     * @return Document
      */
     public function defaultDocument(array $languages = ['en']): array
     {
