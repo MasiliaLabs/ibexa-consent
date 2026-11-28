@@ -31,9 +31,14 @@ final class ConsentExportCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $site = $this->sites->find((string) $input->getArgument('site'));
-        $payload = $site === null ? null : $this->porter->export($site);
+        if ($site === null) {
+            $io->error('There is no such site in the registry.');
+
+            return Command::FAILURE;
+        }
+        $payload = $this->porter->export($site);
         if ($payload === null) {
-            $io->error($site === null ? 'There is no such site in the registry.' : 'This site has no policy to export.');
+            $io->error('This site has no policy to export.');
 
             return Command::FAILURE;
         }

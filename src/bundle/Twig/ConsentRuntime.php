@@ -42,7 +42,10 @@ final class ConsentRuntime implements RuntimeExtensionInterface
     public function consent(): string
     {
         $request = $this->requests->getCurrentRequest();
-        $siteaccess = $request?->attributes->get('siteaccess');
+        if ($request === null) {
+            return '';
+        }
+        $siteaccess = $request->attributes->get('siteaccess');
         if (!$siteaccess instanceof SiteAccess) {
             return '';
         }
