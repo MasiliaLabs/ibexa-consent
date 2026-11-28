@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+### Fixed
+- The tests of the consent page declare `symfony/twig-bridge` `^7.4` (development dependency): under `--prefer-lowest` Composer picked 6.4.0, which does not work with a current Twig.
+
 ## [0.2.0] - 2026-11-26
 
 The assistant of `masilia/ibexa-ai` can handle the cookie policies. Additive: nothing changes for a project that does not install `masilia/ibexa-ai`.
