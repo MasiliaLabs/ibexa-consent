@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Bundle;
 
+use DOMDocument;
 use Masilia\IbexaConsent\Tests\Support\Fixtures;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
@@ -37,15 +38,15 @@ final class ConsentPageTemplateTest extends TestCase
             ></skeleton>
             TWIG;
         $stubs = new ArrayLoader(['@ibexadesign/masilia_kit/page.html.twig' => $skeleton]);
-        $views = new FilesystemLoader(dirname(__DIR__, 2) . '/src/bundle/Resources/views/themes/admin');
+        $views = new FilesystemLoader(dirname(__DIR__, 2).'/src/bundle/Resources/views/themes/admin');
         $twig = new Environment(new ChainLoader([$stubs, $views]), ['strict_variables' => true]);
         $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
-        $twig->addFunction(new TwigFunction('path', static fn (string $route): string => '/' . $route));
+        $twig->addFunction(new TwigFunction('path', static fn (string $route): string => '/'.$route));
 
         $html = $twig->render('consent/page.html.twig', ['view' => $view, 'site' => $view === 'edit' ? Fixtures::mattcch() : null, 'previewHead' => '<link rel="stylesheet" href="/banner.css">']);
 
-        $document = new \DOMDocument();
-        $document->loadHTML('<!doctype html><meta charset="utf-8">' . $html, LIBXML_NOERROR);
+        $document = new DOMDocument();
+        $document->loadHTML('<!doctype html><meta charset="utf-8">'.$html, LIBXML_NOERROR);
         $skeletonNode = $document->getElementsByTagName('skeleton')->item(0);
         self::assertNotNull($skeletonNode);
         $values = [];
@@ -92,7 +93,7 @@ final class ConsentPageTemplateTest extends TestCase
 
     public function testTheActionsOfTheContextMenuAreTheOnesTheAppDrawsInTheOrderItDrawsThem(): void
     {
-        $source = file_get_contents(dirname(__DIR__, 2) . '/src/bundle/Resources/public/admin/consent/ConsentApp.tsx');
+        $source = file_get_contents(dirname(__DIR__, 2).'/src/bundle/Resources/public/admin/consent/ConsentApp.tsx');
         self::assertIsString($source);
         preg_match_all('#<ContextSlot name="([a-z]+)">#', $source, $matches);
 

@@ -19,7 +19,11 @@ final class Fixtures
     public static function mattcch(): Site
     {
         return new Site(
-            'mattcch_group', 'Mattcch', SiteStatus::Active, 2, 'mattcch',
+            'mattcch_group',
+            'Mattcch',
+            SiteStatus::Active,
+            2,
+            'mattcch',
             [new SiteAccessDefinition('mattcch', ['eng-GB'], 'mattcch.org'), new SiteAccessDefinition('mattcch_fr', ['fre-FR', 'eng-GB'], 'mattcch.org', 'fr')],
             sessionCookieDomain: 'mattcch.org',
             adminSiteaccesses: [new SiteAccessDefinition('admin_mattcch', ['eng-GB'], 'admin.mattcch.org')],

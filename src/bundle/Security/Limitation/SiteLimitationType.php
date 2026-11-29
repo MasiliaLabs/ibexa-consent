@@ -20,9 +20,9 @@ use Masilia\Contracts\IbexaSites\SiteRegistry;
  * policy without this limitation reaches every site of the registry, from any admin siteaccess (see SiteScope): to keep an editor to
  * his own site, give him this limitation.
  */
-final class SiteLimitationType implements Type
+final readonly class SiteLimitationType implements Type
 {
-    public function __construct(private readonly SiteRegistry $sites)
+    public function __construct(private SiteRegistry $sites)
     {
     }
 
@@ -45,7 +45,7 @@ final class SiteLimitationType implements Type
         foreach ($limitationValue->limitationValues as $key => $value) {
             if (!in_array($value, $known, true)) {
                 $errors[] = new ValidationError(
-                    "\$limitationValue->limitationValues[%key%] => There is no site \"%value%\" in the registry",
+                    '$limitationValue->limitationValues[%key%] => There is no site "%value%" in the registry',
                     null,
                     ['value' => $value, 'key' => $key],
                 );
@@ -63,10 +63,10 @@ final class SiteLimitationType implements Type
     public function evaluate(APILimitation $value, UserReference $currentUser, object $object, ?array $targets = null): bool
     {
         if (!$value instanceof SiteLimitation) {
-            throw new InvalidArgumentException('$value', 'Must be of type: ' . SiteLimitation::class);
+            throw new InvalidArgumentException('$value', 'Must be of type: '.SiteLimitation::class);
         }
         if (!$object instanceof SiteResource) {
-            throw new InvalidArgumentException('$object', 'Must be of type: ' . SiteResource::class);
+            throw new InvalidArgumentException('$object', 'Must be of type: '.SiteResource::class);
         }
 
         return in_array($object->identifier, $value->limitationValues, true);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Provider;
 
+use InvalidArgumentException;
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
@@ -23,7 +24,7 @@ final class MetaPixelProvider implements ConsentServiceProvider
     {
         $id = $settings['id'] ?? '';
         if (preg_match('/^\d{10,20}$/', $id) !== 1) {
-            throw new \InvalidArgumentException('The pixel id of Meta is a number of 10 to 20 digits.');
+            throw new InvalidArgumentException('The pixel id of Meta is a number of 10 to 20 digits.');
         }
 
         return new ScriptSpec(

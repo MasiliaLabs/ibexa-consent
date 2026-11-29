@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence;
 
+use Closure;
+use LogicException;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 
@@ -13,7 +15,7 @@ interface PolicyWriter
     /**
      * Creates the working copy of a policy.
      *
-     * @param array<string, array<string, string>>                                                                                              $texts      ISO code => texts of the banner
+     * @param array<string, array<string, string>>                                                                               $texts      ISO code => texts of the banner
      * @param list<array{identifier: string, required: bool, defaultEnabled: bool, texts: array<string, array<string, string>>}> $categories in order
      */
     public function create(PolicyRecord $policy, array $texts, array $categories): void;
@@ -23,7 +25,7 @@ interface PolicyWriter
      *
      * @param array<string, mixed> $body
      *
-     * @throws \LogicException when the site has no policy
+     * @throws LogicException when the site has no policy
      */
     public function save(string $site, array $body): void;
 
@@ -31,11 +33,11 @@ interface PolicyWriter
      * Publishes: the first publication is version 1, a later one raises the version (so every visitor is asked again), and the snapshot
      * is stored in the same transaction, so what visitors get and the version of the policy never disagree.
      *
-     * @param \Closure(int): SnapshotRecord $snapshot makes the snapshot of the version being published
+     * @param Closure(int): SnapshotRecord $snapshot makes the snapshot of the version being published
      *
-     * @throws \LogicException when the site has no policy
+     * @throws LogicException when the site has no policy
      */
-    public function publish(string $site, \Closure $snapshot): PolicyRecord;
+    public function publish(string $site, Closure $snapshot): PolicyRecord;
 
     /**
      * Removes everything kept for a site: the policy and its texts, categories, services and cookies, the published snapshots, the counts and

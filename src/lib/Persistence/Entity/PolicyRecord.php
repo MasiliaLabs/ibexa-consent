@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence\Entity;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
 /** The consent policy of a site of the registry (table masilia_consent_policy): one per site. */
@@ -27,7 +28,7 @@ class PolicyRecord
         #[ORM\Column(type: 'json')]
         public array $style = [],
         #[ORM\Column(name: 'updated_at', type: 'datetime_immutable')]
-        public \DateTimeImmutable $updatedAt = new \DateTimeImmutable(),
+        public DateTimeImmutable $updatedAt = new DateTimeImmutable(),
     ) {
     }
 }

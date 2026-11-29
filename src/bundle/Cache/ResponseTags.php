@@ -9,11 +9,11 @@ use Masilia\IbexaConsent\Cache\ConsentCacheTags;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /** Tags the response being built with the tag of a site, so that publishing its policy can purge it. */
-final class ResponseTags
+final readonly class ResponseTags
 {
     public function __construct(
         #[Autowire(service: 'fos_http_cache.http.symfony_response_tagger')]
-        private readonly SymfonyResponseTagger $tagger,
+        private SymfonyResponseTagger $tagger,
     ) {
     }
 

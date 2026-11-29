@@ -17,7 +17,7 @@ final class SiteScopeTest extends TestCase
 {
     private function site(string $identifier, ?string $adminSiteaccess): Site
     {
-        $admins = $adminSiteaccess === null ? [] : [new SiteAccessDefinition($adminSiteaccess, ['eng-GB'], $adminSiteaccess . '.example.test')];
+        $admins = $adminSiteaccess === null ? [] : [new SiteAccessDefinition($adminSiteaccess, ['eng-GB'], $adminSiteaccess.'.example.test')];
 
         return new Site($identifier, $identifier, SiteStatus::Active, 2, 'standard', [], adminSiteaccesses: $admins);
     }
@@ -32,9 +32,9 @@ final class SiteScopeTest extends TestCase
             $this->site('imal_group', 'admin'),
             $this->site('orphan_group', null),
         ]);
-        $permissions = new class($grants) implements SitePermissions {
+        $permissions = new readonly class($grants) implements SitePermissions {
             /** @param array<string, list<string>>|null $grants */
-            public function __construct(private readonly ?array $grants)
+            public function __construct(private ?array $grants)
             {
             }
 

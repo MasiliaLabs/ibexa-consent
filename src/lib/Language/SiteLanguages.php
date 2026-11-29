@@ -24,6 +24,6 @@ final class SiteLanguages
             }
         }
 
-        return $languages === [] ? ['en'] : array_map('strval', array_keys($languages));
+        return $languages === [] ? ['en'] : array_map(strval(...), array_keys($languages));
     }
 }

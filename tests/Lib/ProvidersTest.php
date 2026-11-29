@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
+use InvalidArgumentException;
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Provider\CustomServiceProvider;
-use Masilia\IbexaConsent\Provider\GoogleMapsProvider;
 use Masilia\IbexaConsent\Provider\Ga4Provider;
+use Masilia\IbexaConsent\Provider\GoogleMapsProvider;
 use Masilia\IbexaConsent\Provider\GtmProvider;
 use Masilia\IbexaConsent\Provider\HotjarProvider;
 use Masilia\IbexaConsent\Provider\LinkedInInsightProvider;
@@ -42,7 +43,7 @@ final class ProvidersTest extends TestCase
         $definition = $provider->definition();
 
         foreach ($definition->cookies as $pattern) {
-            self::assertArrayHasKey($pattern, $definition->details, $definition->identifier . ' says nothing of ' . $pattern);
+            self::assertArrayHasKey($pattern, $definition->details, $definition->identifier.' says nothing of '.$pattern);
             foreach (['purpose', 'expiry'] as $what) {
                 self::assertSame(['en', 'fr', 'ar'], array_keys($definition->details[$pattern]->{$what}), "$pattern $what");
                 self::assertNotContains('', $definition->details[$pattern]->{$what});
@@ -80,7 +81,7 @@ final class ProvidersTest extends TestCase
     {
         $this->assertNotNull((new ConsentGate(self::all()))->check($service, $settings), 'the gate says what is wrong');
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         (new ConsentGate(self::all()))->script($service, $settings);
     }
 
@@ -108,7 +109,7 @@ final class ProvidersTest extends TestCase
 
         self::assertStringContainsString('type="text/plain" data-consent-category="analytics" data-consent-service="hotjar">', $html);
         self::assertStringNotContainsString('data-src', $html);
-        self::assertStringContainsString('hjid:"123456"', str_replace("hjid:123456", 'hjid:"123456"', $html));
+        self::assertStringContainsString('hjid:"123456"', str_replace('hjid:123456', 'hjid:"123456"', $html));
     }
 
     public function testACustomServiceIsHeldByItsAddressAlone(): void
@@ -126,11 +127,11 @@ final class ProvidersTest extends TestCase
     public function testOnlyAnHttpsAddressWithAHostNameIsAccepted(): void
     {
         self::assertSame('https://cdn.example.org/a.js', SecureUrl::validate('https://cdn.example.org/a.js'));
-        foreach (['http://cdn.example.org/a.js', 'javascript:alert(1)', 'https://user:pw@cdn.example.org/a.js', 'https://localhost/a.js', 'https://[::1]/a.js', '//cdn.example.org/a.js', 'https://cdn.example.org/' . str_repeat('a', 600)] as $bad) {
+        foreach (['http://cdn.example.org/a.js', 'javascript:alert(1)', 'https://user:pw@cdn.example.org/a.js', 'https://localhost/a.js', 'https://[::1]/a.js', '//cdn.example.org/a.js', 'https://cdn.example.org/'.str_repeat('a', 600)] as $bad) {
             try {
                 SecureUrl::validate($bad);
                 self::fail("accepted: $bad");
-            } catch (\InvalidArgumentException) {
+            } catch (InvalidArgumentException) {
                 $this->addToAssertionCount(1);
             }
         }

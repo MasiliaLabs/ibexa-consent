@@ -16,6 +16,7 @@ use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\IbexaConsent\Access\SitePermissions;
 use Masilia\IbexaConsent\Access\SiteScope;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -26,13 +27,13 @@ final class SiteAccessGuardTest extends TestCase
     /** @param list<string> $manageable the sites the role manages; the rest it only sees */
     private function resolver(array $manageable = ['mattcch_group', 'fossil_exit_group']): SiteValueResolver
     {
-        $site = static fn (string $id, string $admin): Site => new Site($id, $id, SiteStatus::Active, 2, 'standard', [], adminSiteaccesses: [new SiteAccessDefinition($admin, ['eng-GB'], $admin . '.test')]);
+        $site = static fn (string $id, string $admin): Site => new Site($id, $id, SiteStatus::Active, 2, 'standard', [], adminSiteaccesses: [new SiteAccessDefinition($admin, ['eng-GB'], $admin.'.test')]);
         $registry = $this->createStub(SiteRegistry::class);
         $registry->method('list')->willReturn([$site('mattcch_group', 'admin_mattcch'), $site('fossil_exit_group', 'admin_fossil_exit')]);
 
-        $role = new class($manageable) implements SitePermissions {
+        $role = new readonly class($manageable) implements SitePermissions {
             /** @param list<string> $manageable */
-            public function __construct(private readonly array $manageable)
+            public function __construct(private array $manageable)
             {
             }
 
@@ -94,7 +95,7 @@ final class SiteAccessGuardTest extends TestCase
 
     public function testTheRefusalBecomesAJson403(): void
     {
-        $event = new ExceptionEvent($this->createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST, new \RuntimeException('wrapped', 0, SiteNotAllowed::for('x', 'manage')));
+        $event = new ExceptionEvent($this->createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST, new RuntimeException('wrapped', 0, SiteNotAllowed::for('x', 'manage')));
 
         (new SiteNotAllowedListener())->onException($event);
 
@@ -106,7 +107,7 @@ final class SiteAccessGuardTest extends TestCase
 
     public function testOtherErrorsAreNotTouched(): void
     {
-        $event = new ExceptionEvent($this->createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST, new \RuntimeException('boom'));
+        $event = new ExceptionEvent($this->createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST, new RuntimeException('boom'));
 
         (new SiteNotAllowedListener())->onException($event);
 

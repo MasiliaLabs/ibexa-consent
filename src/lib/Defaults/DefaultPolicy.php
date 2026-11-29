@@ -8,7 +8,7 @@ namespace Masilia\IbexaConsent\Defaults;
 final class DefaultPolicy
 {
     /** @var list<array{identifier: string, required: bool, defaultEnabled: bool}> */
-    public const CATEGORIES = [
+    public const array CATEGORIES = [
         ['identifier' => 'necessary', 'required' => true, 'defaultEnabled' => true],
         ['identifier' => 'preferences', 'required' => false, 'defaultEnabled' => false],
         ['identifier' => 'analytics', 'required' => false, 'defaultEnabled' => false],

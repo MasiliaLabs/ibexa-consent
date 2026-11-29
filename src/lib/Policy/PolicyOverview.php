@@ -12,12 +12,12 @@ use Masilia\IbexaConsent\Persistence\PolicyStore;
 use Masilia\IbexaConsent\Persistence\SnapshotStore;
 
 /** A site and its cookie policy in one line, for the list of the admin: where it is served, and where the policy stands. */
-final class PolicyOverview
+final readonly class PolicyOverview
 {
     public function __construct(
-        private readonly PolicyStore $store,
-        private readonly PolicyDocuments $documents,
-        private readonly SnapshotStore $snapshots,
+        private PolicyStore $store,
+        private PolicyDocuments $documents,
+        private SnapshotStore $snapshots,
     ) {
     }
 
@@ -43,7 +43,7 @@ final class PolicyOverview
             // The fronts: where visitors see the banner. A site without any is served nowhere, whatever its policy says.
             'hosts' => array_map(static fn (SiteAccessDefinition $s): array => [
                 'host' => $s->host,
-                'url' => 'https://' . $s->host . '/' . ($s->uriPrefix ?? ''),
+                'url' => 'https://'.$s->host.'/'.($s->uriPrefix ?? ''),
                 'language' => LanguageCodes::toIso($s->languages[0] ?? 'eng-GB'),
             ], $site->siteaccesses),
             'hasFront' => $site->siteaccesses !== [],

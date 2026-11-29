@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
+use InvalidArgumentException;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Provider\Ga4Provider;
 use Masilia\IbexaConsent\Provider\GtmProvider;
@@ -34,14 +35,14 @@ final class ConsentGateTest extends TestCase
 
     public function testABadIdIsRefusedInsteadOfPrinted(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         $this->gate()->script('ga4', ['id' => 'G-1"><script>alert(1)</script>']);
     }
 
     public function testAnUnknownServiceIsRefused(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         $this->gate()->script('nope');
     }
@@ -58,7 +59,7 @@ final class ConsentGateTest extends TestCase
 
     public function testAFrameNeedsAnAbsoluteAddress(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         $this->gate()->iframe('javascript:alert(1)', 'marketing');
     }
@@ -73,7 +74,7 @@ final class ConsentGateTest extends TestCase
 
     public function testACategoryThatIsNotAnIdentifierIsRefused(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         $this->gate()->hold('<p>x</p>', 'a" onload="x');
     }

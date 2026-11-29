@@ -22,7 +22,7 @@ interface PolicyStore
     /** @return list<ServiceRecord> the switched-off ones too: the editor sees what he turned off */
     public function allServices(string $site): array;
 
-    /** @return list<\Masilia\IbexaConsent\Persistence\Entity\CookieRecord> */
+    /** @return list<Entity\CookieRecord> */
     public function cookies(string $site): array;
 
     /** @return array<string, array<string, string>> ISO code => texts */

@@ -15,12 +15,12 @@ use Masilia\IbexaConsent\Settings\Settings;
  *
  * @phpstan-import-type Document from PolicyDocuments
  */
-final class PolicyInitializer
+final readonly class PolicyInitializer
 {
     public function __construct(
-        private readonly PolicyStore $store,
-        private readonly PolicyWriter $writer,
-        private readonly Settings $settings,
+        private PolicyStore $store,
+        private PolicyWriter $writer,
+        private Settings $settings,
     ) {
     }
 

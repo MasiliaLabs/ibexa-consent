@@ -20,7 +20,7 @@ final class PreviewAssetsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->file = sys_get_temp_dir() . '/masilia-consent-entrypoints-' . bin2hex(random_bytes(4)) . '.json';
+        $this->file = sys_get_temp_dir().'/masilia-consent-entrypoints-'.bin2hex(random_bytes(4)).'.json';
     }
 
     protected function tearDown(): void

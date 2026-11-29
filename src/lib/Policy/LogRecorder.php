@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Policy;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Masilia\Contracts\IbexaConsent\Event\ConsentRecorded;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
@@ -13,13 +15,13 @@ use Masilia\IbexaConsent\Persistence\StatStore;
 use Masilia\IbexaConsent\Settings\Settings;
 
 /** The proof of a consent: what a visitor chose, for which version of the policy. Nothing else is kept; the address is truncated unless the project says otherwise. */
-final class LogRecorder
+final readonly class LogRecorder
 {
     public function __construct(
-        private readonly LogStore $log,
-        private readonly SnapshotStore $snapshots,
-        private readonly Settings $settings,
-        private readonly StatStore $stats,
+        private LogStore $log,
+        private SnapshotStore $snapshots,
+        private Settings $settings,
+        private StatStore $stats,
     ) {
     }
 
@@ -56,7 +58,7 @@ final class LogRecorder
             $yes = ($clean[$category['id']] ?? false) === true;
             $counts[$category['id']] = ['accepted' => $yes ? 1 : 0, 'refused' => $yes ? 0 : 1];
         }
-        $this->stats->add($site, new \DateTimeImmutable('today', new \DateTimeZone('UTC')), $version, $counts);
+        $this->stats->add($site, new DateTimeImmutable('today', new DateTimeZone('UTC')), $version, $counts);
 
         if ($this->settings->logEnabled) {
             $this->log->add(new LogRecord($site, $siteaccess, $version, $clean, $action, $this->settings->anonymizeIp ? self::truncate($ip) : self::valid($ip)));
@@ -89,7 +91,7 @@ final class LogRecorder
             return null;
         }
 
-        $address = inet_ntop(substr($packed, 0, 6) . str_repeat("\0", 10));
+        $address = inet_ntop(substr($packed, 0, 6).str_repeat("\0", 10));
 
         return $address === false ? null : $address;
     }

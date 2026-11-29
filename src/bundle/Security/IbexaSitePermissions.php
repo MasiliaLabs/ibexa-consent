@@ -10,9 +10,9 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SitePermissions;
 
 /** What the roles of the current user say about a site, asked to Ibexa (the policy masilia_consent and its "Site" limitation); `manage` includes `view`. */
-final class IbexaSitePermissions implements SitePermissions
+final readonly class IbexaSitePermissions implements SitePermissions
 {
-    public function __construct(private readonly PermissionResolver $permissions)
+    public function __construct(private PermissionResolver $permissions)
     {
     }
 

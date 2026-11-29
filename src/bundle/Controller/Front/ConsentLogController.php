@@ -15,18 +15,18 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /** The visitor's choice, sent by the banner once it is made (sendBeacon). Nothing is trusted: the site comes from the siteaccess served. */
-final class ConsentLogController
+final readonly class ConsentLogController
 {
-    private const MAX_BODY = 4096;
+    private const int MAX_BODY = 4096;
 
     /** Choices accepted from one address in a minute: far more than a person makes, far less than it takes to inflate the counts. */
-    private const PER_MINUTE = 30;
+    private const int PER_MINUTE = 30;
 
     public function __construct(
-        private readonly SiteRegistry $sites,
-        private readonly LogRecorder $log,
-        private readonly EventDispatcherInterface $events,
-        private readonly CacheItemPoolInterface $cache,
+        private SiteRegistry $sites,
+        private LogRecorder $log,
+        private EventDispatcherInterface $events,
+        private CacheItemPoolInterface $cache,
     ) {
     }
 
@@ -64,7 +64,7 @@ final class ConsentLogController
 
     private function tooMany(string $ip): bool
     {
-        $item = $this->cache->getItem('masilia_consent.rate.' . hash('sha256', $ip));
+        $item = $this->cache->getItem('masilia_consent.rate.'.hash('sha256', $ip));
         $count = $item->isHit() ? (int) $item->get() : 0;
         if ($count >= self::PER_MINUTE) {
             return true;

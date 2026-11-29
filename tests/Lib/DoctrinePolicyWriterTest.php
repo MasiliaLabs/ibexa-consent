@@ -18,14 +18,14 @@ use PHPUnit\Framework\TestCase;
 /** The writer against a real database (SQLite), through the mapping of the entities: what a delete leaves behind, and for whom. */
 final class DoctrinePolicyWriterTest extends TestCase
 {
-    private const SITE_TABLES = ['masilia_consent_policy', 'masilia_consent_category', 'masilia_consent_service', 'masilia_consent_cookie', 'masilia_consent_snapshot', 'masilia_consent_stat', 'masilia_consent_log'];
+    private const array SITE_TABLES = ['masilia_consent_policy', 'masilia_consent_category', 'masilia_consent_service', 'masilia_consent_cookie', 'masilia_consent_snapshot', 'masilia_consent_stat', 'masilia_consent_log'];
 
     private EntityManager $em;
     private Connection $connection;
 
     protected function setUp(): void
     {
-        $config = ORMSetup::createAttributeMetadataConfiguration([dirname(__DIR__, 2) . '/src/lib/Persistence/Entity'], true);
+        $config = ORMSetup::createAttributeMetadataConfiguration([dirname(__DIR__, 2).'/src/lib/Persistence/Entity'], true);
         $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config);
         $this->em = new EntityManager($this->connection, $config);
         (new SchemaTool($this->em))->createSchema($this->em->getMetadataFactory()->getAllMetadata());

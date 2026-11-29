@@ -18,14 +18,14 @@ use Masilia\IbexaConsent\Text\TextPicker;
  * texts in its language. The draft is the same thing made from the working copy, for the preview of an editor. Null when the site has
  * nothing to show.
  */
-final class ConfigBuilder
+final readonly class ConfigBuilder
 {
     public function __construct(
-        private readonly SiteRegistry $sites,
-        private readonly SnapshotStore $snapshots,
-        private readonly PolicyDocuments $documents,
-        private readonly SnapshotBuilder $builder,
-        private readonly TextPicker $picker,
+        private SiteRegistry $sites,
+        private SnapshotStore $snapshots,
+        private PolicyDocuments $documents,
+        private SnapshotBuilder $builder,
+        private TextPicker $picker,
     ) {
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Command;
 
+use DateTimeImmutable;
 use Masilia\IbexaConsent\Persistence\LogStore;
 use Masilia\IbexaConsent\Settings\Settings;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -36,7 +37,7 @@ final class ConsentPurgeLogCommand extends Command
             return Command::FAILURE;
         }
 
-        $removed = $this->log->purgeOlderThan(new \DateTimeImmutable(sprintf('-%d days', $days)));
+        $removed = $this->log->purgeOlderThan(new DateTimeImmutable(sprintf('-%d days', $days)));
         $io->success(sprintf('%d entr%s older than %d days removed.', $removed, $removed === 1 ? 'y' : 'ies', $days));
 
         return Command::SUCCESS;

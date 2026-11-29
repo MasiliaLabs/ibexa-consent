@@ -15,18 +15,18 @@ use RecursiveIteratorIterator;
  */
 final class ArchitectureTest extends TestCase
 {
-    private const SRC = __DIR__ . '/../src';
+    private const string SRC = __DIR__.'/../src';
 
     /** What a bundle may hold: the integration, nothing else. */
-    private const BUNDLE_MAY_HOLD = ['Cache', 'Command', 'Controller', 'DependencyInjection', 'EventListener', 'Migrations', 'Resources', 'Security', 'Twig', 'Consent', 'MasiliaIbexaConsentBundle.php'];
+    private const array BUNDLE_MAY_HOLD = ['Cache', 'Command', 'Controller', 'DependencyInjection', 'EventListener', 'Migrations', 'Resources', 'Security', 'Twig', 'Consent', 'MasiliaIbexaConsentBundle.php'];
 
     /** What the lib may not name: the bundle, and the parts of Symfony that wire or serve an application. */
-    private const LIB_MAY_NOT_USE = [
+    private const array LIB_MAY_NOT_USE = [
         'Masilia\\Bundle\\',
         'Symfony\\Component\\HttpKernel\\',
         'Symfony\\Bundle\\',
         'Symfony\\Component\\Config\\',
-        'Symfony\\Component\\DependencyInjection\\ContainerBuilder',
+        \Symfony\Component\DependencyInjection\ContainerBuilder::class,
         'Symfony\\Component\\DependencyInjection\\Extension\\',
         'Symfony\\Component\\DependencyInjection\\Compiler\\',
         'Symfony\\Component\\DependencyInjection\\Loader\\',
@@ -37,7 +37,7 @@ final class ArchitectureTest extends TestCase
     private function files(string $directory): array
     {
         $files = [];
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::SRC . '/' . $directory, FilesystemIterator::SKIP_DOTS)) as $file) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::SRC.'/'.$directory, FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file->getExtension() === 'php') {
                 $files[] = $file->getPathname();
             }
@@ -56,7 +56,7 @@ final class ArchitectureTest extends TestCase
 
     public function testTheBundleHoldsTheSymfonyIntegrationOnly(): void
     {
-        $found = array_values(array_diff(scandir(self::SRC . '/bundle') ?: [], ['.', '..']));
+        $found = array_values(array_diff(scandir(self::SRC.'/bundle') ?: [], ['.', '..']));
 
         self::assertSame([], array_values(array_diff($found, self::BUNDLE_MAY_HOLD)), 'The bundle holds what is not integration: it belongs in src/lib.');
     }

@@ -19,14 +19,14 @@ use Masilia\IbexaConsent\Persistence\SnapshotStore;
  * @phpstan-import-type Service from PolicyDocuments
  * @phpstan-import-type Cookie from PolicyDocuments
  */
-final class PolicyEditor
+final readonly class PolicyEditor
 {
     public function __construct(
-        private readonly PolicyStore $store,
-        private readonly PolicyDocuments $documents,
-        private readonly SnapshotStore $snapshots,
-        private readonly PolicyWriter $writer,
-        private readonly ConsentGate $gate,
+        private PolicyStore $store,
+        private PolicyDocuments $documents,
+        private SnapshotStore $snapshots,
+        private PolicyWriter $writer,
+        private ConsentGate $gate,
     ) {
     }
 
@@ -64,7 +64,7 @@ final class PolicyEditor
             // Where an editor sees the draft on the site: the front of each language, with the preview flag.
             'previews' => array_map(static fn (SiteAccessDefinition $s): array => [
                 'language' => LanguageCodes::toIso($s->languages[0] ?? 'eng-GB'),
-                'url' => 'https://' . $s->host . '/' . ($s->uriPrefix ?? '') . '?masilia-consent-preview',
+                'url' => 'https://'.$s->host.'/'.($s->uriPrefix ?? '').'?masilia-consent-preview',
             ], $site->siteaccesses),
             'texts' => $document['texts'] ?? [],
             'categories' => $document['categories'] ?? [],

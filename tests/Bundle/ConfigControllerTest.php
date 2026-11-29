@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Bundle;
 
-use Ibexa\Core\MVC\Symfony\SiteAccess;
 use FOS\HttpCacheBundle\Http\SymfonyResponseTagger;
+use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
 use Masilia\Bundle\IbexaConsent\Controller\Front\ConfigController;
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaConsent\Access\SitePermissions;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
+use Masilia\IbexaConsent\Access\SitePermissions;
 use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
@@ -41,8 +41,8 @@ final class ConfigControllerTest extends TestCase
             $document = $documents->read(Fixtures::mattcch());
             $snapshots->snapshot = new SnapshotRecord('mattcch_group', 4, DocumentFingerprint::of($document), ['source' => $document, 'config' => $builder->build($document, 4)]);
         }
-        $permissions = new class($mayPreview) implements SitePermissions {
-            public function __construct(private readonly bool $allowed)
+        $permissions = new readonly class($mayPreview) implements SitePermissions {
+            public function __construct(private bool $allowed)
             {
             }
 
@@ -63,7 +63,7 @@ final class ConfigControllerTest extends TestCase
 
     private function request(string $siteaccess = 'mattcch', string $query = ''): Request
     {
-        $request = Request::create('/masilia/consent/config' . $query);
+        $request = Request::create('/masilia/consent/config'.$query);
         $request->attributes->set('siteaccess', new SiteAccess($siteaccess));
 
         return $request;

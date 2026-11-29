@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Support;
 
+use LogicException;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
@@ -61,9 +62,9 @@ final class CapabilityWorld
         $this->stats = new InMemoryStats();
         $this->gate = new ConsentGate([new Ga4Provider(), new MatomoProvider(), new CustomServiceProvider()]);
 
-        $registry = new class([Fixtures::mattcch(), new Site('other_group', 'Other', SiteStatus::Active, 3, 'standard', [new SiteAccessDefinition('other', ['eng-GB'], 'other.test')])]) implements SiteRegistry {
+        $registry = new readonly class([Fixtures::mattcch(), new Site('other_group', 'Other', SiteStatus::Active, 3, 'standard', [new SiteAccessDefinition('other', ['eng-GB'], 'other.test')])]) implements SiteRegistry {
             /** @param list<Site> $sites */
-            public function __construct(private readonly array $sites)
+            public function __construct(private array $sites)
             {
             }
 
@@ -95,27 +96,27 @@ final class CapabilityWorld
 
             public function create(Site $site): Site
             {
-                throw new \LogicException('not used');
+                throw new LogicException('not used');
             }
 
             public function update(Site $site): Site
             {
-                throw new \LogicException('not used');
+                throw new LogicException('not used');
             }
 
             public function setStatus(string $identifier, SiteStatus $status): Site
             {
-                throw new \LogicException('not used');
+                throw new LogicException('not used');
             }
 
             public function delete(string $identifier): void
             {
-                throw new \LogicException('not used');
+                throw new LogicException('not used');
             }
         };
-        $permissions = new class($grants) implements SitePermissions {
+        $permissions = new readonly class($grants) implements SitePermissions {
             /** @param array<string, list<string>>|null $grants */
-            public function __construct(private readonly ?array $grants)
+            public function __construct(private ?array $grants)
             {
             }
 

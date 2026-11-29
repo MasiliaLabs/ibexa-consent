@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
 
-final class DoctrineLogStore implements LogStore
+final readonly class DoctrineLogStore implements LogStore
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 
@@ -19,9 +20,9 @@ final class DoctrineLogStore implements LogStore
         $this->em->flush();
     }
 
-    public function purgeOlderThan(\DateTimeImmutable $date): int
+    public function purgeOlderThan(DateTimeImmutable $date): int
     {
-        return (int) $this->em->createQuery('DELETE ' . LogRecord::class . ' l WHERE l.createdAt < :date')->setParameter('date', $date, 'datetime_immutable')->execute();
+        return (int) $this->em->createQuery('DELETE '.LogRecord::class.' l WHERE l.createdAt < :date')->setParameter('date', $date, 'datetime_immutable')->execute();
     }
 
     public function recent(string $site, int $limit): array

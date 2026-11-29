@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Provider;
 
+use InvalidArgumentException;
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
@@ -22,17 +23,17 @@ final class MatomoProvider implements ConsentServiceProvider
 
     public function script(array $settings): ScriptSpec
     {
-        $base = rtrim(SecureUrl::validate($settings['url'] ?? ''), '/') . '/';
+        $base = rtrim(SecureUrl::validate($settings['url'] ?? ''), '/').'/';
         $id = $settings['site_id'] ?? '';
         if (preg_match('/^\d{1,10}$/', $id) !== 1) {
-            throw new \InvalidArgumentException('The site id of Matomo is a number.');
+            throw new InvalidArgumentException('The site id of Matomo is a number.');
         }
 
         return new ScriptSpec(
-            $base . 'matomo.js',
+            $base.'matomo.js',
             sprintf(
                 "var _paq=window._paq=window._paq||[];_paq.push(['trackPageView']);_paq.push(['enableLinkTracking']);_paq.push(['setTrackerUrl',%s]);_paq.push(['setSiteId',%s]);",
-                json_encode($base . 'matomo.php', JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
+                json_encode($base.'matomo.php', JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
                 json_encode($id, JSON_THROW_ON_ERROR | JSON_HEX_TAG),
             ),
             true,

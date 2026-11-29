@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /** The edits an assistant makes to a policy: the same rules as the editor of the admin, one line per change for the approval. */
 final class PolicyPatchTest extends TestCase
 {
-    private const LANGUAGES = ['en', 'fr'];
+    private const array LANGUAGES = ['en', 'fr'];
 
     private function gate(): ConsentGate
     {
@@ -57,7 +57,7 @@ final class PolicyPatchTest extends TestCase
         self::assertTrue($result->ok());
         self::assertSame('Vos cookies', $result->document['texts']['fr']['title']);
         self::assertSame($before['texts']['en'], $result->document['texts']['en']);
-        self::assertSame([['fr · title', '«' . $before['texts']['fr']['title'] . '» → «Vos cookies»']], $result->changes);
+        self::assertSame([['fr · title', '«'.$before['texts']['fr']['title'].'» → «Vos cookies»']], $result->changes);
     }
 
     public function testAnOperationThatChangesNothingLeavesNoLine(): void
@@ -271,7 +271,7 @@ final class PolicyPatchTest extends TestCase
     public function testTheOperationsAreTheOnesTheCapabilityDocumentsAndEachIsHandled(): void
     {
         // every name of OPERATIONS reaches a method: an operation without an arm would be removed as "remove_cookie" by the default branch
-        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/lib/Policy/PolicyPatch.php');
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/src/lib/Policy/PolicyPatch.php');
         foreach (PolicyPatch::OPERATIONS as $name) {
             self::assertStringContainsString(sprintf("'%s' =>", $name), $source, sprintf('"%s" has no arm in the match', $name));
         }

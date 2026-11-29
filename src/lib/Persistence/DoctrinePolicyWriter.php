@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence;
 
+use Closure;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
 use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
 use Masilia\IbexaConsent\Persistence\Entity\CookieRecord;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
@@ -14,9 +17,9 @@ use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
 
-final class DoctrinePolicyWriter implements PolicyWriter
+final readonly class DoctrinePolicyWriter implements PolicyWriter
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 
@@ -37,7 +40,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
 
     public function save(string $site, array $body): void
     {
-        $policy = $this->em->find(PolicyRecord::class, $site) ?? throw new \LogicException('No policy: create it first.');
+        $policy = $this->em->find(PolicyRecord::class, $site) ?? throw new LogicException('No policy: create it first.');
 
         $this->em->wrapInTransaction(function () use ($site, $body, $policy): void {
             $policy->retentionDays = (int) $body['policy']['retentionDays'];
@@ -53,7 +56,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
                 $style['accent'] = $body['policy']['style']['accent'];
             }
             $policy->style = $style;
-            $policy->updatedAt = new \DateTimeImmutable();
+            $policy->updatedAt = new DateTimeImmutable();
 
             $this->clear($site, ['category' => CategoryRecord::class, 'cookie' => CookieRecord::class], [ServiceRecord::class]);
             $this->replaceTexts('policy', $site, $body['texts']);
@@ -65,7 +68,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
                 $this->replaceTexts('category', (string) $record->id, $category['texts'] ?? []);
             }
             foreach ($body['services'] ?? [] as $service) {
-                $this->em->persist(new ServiceRecord($site, $service['provider'], $service['category'], array_map('strval', $service['settings'] ?? []), ($service['enabled'] ?? true) === true, (string) ($service['instance'] ?? '')));
+                $this->em->persist(new ServiceRecord($site, $service['provider'], $service['category'], array_map(strval(...), $service['settings'] ?? []), ($service['enabled'] ?? true) === true, (string) ($service['instance'] ?? '')));
             }
             foreach ($body['cookies'] ?? [] as $cookie) {
                 $record = new CookieRecord($site, $cookie['pattern'], $cookie['category'], $cookie['provider'] ?? null, $cookie['lifetime'] ?? null);
@@ -77,16 +80,16 @@ final class DoctrinePolicyWriter implements PolicyWriter
         });
     }
 
-    public function publish(string $site, \Closure $snapshot): PolicyRecord
+    public function publish(string $site, Closure $snapshot): PolicyRecord
     {
-        $policy = $this->em->find(PolicyRecord::class, $site) ?? throw new \LogicException('No policy: create it first.');
+        $policy = $this->em->find(PolicyRecord::class, $site) ?? throw new LogicException('No policy: create it first.');
 
         $this->em->wrapInTransaction(function () use ($policy, $snapshot): void {
             if ($policy->status === 'published') {
                 ++$policy->version;
             }
             $policy->status = 'published';
-            $policy->updatedAt = new \DateTimeImmutable();
+            $policy->updatedAt = new DateTimeImmutable();
             $this->em->persist($snapshot($policy->version));
             $this->em->flush();
         });
@@ -116,7 +119,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
      * Removes the categories and cookies of a site with their translations, and the services.
      *
      * @param array<string, class-string<CategoryRecord|CookieRecord>> $withTexts kind => entity
-     * @param list<class-string>          $plain
+     * @param list<class-string>                                       $plain
      */
     private function clear(string $site, array $withTexts, array $plain): void
     {
@@ -144,7 +147,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
         }
         $this->em->flush();
         foreach ($byLanguage as $language => $texts) {
-            $this->em->persist(new TranslationRecord($kind, $ownerId, $language, array_map('strval', $texts)));
+            $this->em->persist(new TranslationRecord($kind, $ownerId, $language, array_map(strval(...), $texts)));
         }
     }
 }

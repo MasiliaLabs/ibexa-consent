@@ -24,7 +24,7 @@ final class SiteLanguagesTest extends TestCase
     {
         $definitions = [];
         foreach ($siteaccesses as $name => $languages) {
-            $definitions[] = new SiteAccessDefinition($name, $languages, $name . '.test');
+            $definitions[] = new SiteAccessDefinition($name, $languages, $name.'.test');
         }
 
         return new Site('group', 'Group', SiteStatus::Active, 2, 'standard', $definitions);

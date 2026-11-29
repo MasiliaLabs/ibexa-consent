@@ -22,9 +22,9 @@ use Masilia\IbexaConsent\Persistence\PolicyStore;
  * @phpstan-type Cookie array{pattern: string, category: string, provider?: string|null, lifetime?: string|null, texts?: array<string, array<string, string>>}
  * @phpstan-type Document array{policy: array<string, mixed>, texts: array<string, array<string, string>>, categories: list<Category>, services: list<Service>, cookies: list<Cookie>}
  */
-final class PolicyDocuments
+final readonly class PolicyDocuments
 {
-    public function __construct(private readonly PolicyStore $store)
+    public function __construct(private PolicyStore $store)
     {
     }
 

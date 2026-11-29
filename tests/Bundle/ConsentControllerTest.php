@@ -36,8 +36,8 @@ final class ConsentControllerTest extends TestCase
         $registry = $this->createStub(SiteRegistry::class);
         $registry->method('find')->willReturnCallback(static fn (string $id): ?Site => $id === 'mattcch_group' ? Fixtures::mattcch() : null);
         $registry->method('list')->willReturn([Fixtures::mattcch()]);
-        $role = new class($mayView) implements SitePermissions {
-            public function __construct(private readonly bool $view)
+        $role = new readonly class($mayView) implements SitePermissions {
+            public function __construct(private bool $view)
             {
             }
 

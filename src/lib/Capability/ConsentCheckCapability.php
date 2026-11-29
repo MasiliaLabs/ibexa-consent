@@ -38,10 +38,10 @@ final class ConsentCheckCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Checks the working copy of the cookie policy of one site the way a publication does, without writing anything: ready=true when it can be '
-            . 'published; otherwise problems lists each field that stops it ({path, message}: a text missing in a language of the site, a measure id that '
-            . 'is not valid, a category that is not named in every language of the site: consent.edit set_category_text). Also says whether the working copy differs from what is live (published.has_changes) and gives '
-            . 'warnings that do not stop a publication (a site without a front is served nowhere). Call it before consent.publish and tell the user what is '
-            . 'missing instead of publishing a policy that is not complete.';
+            .'published; otherwise problems lists each field that stops it ({path, message}: a text missing in a language of the site, a measure id that '
+            .'is not valid, a category that is not named in every language of the site: consent.edit set_category_text). Also says whether the working copy differs from what is live (published.has_changes) and gives '
+            .'warnings that do not stop a publication (a site without a front is served nowhere). Call it before consent.publish and tell the user what is '
+            .'missing instead of publishing a policy that is not complete.';
     }
 
     public function inputSchema(): array

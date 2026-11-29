@@ -43,7 +43,7 @@ final class ConsentExportCommand extends Command
             return Command::FAILURE;
         }
 
-        $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+        $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
         $file = $input->getArgument('file');
         if (is_string($file)) {
             file_put_contents($file, $json);

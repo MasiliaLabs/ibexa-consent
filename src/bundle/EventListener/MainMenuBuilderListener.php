@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\EventListener;
 
 use Ibexa\AdminUi\Menu\Event\ConfigureMenuEvent;
-use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Knp\Menu\ItemInterface;
 use Knp\Menu\Util\MenuManipulator;
+use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**

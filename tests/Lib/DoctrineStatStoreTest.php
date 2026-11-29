@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,9 +47,9 @@ final class DoctrineStatStoreTest extends TestCase
         return new DoctrineStatStore($em);
     }
 
-    private static function day(string $date): \DateTimeImmutable
+    private static function day(string $date): DateTimeImmutable
     {
-        return new \DateTimeImmutable($date, new \DateTimeZone('UTC'));
+        return new DateTimeImmutable($date, new DateTimeZone('UTC'));
     }
 
     public function testTheCountsOfAPeriodAreReadBack(): void

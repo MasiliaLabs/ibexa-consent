@@ -7,9 +7,9 @@ namespace Masilia\IbexaConsent\Persistence;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 
-final class DoctrineSnapshotStore implements SnapshotStore
+final readonly class DoctrineSnapshotStore implements SnapshotStore
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

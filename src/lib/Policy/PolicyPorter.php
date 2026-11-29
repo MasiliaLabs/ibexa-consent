@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Policy;
 
+use DateTimeImmutable;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Persistence\PolicyWriter;
@@ -13,17 +14,17 @@ use Masilia\IbexaConsent\Persistence\PolicyWriter;
  * wrote in development reaches production with it. The document holds the settings, the texts of every language, the categories, the
  * services with their settings (an id of measure may be another one on the target), the cookies and the style. Not the log, not the counts.
  */
-final class PolicyPorter
+final readonly class PolicyPorter
 {
-    public const FORMAT = 'masilia-consent';
-    public const FORMAT_VERSION = 1;
+    public const string FORMAT = 'masilia-consent';
+    public const int FORMAT_VERSION = 1;
 
     public function __construct(
-        private readonly PolicyDocuments $documents,
-        private readonly PolicyValidator $validator,
-        private readonly PolicyInitializer $initializer,
-        private readonly PolicyWriter $writer,
-        private readonly PolicyPublisher $publisher,
+        private PolicyDocuments $documents,
+        private PolicyValidator $validator,
+        private PolicyInitializer $initializer,
+        private PolicyWriter $writer,
+        private PolicyPublisher $publisher,
     ) {
     }
 
@@ -35,7 +36,7 @@ final class PolicyPorter
         return $document === null ? null : [
             'format' => self::FORMAT,
             'formatVersion' => self::FORMAT_VERSION,
-            'exportedAt' => (new \DateTimeImmutable())->format(DATE_ATOM),
+            'exportedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
             'site' => $site->identifier,
             'document' => $document,
         ];
@@ -70,7 +71,7 @@ final class PolicyPorter
             }
             $name = (string) ($service['provider'] ?? '');
             $instance = (string) ($service['instance'] ?? '');
-            $lines[] = sprintf('%s: %s', $instance === '' ? $name : $name . ' · ' . $instance, implode(', ', $settings));
+            $lines[] = sprintf('%s: %s', $instance === '' ? $name : $name.' · '.$instance, implode(', ', $settings));
         }
 
         return $lines;

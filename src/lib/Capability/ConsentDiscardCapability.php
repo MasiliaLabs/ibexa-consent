@@ -37,8 +37,8 @@ final class ConsentDiscardCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Puts the working copy of the cookie policy of one site back as it was at its latest publication: every change made since then is lost for good, '
-            . 'and cannot be brought back. Visitors are not affected (they see the published version all along). Only for a site that was published and whose working '
-            . 'copy has moved since (consent.check says so with published.has_changes). Ask the user to confirm what is lost; to change something, use consent.edit instead.';
+            .'and cannot be brought back. Visitors are not affected (they see the published version all along). Only for a site that was published and whose working '
+            .'copy has moved since (consent.check says so with published.has_changes). Ask the user to confirm what is lost; to change something, use consent.edit instead.';
     }
 
     public function inputSchema(): array
