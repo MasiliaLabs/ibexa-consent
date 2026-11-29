@@ -54,7 +54,10 @@ final class PolicyDifference
         return $lines;
     }
 
-    /** @param array<string, mixed> $document @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $document
+     * @return array<string, mixed>
+     */
     private static function settings(array $document): array
     {
         return array_intersect_key((array) ($document['policy'] ?? []), ['retentionDays' => true, 'cookieName' => true]);
@@ -71,7 +74,7 @@ final class PolicyDifference
         $changed = [];
         foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $key) {
             if (($before[$key] ?? null) !== ($after[$key] ?? null)) {
-                $changed[] = (string) $key;
+                $changed[] = $key;
             }
         }
 
@@ -79,8 +82,8 @@ final class PolicyDifference
     }
 
     /**
-     * @param list<array<string, mixed>>           $before
-     * @param list<array<string, mixed>>           $after
+     * @param array<mixed>                         $before as stored: not even sure to be a list
+     * @param array<mixed>                         $after
      * @param callable(array<string, mixed>): string $name
      *
      * @return list<string> "+added", "-removed", "~changed"

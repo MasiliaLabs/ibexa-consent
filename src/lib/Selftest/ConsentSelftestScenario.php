@@ -129,7 +129,7 @@ final class ConsentSelftestScenario implements SelftestScenario
             ['op' => 'set_style', 'field' => 'theme', 'value' => 'dark'],
             ...$categoryNames,
             ['op' => 'add_cookie', 'pattern' => '_st_social', 'category' => 'selftest_social'],
-        ]], static fn (array $d): ?string => ($d['changes'] ?? 0) === $expected ? null : sprintf('expected %d changes, got %s', $expected, json_encode($d['changes'] ?? null)));
+        ]], static fn (array $d): ?string => ($d['changes'] ?? 0) === $expected ? null : sprintf('expected %d changes, got %s', $expected, json_encode($d['changes'] ?? null, JSON_THROW_ON_ERROR)));
         $context->step('the edit is in the working copy', 'consent.describe', ['site' => $identifier], static function (array $d) use ($language, $title): ?string {
             $categories = array_column($d['categories'] ?? [], 'identifier');
             $cookies = array_column($d['cookies'] ?? [], 'pattern');
@@ -147,7 +147,7 @@ final class ConsentSelftestScenario implements SelftestScenario
         }
 
         $context->step('the policy is ready to publish', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === true && array_key_exists('published', $d) && $d['published'] === null ? null : 'not ready: ' . json_encode($d['problems'] ?? [], JSON_UNESCAPED_UNICODE));
-        $context->step('publish it', 'consent.publish', ['site' => $identifier], static fn (array $d): ?string => ($d['version'] ?? null) === 1 ? null : sprintf('expected version 1, got %s', json_encode($d['version'] ?? null)));
+        $context->step('publish it', 'consent.publish', ['site' => $identifier], static fn (array $d): ?string => ($d['version'] ?? null) === 1 ? null : sprintf('expected version 1, got %s', json_encode($d['version'] ?? null, JSON_THROW_ON_ERROR)));
         $context->step('the list shows it published', 'consent.sites', [], static function (array $d) use ($identifier): ?string {
             foreach ($d['sites'] ?? [] as $listed) {
                 if (($listed['identifier'] ?? null) === $identifier) {

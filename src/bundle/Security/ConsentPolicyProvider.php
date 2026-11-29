@@ -9,6 +9,7 @@ use Ibexa\Bundle\Core\DependencyInjection\Security\PolicyProvider\YamlPolicyProv
 /** Who may see the consent policies and who may change them, as Ibexa policies of the module "masilia_consent". */
 final class ConsentPolicyProvider extends YamlPolicyProvider
 {
+    /** @return list<string> */
     protected function getFiles(): array
     {
         return [__DIR__ . '/../Resources/config/policies.yaml'];

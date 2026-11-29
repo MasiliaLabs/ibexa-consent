@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Masilia\IbexaConsent\Snapshot;
 
 use Masilia\IbexaConsent\Gate\ConsentGate;
+use Masilia\IbexaConsent\Policy\PolicyDocuments;
 
 /**
  * Turns a policy document into the configuration the visitors get, in every language of the document: what a publication freezes.
  * It reads nothing else than the document and the catalogue of the services (their cookies and what each cookie is for), so the same
  * document always gives the same configuration, and the working copy can be shown as a draft the same way.
+ *
+ * @phpstan-import-type Document from PolicyDocuments
  */
 final class SnapshotBuilder
 {
@@ -18,7 +21,7 @@ final class SnapshotBuilder
     }
 
     /**
-     * @param array<string, mixed> $document as read by PolicyDocuments
+     * @param Document $document as read by PolicyDocuments
      *
      * @return array<string, mixed> the configuration, texts still by language (see ConfigBuilder, which picks the language of a siteaccess)
      */
@@ -62,7 +65,7 @@ final class SnapshotBuilder
             $listed[$cookie['category']][] = [
                 'name' => $cookie['pattern'],
                 'provider' => $cookie['provider'] ?? '',
-                'purpose' => array_filter(array_map(static fn (array $texts): string => $texts['description'] ?? '', $cookie['texts'] ?? [])),
+                'purpose' => array_filter(array_map(static fn (array $texts): string => $texts['description'] ?? '', $cookie['texts'] ?? []), static fn (string $purpose): bool => $purpose !== ''),
                 'expiry' => $cookie['lifetime'] ?? '',
             ];
         }

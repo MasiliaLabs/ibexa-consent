@@ -115,7 +115,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
     /**
      * Removes the categories and cookies of a site with their translations, and the services.
      *
-     * @param array<string, class-string> $withTexts kind => entity
+     * @param array<string, class-string<CategoryRecord|CookieRecord>> $withTexts kind => entity
      * @param list<class-string>          $plain
      */
     private function clear(string $site, array $withTexts, array $plain): void
@@ -144,7 +144,7 @@ final class DoctrinePolicyWriter implements PolicyWriter
         }
         $this->em->flush();
         foreach ($byLanguage as $language => $texts) {
-            $this->em->persist(new TranslationRecord($kind, $ownerId, (string) $language, array_map('strval', $texts)));
+            $this->em->persist(new TranslationRecord($kind, $ownerId, $language, array_map('strval', $texts)));
         }
     }
 }

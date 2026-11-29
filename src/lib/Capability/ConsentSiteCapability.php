@@ -21,13 +21,21 @@ abstract class ConsentSiteCapability extends ConsentCapability
     {
     }
 
-    /** What every capability of a site takes. @return array<string, mixed> */
+    /**
+     * What every capability of a site takes.
+     *
+     * @return array<string, mixed>
+     */
     protected static function siteProperty(): array
     {
         return ['type' => 'string', 'description' => 'Identifier of the site, as consent.sites gives it'];
     }
 
-    /** @throws SiteNotAllowed */
+    /**
+     * @param array<string, mixed> $arguments
+     *
+     * @throws SiteNotAllowed
+     */
     protected function site(array $arguments): Site
     {
         return $this->scope->assert(is_string($arguments['site'] ?? null) ? $arguments['site'] : '', $this->permission());
@@ -83,7 +91,11 @@ abstract class ConsentSiteCapability extends ConsentCapability
     /** @param array<string, mixed> $arguments */
     abstract protected function run(Site $site, array $arguments): CapabilityResult;
 
-    /** The first row of the approval: which site the call is for. @return array{0: string, 1: string} */
+    /**
+     * The first row of the approval: which site the call is for.
+     *
+     * @return array{0: string, 1: string}
+     */
     protected static function siteRow(Site $site): array
     {
         return ['Site', sprintf('%s (%s)', $site->name, $site->identifier)];

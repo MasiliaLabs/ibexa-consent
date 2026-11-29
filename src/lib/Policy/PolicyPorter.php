@@ -60,8 +60,9 @@ final class PolicyPorter
             }
             $settings = [];
             foreach ($service['settings'] as $name => $value) {
-                if (is_scalar($value) && (string) $value !== '') {
-                    $settings[] = sprintf('%s=%s', $name, $value);
+                $text = is_scalar($value) ? (string) $value : '';
+                if ($text !== '') {
+                    $settings[] = sprintf('%s=%s', $name, $text);
                 }
             }
             if ($settings === []) {

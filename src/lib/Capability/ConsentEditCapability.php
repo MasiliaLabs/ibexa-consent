@@ -143,10 +143,7 @@ final class ConsentEditCapability extends ConsentSiteCapability
         $document = $this->documents->read($site);
         // In a batch, the card is made before consent.create has run: the edit is shown on the policy that step makes, not on nothing.
         $result = $this->patch->apply($document ?? $this->initializer->defaultDocument($languages), (array) ($arguments['operations'] ?? []), $languages);
-        $rows = [self::siteRow($site), ...$result->changes];
-        if ($document === null) {
-            array_splice($rows, 1, 0, [['Applied to', 'the default policy that consent.create makes']]);
-        }
+        $rows = [self::siteRow($site), ...($document === null ? [['Applied to', 'the default policy that consent.create makes']] : []), ...$result->changes];
         if ($result->changes === []) {
             return new Preview('Edit the cookie policy: nothing changes', $rows, ['The working copy has these values already.']);
         }

@@ -14,6 +14,11 @@ use Masilia\IbexaConsent\Persistence\PolicyWriter;
 use Masilia\IbexaConsent\Persistence\SnapshotStore;
 
 /** The policy of a site as one document for the admin page: read from the working copy, written back through the writer. */
+/**
+ * @phpstan-import-type Category from PolicyDocuments
+ * @phpstan-import-type Service from PolicyDocuments
+ * @phpstan-import-type Cookie from PolicyDocuments
+ */
 final class PolicyEditor
 {
     public function __construct(
@@ -25,7 +30,22 @@ final class PolicyEditor
     ) {
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array{
+     *     site: array{identifier: string, name: string},
+     *     languages: list<string>,
+     *     exists: bool,
+     *     policy: array<string, mixed>|null,
+     *     published: array{version: int, at: string, hasChanges: bool}|null,
+     *     hasFront: bool,
+     *     previews: list<array{language: string, url: string}>,
+     *     texts: array<string, array<string, string>>,
+     *     categories: list<Category>,
+     *     services: list<Service>,
+     *     cookies: list<Cookie>,
+     *     catalogue: list<array<string, mixed>>,
+     * }
+     */
     public function read(Site $site): array
     {
         $document = $this->documents->read($site);

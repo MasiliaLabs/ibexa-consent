@@ -4,6 +4,12 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+### Changed
+- PHPStan runs at level 8 with the strict rules (the shared configuration of `masilia/ibexa-dev-tools`, a development dependency), with no baseline. The policy document has a real type (`PolicyDocuments`: `Document`, `Category`, `Service`, `Cookie`), the editor's reading of a policy too, and the docblocks that listed several `@param` on one line are written one per line, which is what made PHPStan read none of them. No behaviour changes, except that the self-test of the assistant fails with the JSON error when it cannot encode a value for its message.
+
+### Fixed
+- The tests of the consent page declare `symfony/twig-bridge` `^7.4` (development dependency): under `--prefer-lowest` Composer picked 6.4.0, which does not work with a current Twig.
+
 ## [0.2.0] - 2026-11-26
 
 The assistant of `masilia/ibexa-ai` can handle the cookie policies. Additive: nothing changes for a project that does not install `masilia/ibexa-ai`.

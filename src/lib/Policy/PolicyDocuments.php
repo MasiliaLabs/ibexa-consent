@@ -13,6 +13,14 @@ use Masilia\IbexaConsent\Persistence\PolicyStore;
 /**
  * The working copy of a policy as one document, in the shape the admin saves (and a publication freezes): the settings, the texts by
  * language, the categories, the services and the cookies. Null when the site has no policy.
+ *
+ * The keys of a service and of a cookie that come after the category are always there when a document is read, and may be missing
+ * from one that a patch has made: they are optional in the types.
+ *
+ * @phpstan-type Category array{identifier: string, required: bool, defaultEnabled: bool, texts: array<string, array<string, string>>}
+ * @phpstan-type Service array{provider: string, category: string, instance?: string, settings?: array<string, mixed>, enabled?: bool}
+ * @phpstan-type Cookie array{pattern: string, category: string, provider?: string|null, lifetime?: string|null, texts?: array<string, array<string, string>>}
+ * @phpstan-type Document array{policy: array<string, mixed>, texts: array<string, array<string, string>>, categories: list<Category>, services: list<Service>, cookies: list<Cookie>}
  */
 final class PolicyDocuments
 {
@@ -20,7 +28,7 @@ final class PolicyDocuments
     {
     }
 
-    /** @return array{policy: array<string, mixed>, texts: array<string, array<string, string>>, categories: list<array<string, mixed>>, services: list<array<string, mixed>>, cookies: list<array<string, mixed>>}|null */
+    /** @return Document|null */
     public function read(Site $site): ?array
     {
         $policy = $this->store->policy($site->identifier);

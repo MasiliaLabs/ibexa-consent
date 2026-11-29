@@ -16,6 +16,7 @@ final class SiteValueResolver implements ValueResolverInterface
     {
     }
 
+    /** @return list<Site> */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         $attributes = $argument->getAttributesOfType(MapSite::class, ArgumentMetadata::IS_INSTANCEOF);
