@@ -9,7 +9,11 @@ use LogicException;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 
-/** Writes the policy of a site. Everything is done in one transaction: a half-saved policy is never visible. */
+/**
+ * Writes the policy of a site. Everything is done in one transaction: a half-saved policy is never visible.
+ *
+ * @internal
+ */
 interface PolicyWriter
 {
     /**

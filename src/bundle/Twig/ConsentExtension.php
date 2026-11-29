@@ -8,7 +8,11 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
-/** The Twig functions of the consent; the work is done by ConsentRuntime (it needs Twig itself, so it is loaded lazily). */
+/**
+ * The Twig functions of the consent; the work is done by ConsentRuntime (it needs Twig itself, so it is loaded lazily).
+ *
+ * @internal
+ */
 final class ConsentExtension extends AbstractExtension
 {
     public function getFilters(): array

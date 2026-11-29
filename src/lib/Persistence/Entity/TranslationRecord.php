@@ -9,6 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * The texts of a policy, category, service or cookie in one language (table masilia_consent_translation).
  * owner_kind is "policy", "category", "service" or "cookie"; owner_id is the site identifier for a policy, the row id otherwise.
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_translation')]

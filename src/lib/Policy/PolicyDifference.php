@@ -7,6 +7,8 @@ namespace Masilia\IbexaConsent\Policy;
 /**
  * What differs between two documents of a policy (the published one and the working copy), in a few words per part: what a person who
  * gives up the changes loses. Not a diff of every value: the part that moved and the names that moved in it.
+ *
+ * @internal
  */
 final class PolicyDifference
 {

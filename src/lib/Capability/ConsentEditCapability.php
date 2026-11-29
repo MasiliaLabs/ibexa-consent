@@ -17,6 +17,7 @@ use Masilia\IbexaConsent\Policy\PolicyPatch;
 use Masilia\IbexaConsent\Policy\PolicyPatchResult;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
 
+/** @internal */
 final class ConsentEditCapability extends ConsentSiteCapability
 {
     private const int MAX_OPERATIONS = 100;

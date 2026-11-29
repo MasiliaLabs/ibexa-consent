@@ -8,7 +8,11 @@ use FOS\HttpCacheBundle\Http\SymfonyResponseTagger;
 use Masilia\IbexaConsent\Cache\ConsentCacheTags;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/** Tags the response being built with the tag of a site, so that publishing its policy can purge it. */
+/**
+ * Tags the response being built with the tag of a site, so that publishing its policy can purge it.
+ *
+ * @internal
+ */
 final readonly class ResponseTags
 {
     public function __construct(

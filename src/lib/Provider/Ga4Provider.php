@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Google Analytics 4. The consent mode (denied by default) is set by the script of the banner before this one runs. */
+/**
+ * Google Analytics 4. The consent mode (denied by default) is set by the script of the banner before this one runs.
+ *
+ * @internal
+ */
 final class Ga4Provider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

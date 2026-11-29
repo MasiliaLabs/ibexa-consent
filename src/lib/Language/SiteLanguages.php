@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Language;
 
 use Masilia\Contracts\IbexaSites\Site;
 
-/** The languages a site speaks, as ISO codes ("fr"): the one place that decides which languages the editor writes the texts in. */
+/**
+ * The languages a site speaks, as ISO codes ("fr"): the one place that decides which languages the editor writes the texts in.
+ *
+ * @internal
+ */
 final class SiteLanguages
 {
     /**

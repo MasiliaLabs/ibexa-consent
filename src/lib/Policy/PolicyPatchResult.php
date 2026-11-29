@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Policy;
 
-/** What a list of operations did to a document: the new document, a line per change for the person who approves it, and what stopped it. */
+/**
+ * What a list of operations did to a document: the new document, a line per change for the person who approves it, and what stopped it.
+ *
+ * @internal
+ */
 final readonly class PolicyPatchResult
 {
     /**

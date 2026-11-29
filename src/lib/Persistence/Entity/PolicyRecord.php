@@ -7,7 +7,11 @@ namespace Masilia\IbexaConsent\Persistence\Entity;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
-/** The consent policy of a site of the registry (table masilia_consent_policy): one per site. */
+/**
+ * The consent policy of a site of the registry (table masilia_consent_policy): one per site.
+ *
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_policy')]
 class PolicyRecord

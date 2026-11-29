@@ -10,7 +10,11 @@ use Masilia\IbexaConsent\Config\ConfigBuilder;
 use Masilia\IbexaConsent\Gate\ConsentCookie;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-/** The consent of the current request: the cookie named by the policy published for the site served, read for its version. */
+/**
+ * The consent of the current request: the cookie named by the policy published for the site served, read for its version.
+ *
+ * @internal
+ */
 final readonly class RequestConsentReader implements ConsentReader
 {
     public function __construct(private RequestStack $requests, private ConfigBuilder $config)

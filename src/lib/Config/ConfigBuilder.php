@@ -17,6 +17,8 @@ use Masilia\IbexaConsent\Text\TextPicker;
  * The configuration the banner reads, for the siteaccess being served: what was published for its site (the latest snapshot), with the
  * texts in its language. The draft is the same thing made from the working copy, for the preview of an editor. Null when the site has
  * nothing to show.
+ *
+ * @internal
  */
 final readonly class ConfigBuilder
 {

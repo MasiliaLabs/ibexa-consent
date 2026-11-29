@@ -14,6 +14,7 @@ use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Policy\PolicyDocuments;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
 
+/** @internal */
 final class ConsentCreateCapability extends ConsentSiteCapability
 {
     public function __construct(SiteScope $scope, private readonly PolicyDocuments $documents, private readonly PolicyInitializer $initializer)

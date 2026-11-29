@@ -18,6 +18,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * The configuration the banner reads: what was published for the site of the siteaccess served, with the texts in its language. It is
  * the same for every visitor, so it is cacheable (and identified by its version); nothing about the visitor is asked or kept. An editor
  * who adds ?preview=1 gets the draft instead, never cached.
+ *
+ * @internal
  */
 final readonly class ConfigController
 {

@@ -10,6 +10,7 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 
+/** @internal */
 final class ConsentDescribeCapability extends ConsentSiteCapability
 {
     public function __construct(SiteScope $scope, private readonly PolicyEditor $editor)

@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Hotjar. */
+/**
+ * Hotjar.
+ *
+ * @internal
+ */
 final class HotjarProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

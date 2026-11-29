@@ -18,6 +18,8 @@ use Masilia\IbexaConsent\Persistence\SnapshotStore;
  * @phpstan-import-type Category from PolicyDocuments
  * @phpstan-import-type Service from PolicyDocuments
  * @phpstan-import-type Cookie from PolicyDocuments
+ *
+ * @internal
  */
 final readonly class PolicyEditor
 {

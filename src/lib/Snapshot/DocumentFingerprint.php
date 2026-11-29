@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Snapshot;
 
-/** A short identity of a document: two documents that say the same thing have the same one, whatever the order of their keys. */
+/**
+ * A short identity of a document: two documents that say the same thing have the same one, whatever the order of their keys.
+ *
+ * @internal
+ */
 final class DocumentFingerprint
 {
     /** @param array<string, mixed> $document */

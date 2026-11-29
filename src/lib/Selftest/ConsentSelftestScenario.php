@@ -19,6 +19,8 @@ use Throwable;
  * Handles the cookie policy of a throwaway site the way the assistant does, from nothing to published: a draft site is made in the registry
  * (its root is a folder under the throwaway location), the policy is created, edited, checked, published and given up, and what must be
  * refused is. The policy and the site are deleted at the end, whatever happened.
+ *
+ * @internal
  */
 final class ConsentSelftestScenario implements SelftestScenario
 {

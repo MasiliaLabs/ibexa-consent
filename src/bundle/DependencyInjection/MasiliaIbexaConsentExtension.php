@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
+/** @internal */
 final class MasiliaIbexaConsentExtension extends Extension implements PrependExtensionInterface
 {
     public function getAlias(): string

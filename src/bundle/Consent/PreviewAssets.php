@@ -9,7 +9,11 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\WebpackEncoreBundle\Asset\TagRenderer;
 
-/** What the preview of the admin loads from the build of the banner: its stylesheet, so that the preview is drawn as a visitor sees it. */
+/**
+ * What the preview of the admin loads from the build of the banner: its stylesheet, so that the preview is drawn as a visitor sees it.
+ *
+ * @internal
+ */
 final readonly class PreviewAssets
 {
     public function __construct(

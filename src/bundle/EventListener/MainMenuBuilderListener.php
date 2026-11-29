@@ -16,6 +16,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * Ibexa removes the whole Admin group from the menu of a user who lacks the policy setup/administrate (MenuPermissionsListener, priority
  * -250), and an editor of one site does not have it: for him the entry is a first-level item of the sidebar instead, added once that rule
  * has run, so that it never depends on which one ran first.
+ *
+ * @internal
  */
 final readonly class MainMenuBuilderListener implements EventSubscriberInterface
 {

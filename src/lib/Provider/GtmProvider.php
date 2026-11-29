@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Google Tag Manager. */
+/**
+ * Google Tag Manager.
+ *
+ * @internal
+ */
 final class GtmProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

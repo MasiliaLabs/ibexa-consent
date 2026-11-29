@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Matomo, on the address of your own instance (https://stats.example.org/) and the number of the site in it. */
+/**
+ * Matomo, on the address of your own instance (https://stats.example.org/) and the number of the site in it.
+ *
+ * @internal
+ */
 final class MatomoProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

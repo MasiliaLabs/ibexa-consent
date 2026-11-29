@@ -14,7 +14,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** The visitor's choice, sent by the banner once it is made (sendBeacon). Nothing is trusted: the site comes from the siteaccess served. */
+/**
+ * The visitor's choice, sent by the banner once it is made (sendBeacon). Nothing is trusted: the site comes from the siteaccess served.
+ *
+ * @internal
+ */
 final readonly class ConsentLogController
 {
     private const int MAX_BODY = 4096;

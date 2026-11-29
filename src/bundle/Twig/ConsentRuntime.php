@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\WebpackEncoreBundle\Asset\TagRenderer;
 use Twig\Extension\RuntimeExtensionInterface;
 
+/** @internal */
 final readonly class ConsentRuntime implements RuntimeExtensionInterface
 {
     public function __construct(

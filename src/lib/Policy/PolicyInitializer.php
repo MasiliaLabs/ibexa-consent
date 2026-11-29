@@ -14,6 +14,8 @@ use Masilia\IbexaConsent\Settings\Settings;
  * The policy a site starts with: draft, four categories, texts for the languages of the site, the cookie settings of the project.
  *
  * @phpstan-import-type Document from PolicyDocuments
+ *
+ * @internal
  */
 final readonly class PolicyInitializer
 {

@@ -8,6 +8,7 @@ use Masilia\Contracts\IbexaAi\Os\CapabilityResult;
 use Masilia\Contracts\IbexaAi\Os\Risk;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 
+/** @internal */
 final class ConsentCatalogueCapability extends ConsentCapability
 {
     public function __construct(private readonly ConsentGate $gate)

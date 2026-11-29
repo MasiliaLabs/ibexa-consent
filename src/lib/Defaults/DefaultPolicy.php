@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Defaults;
 
-/** What a new site starts with: the four usual categories and the texts of the banner in English, French and Arabic. */
+/**
+ * What a new site starts with: the four usual categories and the texts of the banner in English, French and Arabic.
+ *
+ * @internal
+ */
 final class DefaultPolicy
 {
     /** @var list<array{identifier: string, required: bool, defaultEnabled: bool}> */

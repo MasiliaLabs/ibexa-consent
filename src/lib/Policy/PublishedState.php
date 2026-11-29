@@ -7,7 +7,11 @@ namespace Masilia\IbexaConsent\Policy;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 
-/** What is live for a policy: its version, when, and whether the working copy has moved since (what "Publish" would change). */
+/**
+ * What is live for a policy: its version, when, and whether the working copy has moved since (what "Publish" would change).
+ *
+ * @internal
+ */
 final class PublishedState
 {
     /**

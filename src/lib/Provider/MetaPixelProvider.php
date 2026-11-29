@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Meta Pixel (Facebook, Instagram). */
+/**
+ * Meta Pixel (Facebook, Instagram).
+ *
+ * @internal
+ */
 final class MetaPixelProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

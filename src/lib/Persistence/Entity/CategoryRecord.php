@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Persistence\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** A category of cookies of a site (necessary, analytics…), table masilia_consent_category. */
+/**
+ * A category of cookies of a site (necessary, analytics…), table masilia_consent_category.
+ *
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_category')]
 #[ORM\UniqueConstraint(name: 'masilia_consent_category_uniq', columns: ['site_identifier', 'identifier'])]

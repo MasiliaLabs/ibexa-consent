@@ -11,7 +11,11 @@ use Masilia\IbexaConsent\Language\SiteLanguages;
 use Masilia\IbexaConsent\Persistence\PolicyStore;
 use Masilia\IbexaConsent\Persistence\SnapshotStore;
 
-/** A site and its cookie policy in one line, for the list of the admin: where it is served, and where the policy stands. */
+/**
+ * A site and its cookie policy in one line, for the list of the admin: where it is served, and where the policy stands.
+ *
+ * @internal
+ */
 final readonly class PolicyOverview
 {
     public function __construct(

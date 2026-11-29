@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Settings;
 
-/** What the project configures for the whole bundle (masilia_ibexa_consent): the defaults of a new policy and what is kept of the log. */
+/**
+ * What the project configures for the whole bundle (masilia_ibexa_consent): the defaults of a new policy and what is kept of the log.
+ *
+ * @internal
+ */
 final readonly class Settings
 {
     public function __construct(

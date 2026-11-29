@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Language;
 
-/** The language of a siteaccess as Ibexa names it ("fre-FR") and as a browser does ("fr"). */
+/**
+ * The language of a siteaccess as Ibexa names it ("fre-FR") and as a browser does ("fr").
+ *
+ * @internal
+ */
 final class LanguageCodes
 {
     private const array MAP = ['eng' => 'en', 'fre' => 'fr', 'ara' => 'ar', 'ger' => 'de', 'spa' => 'es', 'ita' => 'it', 'por' => 'pt', 'dut' => 'nl', 'heb' => 'he', 'per' => 'fa', 'urd' => 'ur'];

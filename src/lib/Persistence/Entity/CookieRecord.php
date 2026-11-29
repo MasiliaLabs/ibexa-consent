@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Persistence\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** A cookie (a name, or a pattern such as "_ga*") declared by a site, table masilia_consent_cookie. */
+/**
+ * A cookie (a name, or a pattern such as "_ga*") declared by a site, table masilia_consent_cookie.
+ *
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_cookie')]
 #[ORM\Index(name: 'masilia_consent_cookie_site', columns: ['site_identifier'])]

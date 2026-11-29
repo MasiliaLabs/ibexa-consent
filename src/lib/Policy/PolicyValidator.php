@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Policy;
 
 use Masilia\IbexaConsent\Gate\ConsentGate;
 
-/** What an editor may save: the problems of a document, by field, so the page can show them where they are. */
+/**
+ * What an editor may save: the problems of a document, by field, so the page can show them where they are.
+ *
+ * @internal
+ */
 final readonly class PolicyValidator
 {
     public const array POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'];

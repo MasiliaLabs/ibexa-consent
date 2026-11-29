@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Policy;
 
 use Masilia\IbexaConsent\Access\SiteScope;
 
-/** The list of the admin: the policies of the sites the roles of the user allow him to see, each with what he may do on it. */
+/**
+ * The list of the admin: the policies of the sites the roles of the user allow him to see, each with what he may do on it.
+ *
+ * @internal
+ */
 final readonly class PolicyList
 {
     public function __construct(private SiteScope $scope, private PolicyOverview $overview)

@@ -8,7 +8,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Embedded YouTube videos: there is no script, the frames are held by masilia_consent_iframe(). */
+/**
+ * Embedded YouTube videos: there is no script, the frames are held by masilia_consent_iframe().
+ *
+ * @internal
+ */
 final class YoutubeProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

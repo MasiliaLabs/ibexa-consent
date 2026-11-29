@@ -10,6 +10,8 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 /**
  * What other packages call instead of printing a script: the markup comes out inert (type="text/plain", data-src) and the script of
  * the banner activates it when the category is accepted. The page is the same for every visitor, so Varnish can keep it.
+ *
+ * @internal
  */
 final class ConsentGate
 {

@@ -14,7 +14,11 @@ use Masilia\IbexaConsent\Persistence\SnapshotStore;
 use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
 
-/** Publishes the working copy of a policy (freezes it as a snapshot the visitors get) and takes back the changes made since. */
+/**
+ * Publishes the working copy of a policy (freezes it as a snapshot the visitors get) and takes back the changes made since.
+ *
+ * @internal
+ */
 final readonly class PolicyPublisher
 {
     public function __construct(

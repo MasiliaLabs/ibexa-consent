@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:consent:purge-log', description: 'Remove the entries of the consent log older than the retention (masilia_ibexa_consent.log.retention_days). The daily counts are kept.')]
 final class ConsentPurgeLogCommand extends Command
 {

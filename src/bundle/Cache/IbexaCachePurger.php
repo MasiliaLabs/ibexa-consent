@@ -11,7 +11,11 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Throwable;
 
-/** The purge of Ibexa's HTTP cache (Varnish, or the local cache of development), by the tag of the site. */
+/**
+ * The purge of Ibexa's HTTP cache (Varnish, or the local cache of development), by the tag of the site.
+ *
+ * @internal
+ */
 final readonly class IbexaCachePurger implements CachePurger
 {
     public function __construct(

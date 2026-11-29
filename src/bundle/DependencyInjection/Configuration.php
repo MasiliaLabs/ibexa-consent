@@ -10,6 +10,8 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 /**
  * The configuration of the bundle (masilia_ibexa_consent): the defaults of a new policy, and the log of consents. The policy of a
  * site itself (texts, categories, services) lives in the database and is edited in the admin.
+ *
+ * @internal
  */
 final class Configuration implements ConfigurationInterface
 {

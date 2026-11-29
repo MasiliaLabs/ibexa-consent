@@ -7,7 +7,11 @@ namespace Masilia\IbexaConsent\Stats;
 use DateTimeImmutable;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 
-/** The counts of a period, as the admin shows them: the decisions, the rate of acceptance of each category, the decisions of each day. */
+/**
+ * The counts of a period, as the admin shows them: the decisions, the rate of acceptance of each category, the decisions of each day.
+ *
+ * @internal
+ */
 final class StatsSummary
 {
     /**

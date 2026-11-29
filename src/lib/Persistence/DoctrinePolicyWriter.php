@@ -17,6 +17,7 @@ use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
 
+/** @internal */
 final readonly class DoctrinePolicyWriter implements PolicyWriter
 {
     public function __construct(private EntityManagerInterface $em)

@@ -8,7 +8,11 @@ use Masilia\IbexaConsent\Persistence\Entity\CategoryRecord;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
 
-/** Reads what the editor saved for a site. */
+/**
+ * Reads what the editor saved for a site.
+ *
+ * @internal
+ */
 interface PolicyStore
 {
     public function policy(string $site): ?PolicyRecord;

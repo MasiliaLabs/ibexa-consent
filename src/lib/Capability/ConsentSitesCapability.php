@@ -8,6 +8,7 @@ use Masilia\Contracts\IbexaAi\Os\CapabilityResult;
 use Masilia\Contracts\IbexaAi\Os\Risk;
 use Masilia\IbexaConsent\Policy\PolicyList;
 
+/** @internal */
 final class ConsentSitesCapability extends ConsentCapability
 {
     public function __construct(private readonly PolicyList $list)

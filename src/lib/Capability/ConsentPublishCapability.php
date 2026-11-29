@@ -15,6 +15,7 @@ use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyPublisher;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
 
+/** @internal */
 final class ConsentPublishCapability extends ConsentSiteCapability
 {
     public function __construct(
