@@ -32,9 +32,9 @@ final class ConsentCatalogueCapability extends ConsentCapability
     public function description(): string
     {
         return 'Lists the services a cookie policy can hold, as the projects installed them: identifier (what consent.edit takes as "provider" in add_service), '
-            . 'label, the category it normally goes in, the settings it needs to be filled (an id of measure, a script address), whether it can be added several '
-            . 'times under different names (multiple: then add_service needs "instance"), and the cookies it sets. Use it to choose the provider and to know which '
-            . 'settings to ask the user for. Never invent the value of a setting.';
+            .'label, the category it normally goes in, the settings it needs to be filled (an id of measure, a script address), whether it can be added several '
+            .'times under different names (multiple: then add_service needs "instance"), and the cookies it sets. Use it to choose the provider and to know which '
+            .'settings to ask the user for. Never invent the value of a setting.';
     }
 
     public function inputSchema(): array

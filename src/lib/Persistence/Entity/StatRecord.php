@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence\Entity;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -22,7 +23,7 @@ class StatRecord
         public string $siteIdentifier,
         #[ORM\Id]
         #[ORM\Column(type: 'date_immutable')]
-        public \DateTimeImmutable $day,
+        public DateTimeImmutable $day,
         #[ORM\Id]
         #[ORM\Column]
         public int $version,

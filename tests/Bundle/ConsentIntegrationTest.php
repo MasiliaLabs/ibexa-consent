@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Bundle;
 
+use DateTimeImmutable;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Masilia\Bundle\IbexaConsent\Consent\RequestConsentReader;
 use Masilia\Bundle\IbexaConsent\Controller\Front\ConsentLogController;
@@ -51,8 +52,7 @@ final class ConsentIntegrationTest extends TestCase
     private function reader(Request $request): RequestConsentReader
     {
         $document = new PolicyDocuments(Fixtures::store());
-        $stack = new RequestStack();
-        $stack->push($request);
+        $stack = new RequestStack([$request]);
 
         return new RequestConsentReader($stack, new ConfigBuilder($this->registry(), $this->snapshots(), $document, new SnapshotBuilder(new ConsentGate([])), new TextPicker()));
     }
@@ -87,7 +87,7 @@ final class ConsentIntegrationTest extends TestCase
             {
             }
 
-            public function purgeOlderThan(\DateTimeImmutable $date): int
+            public function purgeOlderThan(DateTimeImmutable $date): int
             {
                 return 0;
             }
@@ -143,7 +143,7 @@ final class ConsentIntegrationTest extends TestCase
         $body = ['version' => 3, 'choices' => ['necessary' => true, 'analytics' => true]];
 
         $statuses = [];
-        for ($i = 0; $i < 32; $i++) {
+        for ($i = 0; $i < 32; ++$i) {
             $statuses[] = $controller($this->post($body))->getStatusCode();
         }
 

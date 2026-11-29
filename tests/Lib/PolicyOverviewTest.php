@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
+use DateTimeImmutable;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteStatus;
@@ -29,7 +30,7 @@ final class PolicyOverviewTest extends TestCase
         $document = (new PolicyDocuments($store))->read(Fixtures::mattcch());
         self::assertNotNull($document);
 
-        return new SnapshotRecord('mattcch_group', $version, DocumentFingerprint::of($document), ['source' => $document, 'config' => []], new \DateTimeImmutable('2026-11-25T10:00:00+00:00'));
+        return new SnapshotRecord('mattcch_group', $version, DocumentFingerprint::of($document), ['source' => $document, 'config' => []], new DateTimeImmutable('2026-11-25T10:00:00+00:00'));
     }
 
     public function testASiteWithoutAPolicyIsListedAsSuch(): void

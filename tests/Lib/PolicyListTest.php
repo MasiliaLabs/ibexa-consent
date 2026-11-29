@@ -24,9 +24,9 @@ final class PolicyListTest extends TestCase
         $site = static fn (string $id): Site => new Site($id, strtoupper($id), SiteStatus::Active, 2, 'standard', []);
         $registry = $this->createStub(SiteRegistry::class);
         $registry->method('list')->willReturn([$site('mattcch'), $site('fossil'), $site('regain')]);
-        $permissions = new class($grants) implements SitePermissions {
+        $permissions = new readonly class($grants) implements SitePermissions {
             /** @param array<string, list<string>>|null $grants */
-            public function __construct(private readonly ?array $grants)
+            public function __construct(private ?array $grants)
             {
             }
 

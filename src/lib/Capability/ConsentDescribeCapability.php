@@ -35,11 +35,11 @@ final class ConsentDescribeCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Reads the working copy of the cookie policy of one site (what an editor sees in the admin, not necessarily what visitors see: '
-            . '"published" says what is live and whether the working copy has moved since). Returns the languages of the site, the settings '
-            . '(retention in days, name of the cookie, style: position, layout, theme, accent colour, emphasis, reopen), the texts of the banner and of '
-            . 'the panel by language, the categories (identifier, required, on by default, name and description by language), the services (provider, '
-            . 'instance, category, settings, enabled) and the cookies declared by hand. When the site has no policy it answers exists=false: create it '
-            . 'with consent.create. Read it before changing it with consent.edit, so the edit uses the identifiers that exist.';
+            .'"published" says what is live and whether the working copy has moved since). Returns the languages of the site, the settings '
+            .'(retention in days, name of the cookie, style: position, layout, theme, accent colour, emphasis, reopen), the texts of the banner and of '
+            .'the panel by language, the categories (identifier, required, on by default, name and description by language), the services (provider, '
+            .'instance, category, settings, enabled) and the cookies declared by hand. When the site has no policy it answers exists=false: create it '
+            .'with consent.create. Read it before changing it with consent.edit, so the edit uses the identifiers that exist.';
     }
 
     public function inputSchema(): array

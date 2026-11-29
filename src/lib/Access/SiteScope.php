@@ -12,9 +12,9 @@ use Masilia\Contracts\IbexaSites\SiteRegistry;
  * The sites of the registry whose cookie policy the user may reach: what the roles of the user say (the policy masilia_consent, whose
  * "Site" limitation can narrow it to some sites), from whichever admin siteaccess he works in.
  */
-final class SiteScope
+final readonly class SiteScope
 {
-    public function __construct(private readonly SiteRegistry $sites, private readonly SitePermissions $permissions)
+    public function __construct(private SiteRegistry $sites, private SitePermissions $permissions)
     {
     }
 

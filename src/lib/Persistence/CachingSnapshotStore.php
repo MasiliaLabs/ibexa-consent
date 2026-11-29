@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence;
 
+use DateTimeImmutable;
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 use Psr\Cache\CacheItemPoolInterface;
 
@@ -11,14 +12,14 @@ use Psr\Cache\CacheItemPoolInterface;
  * The latest snapshot of a site, kept in the application cache: a front page reads it without a query. A site never published is
  * remembered too (as an empty value) so that the page does not ask the database each time.
  */
-final class CachingSnapshotStore implements SnapshotStore
+final readonly class CachingSnapshotStore implements SnapshotStore
 {
-    private const KEY = 'masilia_consent.snapshot.%s';
+    private const string KEY = 'masilia_consent.snapshot.%s';
 
     /** Seconds a snapshot is kept: a read that began before a publication cannot pin the old one for longer, nor can another server's copy. */
-    private const TTL = 300;
+    private const int TTL = 300;
 
-    public function __construct(private readonly SnapshotStore $inner, private readonly CacheItemPoolInterface $cache)
+    public function __construct(private SnapshotStore $inner, private CacheItemPoolInterface $cache)
     {
     }
 
@@ -48,7 +49,7 @@ final class CachingSnapshotStore implements SnapshotStore
     /** @param array{version: int, hash: string, payload: array{source: array<string, mixed>, config: array<string, mixed>}, at: string} $stored */
     private function restore(string $site, array $stored): SnapshotRecord
     {
-        return new SnapshotRecord($site, $stored['version'], $stored['hash'], $stored['payload'], new \DateTimeImmutable($stored['at']));
+        return new SnapshotRecord($site, $stored['version'], $stored['hash'], $stored['payload'], new DateTimeImmutable($stored['at']));
     }
 
     private function key(string $site): string

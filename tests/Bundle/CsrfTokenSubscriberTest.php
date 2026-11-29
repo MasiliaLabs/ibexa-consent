@@ -7,6 +7,7 @@ namespace Masilia\IbexaConsent\Tests\Bundle;
 use Masilia\Bundle\IbexaConsent\Controller\ConsentApiController;
 use Masilia\Bundle\IbexaConsent\EventListener\CsrfTokenSubscriber;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -23,7 +24,7 @@ final class CsrfTokenSubscriberTest extends TestCase
         if ($token !== null) {
             $request->headers->set(CsrfTokenSubscriber::HEADER, $token);
         }
-        $controller = (new \ReflectionClass(ConsentApiController::class))->newInstanceWithoutConstructor();
+        $controller = (new ReflectionClass(ConsentApiController::class))->newInstanceWithoutConstructor();
 
         return new ControllerEvent($this->createStub(HttpKernelInterface::class), [$controller, 'sites'], $request, HttpKernelInterface::MAIN_REQUEST);
     }

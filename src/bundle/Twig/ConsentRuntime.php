@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\Twig;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess;
+use InvalidArgumentException;
 use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
 use Masilia\Bundle\IbexaConsent\Consent\FrontBuild;
 use Masilia\Bundle\IbexaConsent\Consent\PreviewGate;
@@ -18,19 +19,19 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\WebpackEncoreBundle\Asset\TagRenderer;
 use Twig\Extension\RuntimeExtensionInterface;
 
-final class ConsentRuntime implements RuntimeExtensionInterface
+final readonly class ConsentRuntime implements RuntimeExtensionInterface
 {
     public function __construct(
-        private readonly ConfigBuilder $config,
-        private readonly ConsentGate $gate,
-        private readonly RequestStack $requests,
+        private ConfigBuilder $config,
+        private ConsentGate $gate,
+        private RequestStack $requests,
         #[Autowire(service: 'webpack_encore.tag_renderer')]
-        private readonly TagRenderer $tags,
-        private readonly UrlGeneratorInterface $urls,
-        private readonly PreviewGate $previews,
-        private readonly ResponseTags $cacheTags,
-        private readonly ConsentReader $reader,
-        private readonly ?LoggerInterface $logger = null,
+        private TagRenderer $tags,
+        private UrlGeneratorInterface $urls,
+        private PreviewGate $previews,
+        private ResponseTags $cacheTags,
+        private ConsentReader $reader,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -68,21 +69,21 @@ final class ConsentRuntime implements RuntimeExtensionInterface
         foreach ($this->config->services($siteaccess->name, $preview) as $service) {
             try {
                 $held .= $this->gate->script($service['service'], $service['settings'], $service['category']);
-            } catch (\InvalidArgumentException) {
+            } catch (InvalidArgumentException) {
                 // a setting that is not valid any more must not break the page: the service is simply not loaded
             }
         }
 
         try {
             $assets = $this->tags->renderWebpackLinkTags(FrontBuild::ENTRY, null, FrontBuild::NAME)
-                . $this->tags->renderWebpackScriptTags(FrontBuild::ENTRY, null, FrontBuild::NAME, ['data-masilia-consent' => '', 'data-api' => $api]);
-        } catch (\InvalidArgumentException $e) {
+                .$this->tags->renderWebpackScriptTags(FrontBuild::ENTRY, null, FrontBuild::NAME, ['data-masilia-consent' => '', 'data-api' => $api]);
+        } catch (InvalidArgumentException $e) {
             // The build of the banner was not made (no entrypoints.json, or no such entry): the page still works, and what is held stays held (nothing is released without it).
-            $this->logger?->warning('The cookie consent banner is not built (yarn encore): ' . $e->getMessage());
+            $this->logger?->warning('The cookie consent banner is not built (yarn encore): '.$e->getMessage());
             $assets = '';
         }
 
-        return '<link rel="preload" as="fetch" href="' . htmlspecialchars($api, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" crossorigin="anonymous">' . $held . $assets;
+        return '<link rel="preload" as="fetch" href="'.htmlspecialchars($api, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'" crossorigin="anonymous">'.$held.$assets;
     }
 
     /** @param array<string, string> $settings */
@@ -111,6 +112,6 @@ final class ConsentRuntime implements RuntimeExtensionInterface
 
     public function link(string $label = ''): string
     {
-        return '<button type="button" class="masilia-consent-link" data-masilia-consent-open>' . htmlspecialchars($label !== '' ? $label : 'Cookies', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</button>';
+        return '<button type="button" class="masilia-consent-link" data-masilia-consent-open>'.htmlspecialchars($label !== '' ? $label : 'Cookies', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</button>';
     }
 }

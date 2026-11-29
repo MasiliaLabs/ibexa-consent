@@ -53,6 +53,6 @@ final class InMemoryPolicyStore implements PolicyStore
 
     public function translations(string $kind, string $ownerId): array
     {
-        return $this->translations[$kind . ':' . $ownerId] ?? [];
+        return $this->translations[$kind.':'.$ownerId] ?? [];
     }
 }

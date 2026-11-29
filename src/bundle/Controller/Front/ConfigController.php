@@ -19,17 +19,17 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * the same for every visitor, so it is cacheable (and identified by its version); nothing about the visitor is asked or kept. An editor
  * who adds ?preview=1 gets the draft instead, never cached.
  */
-final class ConfigController
+final readonly class ConfigController
 {
     /** Seconds a browser keeps the configuration, and a shared cache (Varnish) keeps it: a publication is live within the second one. */
-    private const MAX_AGE = 60;
-    private const SHARED_MAX_AGE = 300;
+    private const int MAX_AGE = 60;
+    private const int SHARED_MAX_AGE = 300;
 
     public function __construct(
-        private readonly ConfigBuilder $config,
-        private readonly PreviewGate $previews,
-        private readonly UrlGeneratorInterface $urls,
-        private readonly ResponseTags $tags,
+        private ConfigBuilder $config,
+        private PreviewGate $previews,
+        private UrlGeneratorInterface $urls,
+        private ResponseTags $tags,
     ) {
     }
 
@@ -62,7 +62,7 @@ final class ConfigController
         $response->setMaxAge(self::MAX_AGE);
         $response->setSharedMaxAge(self::SHARED_MAX_AGE);
         // Same version and same language of the siteaccess: same answer.
-        $response->setEtag(hash('sha256', $siteaccess->name . '|' . $config['version'] . '|' . $config['language'] . '|' . json_encode($config)));
+        $response->setEtag(hash('sha256', $siteaccess->name.'|'.$config['version'].'|'.$config['language'].'|'.json_encode($config)));
         $response->isNotModified($request);
 
         return $response;

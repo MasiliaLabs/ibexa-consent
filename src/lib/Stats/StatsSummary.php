@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Stats;
 
+use DateTimeImmutable;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 
 /** The counts of a period, as the admin shows them: the decisions, the rate of acceptance of each category, the decisions of each day. */
@@ -14,7 +15,7 @@ final class StatsSummary
      *
      * @return array{from: string, to: string, decisions: int, categories: list<array{id: string, accepted: int, refused: int, rate: float}>, days: list<array{day: string, decisions: int}>}
      */
-    public static function of(array $rows, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    public static function of(array $rows, DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         $decisions = 0;
         $categories = [];

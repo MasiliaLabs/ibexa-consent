@@ -14,6 +14,7 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 final class SiteLimitationTest extends TestCase
 {
@@ -51,7 +52,7 @@ final class SiteLimitationTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        $this->type()->evaluate($this->type()->buildValue(['mattcch_group']), $this->createStub(UserReference::class), new \stdClass());
+        $this->type()->evaluate($this->type()->buildValue(['mattcch_group']), $this->createStub(UserReference::class), new stdClass());
     }
 
     public function testAnUnknownSiteIsAValidationError(): void

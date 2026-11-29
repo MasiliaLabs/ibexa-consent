@@ -35,7 +35,9 @@ final class PolicyEditorTest extends TestCase
             public function definition(): ServiceDefinition
             {
                 return new ServiceDefinition(
-                    'acme_chat', 'Acme Chat', 'preferences',
+                    'acme_chat',
+                    'Acme Chat',
+                    'preferences',
                     cookies: ['acme_*'],
                     details: [
                         'acme_*' => new CookieDetail(['en' => 'Keeps the conversation', 'fr' => 'Garde la conversation'], ['en' => '1 year', 'fr' => '1 an']),

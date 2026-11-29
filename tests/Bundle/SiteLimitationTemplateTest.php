@@ -14,11 +14,11 @@ use Twig\Loader\FilesystemLoader;
 /** The role pages of the admin ask for a block named after the limitation ("ibexa_limitation_site_value") in the templates the bundle declares. */
 final class SiteLimitationTemplateTest extends TestCase
 {
-    private const TEMPLATE = 'limitation/masilia_consent_site_value.html.twig';
+    private const string TEMPLATE = 'limitation/masilia_consent_site_value.html.twig';
 
     public function testTheBlockOfTheLimitationShowsTheNamesOfTheSites(): void
     {
-        $views = dirname(__DIR__, 2) . '/src/bundle/Resources/views/themes/admin';
+        $views = dirname(__DIR__, 2).'/src/bundle/Resources/views/themes/admin';
         $twig = new Environment(new FilesystemLoader($views));
 
         $html = $twig->load(self::TEMPLATE)->renderBlock('ibexa_limitation_site_value', ['values' => ['Mattcch', 'Fossil Exit']]);
@@ -53,6 +53,6 @@ final class SiteLimitationTemplateTest extends TestCase
         (new MasiliaIbexaConsentExtension())->prepend($container);
 
         $declared = $container->getExtensionConfig('ibexa')[0]['system']['default']['limitation_value_templates'] ?? [];
-        self::assertSame(['@ibexadesign/' . self::TEMPLATE], array_column($declared, 'template'));
+        self::assertSame(['@ibexadesign/'.self::TEMPLATE], array_column($declared, 'template'));
     }
 }

@@ -32,9 +32,9 @@ final class ConsentSitesCapability extends ConsentCapability
     public function description(): string
     {
         return 'Lists the sites of the registry whose cookie policy the roles of the user allow them to see (the roles can limit the policies to some sites). '
-            . 'For each: identifier (what the other consent.* capabilities take as "site"), name, languages, the front hosts, whether it has a policy, whether it '
-            . 'is published and at which version, whether the working copy has changes that are not published yet, how many services, categories and cookies it '
-            . 'has, and whether the user may change it (can_manage). Start here when the user does not say which site.';
+            .'For each: identifier (what the other consent.* capabilities take as "site"), name, languages, the front hosts, whether it has a policy, whether it '
+            .'is published and at which version, whether the working copy has changes that are not published yet, how many services, categories and cookies it '
+            .'has, and whether the user may change it (can_manage). Start here when the user does not say which site.';
     }
 
     public function inputSchema(): array

@@ -123,7 +123,7 @@ final class Version20261123000000 extends AbstractMigration
     public function down(Schema $schema): void
     {
         foreach (['stat', 'snapshot', 'log', 'translation', 'cookie', 'service', 'category', 'policy'] as $table) {
-            $this->addSql('DROP TABLE IF EXISTS masilia_consent_' . $table);
+            $this->addSql('DROP TABLE IF EXISTS masilia_consent_'.$table);
         }
     }
 }

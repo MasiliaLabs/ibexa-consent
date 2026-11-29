@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Consent;
 
+use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\WebpackEncoreBundle\Asset\TagRenderer;
 
 /** What the preview of the admin loads from the build of the banner: its stylesheet, so that the preview is drawn as a visitor sees it. */
-final class PreviewAssets
+final readonly class PreviewAssets
 {
     public function __construct(
         #[Autowire(service: 'webpack_encore.tag_renderer')]
-        private readonly TagRenderer $tags,
-        private readonly ?LoggerInterface $logger = null,
+        private TagRenderer $tags,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -23,9 +24,9 @@ final class PreviewAssets
     {
         try {
             return $this->tags->renderWebpackLinkTags(FrontBuild::ENTRY, null, FrontBuild::NAME);
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             // the build was not made (no entrypoints.json) or has no such entry
-            $this->logger?->warning('The cookie consent banner is not built, the preview has no stylesheet (yarn encore): ' . $e->getMessage());
+            $this->logger?->warning('The cookie consent banner is not built, the preview has no stylesheet (yarn encore): '.$e->getMessage());
 
             return '';
         }

@@ -12,9 +12,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * so may those who may change them: a role with `manage` and no `view` would otherwise find no menu entry and no page. Which sites he
  * reaches is another question, decided per site (see SitePermissions).
  */
-final class ConsentAccess
+final readonly class ConsentAccess
 {
-    public function __construct(private readonly AuthorizationCheckerInterface $authorization)
+    public function __construct(private AuthorizationCheckerInterface $authorization)
     {
     }
 

@@ -7,16 +7,16 @@ namespace Masilia\IbexaConsent\Policy;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 
 /** What an editor may save: the problems of a document, by field, so the page can show them where they are. */
-final class PolicyValidator
+final readonly class PolicyValidator
 {
-    public const POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'];
-    public const LAYOUTS = ['card', 'bar'];
-    public const THEMES = ['light', 'dark', 'auto'];
-    public const EMPHASES = ['equal', 'accept'];
-    public const REOPENS = ['floating', 'none'];
-    private const REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'];
+    public const array POSITIONS = ['bottom', 'bottom-left', 'bottom-right', 'top'];
+    public const array LAYOUTS = ['card', 'bar'];
+    public const array THEMES = ['light', 'dark', 'auto'];
+    public const array EMPHASES = ['equal', 'accept'];
+    public const array REOPENS = ['floating', 'none'];
+    private const array REQUIRED_TEXTS = ['title', 'text', 'accept', 'reject'];
 
-    public function __construct(private readonly ConsentGate $gate)
+    public function __construct(private ConsentGate $gate)
     {
     }
 
@@ -42,20 +42,20 @@ final class PolicyValidator
         }
         $style = is_array($policy['style'] ?? null) ? $policy['style'] : [];
         if (!in_array($style['position'] ?? 'bottom', self::POSITIONS, true)) {
-            $add('policy.style.position', 'One of: ' . implode(', ', self::POSITIONS) . '.');
+            $add('policy.style.position', 'One of: '.implode(', ', self::POSITIONS).'.');
         }
         if (!in_array($style['layout'] ?? 'card', self::LAYOUTS, true)) {
-            $add('policy.style.layout', 'One of: ' . implode(', ', self::LAYOUTS) . '.');
+            $add('policy.style.layout', 'One of: '.implode(', ', self::LAYOUTS).'.');
         }
 
         if (!in_array($style['emphasis'] ?? 'equal', self::EMPHASES, true)) {
-            $add('policy.style.emphasis', 'One of: ' . implode(', ', self::EMPHASES) . '.');
+            $add('policy.style.emphasis', 'One of: '.implode(', ', self::EMPHASES).'.');
         }
         if (!in_array($style['reopen'] ?? 'floating', self::REOPENS, true)) {
-            $add('policy.style.reopen', 'One of: ' . implode(', ', self::REOPENS) . '.');
+            $add('policy.style.reopen', 'One of: '.implode(', ', self::REOPENS).'.');
         }
         if (!in_array($style['theme'] ?? 'light', self::THEMES, true)) {
-            $add('policy.style.theme', 'One of: ' . implode(', ', self::THEMES) . '.');
+            $add('policy.style.theme', 'One of: '.implode(', ', self::THEMES).'.');
         }
         $accent = $style['accent'] ?? '';
         if (!is_string($accent) || ($accent !== '' && preg_match('/^#[0-9a-fA-F]{6}$/', $accent) !== 1)) {
@@ -129,7 +129,7 @@ final class PolicyValidator
             if (!is_string($instance) || ($multiple[$provider] ?? false ? preg_match('/^[a-z0-9][a-z0-9_-]{0,39}$/', $instance) !== 1 : $instance !== '')) {
                 $add("services.$i.instance", ($multiple[$provider] ?? false) ? 'A short name: lower case letters, digits, "_" and "-".' : 'This service is added once.');
             }
-            $key = $provider . '#' . (is_string($instance) ? $instance : '');
+            $key = $provider.'#'.(is_string($instance) ? $instance : '');
             if (in_array($key, $seen, true)) {
                 $add("services.$i.provider", 'This service is already listed.');
             }
@@ -137,7 +137,7 @@ final class PolicyValidator
             if (!in_array($service['category'] ?? null, $identifiers, true)) {
                 $add("services.$i.category", 'Choose one of the categories.');
             }
-            $settings = is_array($service['settings'] ?? null) ? array_map('strval', array_filter($service['settings'], 'is_scalar')) : [];
+            $settings = is_array($service['settings'] ?? null) ? array_map(strval(...), array_filter($service['settings'], is_scalar(...))) : [];
             if (($service['enabled'] ?? true) === true && ($message = $this->gate->check($provider, $settings)) !== null) {
                 $add("services.$i.settings", $message);
             }

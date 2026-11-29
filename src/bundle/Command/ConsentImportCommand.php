@@ -50,7 +50,7 @@ final class ConsentImportCommand extends Command
         $problems = $this->porter->import($site, $payload, $input->getOption('publish') === true);
         if ($problems !== []) {
             $io->error('The document cannot be used as it is:');
-            $io->listing(array_map(static fn (array $p): string => $p['path'] . ': ' . $p['message'], $problems));
+            $io->listing(array_map(static fn (array $p): string => $p['path'].': '.$p['message'], $problems));
 
             return Command::FAILURE;
         }
@@ -58,7 +58,7 @@ final class ConsentImportCommand extends Command
         $io->success(sprintf('The policy of "%s" was replaced%s.', $site->identifier, $input->getOption('publish') === true ? ' and published' : ' (not published yet)'));
         $identifiers = PolicyPorter::identifiersToCheck($payload);
         if ($identifiers !== []) {
-            $io->warning('These settings come from the file, and may be those of the environment it was written in (the id of a measure, for one). Check them' . ($input->getOption('publish') === true ? ':' : ' before you publish:'));
+            $io->warning('These settings come from the file, and may be those of the environment it was written in (the id of a measure, for one). Check them'.($input->getOption('publish') === true ? ':' : ' before you publish:'));
             $io->listing($identifiers);
         }
 

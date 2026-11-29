@@ -43,7 +43,7 @@ final class ConsentSkillTest extends TestCase
     {
         // a capability added without a line in the skill (or in this list) is a capability the assistant is not told about
         $files = array_filter(
-            array_map('basename', glob(dirname(__DIR__, 3) . '/src/lib/Capability/Consent*Capability.php') ?: []),
+            array_map(basename(...), glob(dirname(__DIR__, 3).'/src/lib/Capability/Consent*Capability.php') ?: []),
             static fn (string $file): bool => !in_array($file, ['ConsentCapability.php', 'ConsentSiteCapability.php'], true),
         );
         self::assertCount(count($files), $this->capabilities(), 'a Consent*Capability class is missing from capabilities() of this test');
@@ -51,7 +51,7 @@ final class ConsentSkillTest extends TestCase
         $instructions = (new ConsentSkill())->instructions();
         foreach ($this->capabilities() as $capability) {
             // named as code, alone or with its arguments: `consent.stats` or `consent.stats(site, days?)`
-            self::assertMatchesRegularExpression('/`' . preg_quote($capability->name(), '/') . '[`(]/', $instructions, sprintf('the skill does not name %s', $capability->name()));
+            self::assertMatchesRegularExpression('/`'.preg_quote($capability->name(), '/').'[`(]/', $instructions, sprintf('the skill does not name %s', $capability->name()));
         }
     }
 

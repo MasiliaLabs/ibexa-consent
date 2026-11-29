@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence\Entity;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
 /** The proof of a consent given or withdrawn on a site (table masilia_consent_log). The IP address is truncated before it is stored. */
@@ -35,7 +36,7 @@ class LogRecord
         #[ORM\Column(length: 45, nullable: true)]
         public ?string $ip = null,
         #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
-        public \DateTimeImmutable $createdAt = new \DateTimeImmutable(),
+        public DateTimeImmutable $createdAt = new DateTimeImmutable(),
     ) {
     }
 }

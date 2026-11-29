@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib\Capability;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Masilia\Contracts\IbexaAi\Os\Risk;
 use Masilia\IbexaConsent\Capability\ConsentCatalogueCapability;
 use Masilia\IbexaConsent\Capability\ConsentCheckCapability;
@@ -33,7 +35,7 @@ final class ReadCapabilitiesTest extends TestCase
             self::assertSame([['masilia_consent', 'view']], $capability->requires(), $capability->name());
             self::assertStringStartsWith('consent.', $capability->name());
             self::assertSame('object', $capability->inputSchema()['type']);
-            self::assertNotSame([], $capability->examples(), $capability->name() . ' has an example for the model');
+            self::assertNotSame([], $capability->examples(), $capability->name().' has an example for the model');
         }
         self::assertSame(['consent.sites', 'consent.describe', 'consent.catalogue', 'consent.check', 'consent.stats'], array_map(static fn ($c): string => $c->name(), $all));
     }
@@ -159,7 +161,7 @@ final class ReadCapabilitiesTest extends TestCase
     public function testTheStatsAreAggregatedOverTheDaysAskedFor(): void
     {
         $world = new CapabilityWorld();
-        $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
         $world->stats->add('mattcch_group', $today, 1, [StatRecord::DECISIONS => ['accepted' => 4, 'refused' => 0], 'analytics' => ['accepted' => 3, 'refused' => 1]]);
         $world->stats->add('mattcch_group', $today->modify('-40 days'), 1, [StatRecord::DECISIONS => ['accepted' => 9, 'refused' => 0]]);
         $stats = new ConsentStatsCapability($world->scope, $world->stats);

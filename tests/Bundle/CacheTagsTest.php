@@ -10,6 +10,7 @@ use Masilia\Bundle\IbexaConsent\Cache\IbexaCachePurger;
 use Masilia\Bundle\IbexaConsent\Cache\ResponseTags;
 use Masilia\IbexaConsent\Cache\ConsentCacheTags;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 final class CacheTagsTest extends TestCase
@@ -41,7 +42,7 @@ final class CacheTagsTest extends TestCase
     public function testACacheThatCannotBeReachedDoesNotUndoThePublication(): void
     {
         $client = $this->createStub(PurgeClientInterface::class);
-        $client->method('purge')->willThrowException(new \RuntimeException('varnish is down'));
+        $client->method('purge')->willThrowException(new RuntimeException('varnish is down'));
 
         (new IbexaCachePurger($client))->purgeSite('mattcch_group');
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Provider;
 
+use InvalidArgumentException;
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
@@ -26,7 +27,7 @@ final class LinkedInInsightProvider implements ConsentServiceProvider
     {
         $id = $settings['id'] ?? '';
         if (preg_match('/^\d{4,10}$/', $id) !== 1) {
-            throw new \InvalidArgumentException('The partner id of LinkedIn is a number.');
+            throw new InvalidArgumentException('The partner id of LinkedIn is a number.');
         }
 
         return new ScriptSpec(null, sprintf(

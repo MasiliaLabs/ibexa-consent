@@ -27,7 +27,7 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
                     'MasiliaIbexaConsent' => [
                         'type' => 'attribute',
                         'is_bundle' => false,
-                        'dir' => __DIR__ . '/../../lib/Persistence/Entity',
+                        'dir' => __DIR__.'/../../lib/Persistence/Entity',
                         'prefix' => 'Masilia\IbexaConsent\Persistence\Entity',
                         'alias' => 'MasiliaIbexaConsent',
                     ],
@@ -50,14 +50,14 @@ final class MasiliaIbexaConsentExtension extends Extension implements PrependExt
         }
         $container->prependExtensionConfig('doctrine_migrations', [
             'migrations_paths' => [
-                'Masilia\\Bundle\\IbexaConsent\\Migrations' => __DIR__ . '/../Migrations',
+                'Masilia\\Bundle\\IbexaConsent\\Migrations' => __DIR__.'/../Migrations',
             ],
         ]);
     }
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         // A package that brings a service (analytics, maps…) only implements the contract: it is tagged here.
         $container->registerForAutoconfiguration(ConsentServiceProvider::class)->addTag('masilia.consent.service');
         $loader->load('services.yaml');

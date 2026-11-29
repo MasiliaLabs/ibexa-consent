@@ -50,7 +50,7 @@ final class ConsentSelftestScenario implements SelftestScenario
         $context->step('a folder is made to be the root of a throwaway site', 'content.create', [
             'content_type' => 'folder',
             'parent_location_id' => $context->parentLocationId,
-            'fields' => ['name' => 'Selftest consent ' . $context->stamp],
+            'fields' => ['name' => 'Selftest consent '.$context->stamp],
         ], null, 'root');
         $contentId = (int) ($context->answer('root')['content_id'] ?? 0);
         $locationId = (int) ($context->answer('root')['location_id'] ?? 0);
@@ -60,14 +60,14 @@ final class ConsentSelftestScenario implements SelftestScenario
         $context->track($contentId);
 
         $stamp = strtolower((string) preg_replace('/[^a-z0-9]/i', '', $context->stamp));
-        $identifier = 'st_' . substr($stamp, 0, 20);
+        $identifier = 'st_'.substr($stamp, 0, 20);
         $site = new Site(
             $identifier,
-            'Selftest consent ' . $context->stamp,
+            'Selftest consent '.$context->stamp,
             SiteStatus::Draft,
             $locationId,
             $designs[0],
-            [new SiteAccessDefinition($identifier . '_a', array_slice($languages, 0, 2), 'selftest-' . $stamp . '.test')],
+            [new SiteAccessDefinition($identifier.'_a', array_slice($languages, 0, 2), 'selftest-'.$stamp.'.test')],
         );
         $problems = $this->registry->problems($site, true);
         if ($problems !== []) {
@@ -86,9 +86,9 @@ final class ConsentSelftestScenario implements SelftestScenario
         }
         $siteLanguages = SiteLanguages::of($site);
         $language = $siteLanguages[0];
-        $title = 'Selftest title ' . $context->stamp;
+        $title = 'Selftest title '.$context->stamp;
         // a category added by `add_category` is named in one language: the others are named in the same call, or the policy is not publishable
-        $categoryNames = array_map(static fn (string $other): array => ['op' => 'set_category_text', 'identifier' => 'selftest_social', 'language' => $other, 'key' => 'name', 'value' => 'Selftest social ' . $other], array_slice($siteLanguages, 1));
+        $categoryNames = array_map(static fn (string $other): array => ['op' => 'set_category_text', 'identifier' => 'selftest_social', 'language' => $other, 'key' => 'name', 'value' => 'Selftest social '.$other], array_slice($siteLanguages, 1));
 
         $context->step('the site is listed, without a policy', 'consent.sites', [], static function (array $d) use ($identifier): ?string {
             foreach ($d['sites'] ?? [] as $listed) {
@@ -108,7 +108,7 @@ final class ConsentSelftestScenario implements SelftestScenario
         $context->step('a second creation is refused', 'consent.create', ['site' => $identifier], null, null, true);
         $context->step('the policy is described as a draft with its texts', 'consent.describe', ['site' => $identifier], static fn (array $d): ?string => ($d['exists'] ?? null) === true && count($d['categories'] ?? []) === 4 && ($d['texts'][$d['languages'][0] ?? ''] ?? []) !== [] && array_key_exists('published', $d) && $d['published'] === null ? null : 'not a draft with texts and four categories');
         $context->step('the services that can be added are listed', 'consent.catalogue', [], static fn (array $d): ?string => ($d['services'] ?? []) !== [] ? null : 'the catalogue is empty', 'catalogue');
-        $context->step('a fresh policy can be published', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === true ? null : 'not ready: ' . json_encode($d['problems'] ?? [], JSON_UNESCAPED_UNICODE));
+        $context->step('a fresh policy can be published', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === true ? null : 'not ready: '.json_encode($d['problems'] ?? [], JSON_UNESCAPED_UNICODE));
 
         $context->step('an unknown language is refused', 'consent.edit', ['site' => $identifier, 'operations' => [['op' => 'set_text', 'language' => 'xx', 'key' => 'title', 'value' => 'x']]], null, null, true);
         $context->step('the category necessary cannot be removed', 'consent.edit', ['site' => $identifier, 'operations' => [['op' => 'remove_category', 'identifier' => 'necessary']]], null, null, true);
@@ -120,7 +120,7 @@ final class ConsentSelftestScenario implements SelftestScenario
             ['op' => 'add_category', 'language' => $language, 'name' => 'Selftest social'],
         ]], null, null, false);
         if ($categoryNames !== []) {
-            $context->step('check names the language that lacks the name of the category', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === false && str_contains((string) json_encode($d['problems'] ?? []), 'categories.4.texts.' . $siteLanguages[1] . '.name') ? null : 'the missing name is not reported: ' . json_encode($d['problems'] ?? []));
+            $context->step('check names the language that lacks the name of the category', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === false && str_contains((string) json_encode($d['problems'] ?? []), 'categories.4.texts.'.$siteLanguages[1].'.name') ? null : 'the missing name is not reported: '.json_encode($d['problems'] ?? []));
             $context->step('the publication is refused with that field', 'consent.publish', ['site' => $identifier], null, null, true);
         }
         $expected = 3 + count($categoryNames);
@@ -146,7 +146,7 @@ final class ConsentSelftestScenario implements SelftestScenario
             $context->step('the service is in the policy', 'consent.describe', ['site' => $identifier], static fn (array $d): ?string => in_array('ga4', array_column($d['services'] ?? [], 'provider'), true) ? null : 'ga4 is missing');
         }
 
-        $context->step('the policy is ready to publish', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === true && array_key_exists('published', $d) && $d['published'] === null ? null : 'not ready: ' . json_encode($d['problems'] ?? [], JSON_UNESCAPED_UNICODE));
+        $context->step('the policy is ready to publish', 'consent.check', ['site' => $identifier], static fn (array $d): ?string => ($d['ready'] ?? null) === true && array_key_exists('published', $d) && $d['published'] === null ? null : 'not ready: '.json_encode($d['problems'] ?? [], JSON_UNESCAPED_UNICODE));
         $context->step('publish it', 'consent.publish', ['site' => $identifier], static fn (array $d): ?string => ($d['version'] ?? null) === 1 ? null : sprintf('expected version 1, got %s', json_encode($d['version'] ?? null, JSON_THROW_ON_ERROR)));
         $context->step('the list shows it published', 'consent.sites', [], static function (array $d) use ($identifier): ?string {
             foreach ($d['sites'] ?? [] as $listed) {

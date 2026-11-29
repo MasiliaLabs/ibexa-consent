@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Capability;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Masilia\Contracts\IbexaAi\Os\CapabilityResult;
 use Masilia\Contracts\IbexaAi\Os\Risk;
 use Masilia\Contracts\IbexaSites\Site;
@@ -13,8 +15,8 @@ use Masilia\IbexaConsent\Stats\StatsSummary;
 
 final class ConsentStatsCapability extends ConsentSiteCapability
 {
-    private const DEFAULT_DAYS = 30;
-    private const MAX_DAYS = 365;
+    private const int DEFAULT_DAYS = 30;
+    private const int MAX_DAYS = 365;
 
     public function __construct(SiteScope $scope, private readonly StatStore $stats)
     {
@@ -39,8 +41,8 @@ final class ConsentStatsCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Counts the choices visitors made over the last days (30 by default, 365 at most): how many decisions, and for each category how many accepted '
-            . 'and refused and the rate of acceptance, then the decisions of each day. The counts are aggregated: no visitor, no address. Use it to tell '
-            . 'the user how the banner is answered, for example after a change of its texts.';
+            .'and refused and the rate of acceptance, then the decisions of each day. The counts are aggregated: no visitor, no address. Use it to tell '
+            .'the user how the banner is answered, for example after a change of its texts.';
     }
 
     public function inputSchema(): array
@@ -68,7 +70,7 @@ final class ConsentStatsCapability extends ConsentSiteCapability
     protected function run(Site $site, array $arguments): CapabilityResult
     {
         $days = max(1, min((int) ($arguments['days'] ?? self::DEFAULT_DAYS), self::MAX_DAYS));
-        $to = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $to = new DateTimeImmutable('today', new DateTimeZone('UTC'));
         $from = $to->modify(sprintf('-%d days', $days - 1));
         $summary = StatsSummary::of($this->stats->between($site->identifier, $from, $to), $from, $to);
 

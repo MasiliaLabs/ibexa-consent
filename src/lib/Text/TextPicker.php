@@ -13,7 +13,7 @@ use Masilia\IbexaConsent\Language\LanguageCodes;
 final class TextPicker
 {
     /**
-     * @param array<string, array<string, string>> $byLanguage       ISO code => texts
+     * @param array<string, array<string, string>> $byLanguage          ISO code => texts
      * @param list<string>                         $siteaccessLanguages Ibexa codes, the siteaccess' own first
      *
      * @return array{language: string, dir: string, texts: array<string, string>}

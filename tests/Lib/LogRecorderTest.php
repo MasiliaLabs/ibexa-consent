@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Lib;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Masilia\IbexaConsent\Gate\ConsentCookie;
 use Masilia\IbexaConsent\Gate\ConsentGate;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
@@ -15,10 +17,10 @@ use Masilia\IbexaConsent\Provider\Ga4Provider;
 use Masilia\IbexaConsent\Settings\Settings;
 use Masilia\IbexaConsent\Snapshot\DocumentFingerprint;
 use Masilia\IbexaConsent\Snapshot\SnapshotBuilder;
+use Masilia\IbexaConsent\Stats\StatsSummary;
 use Masilia\IbexaConsent\Tests\Support\Fixtures;
 use Masilia\IbexaConsent\Tests\Support\InMemorySnapshots;
 use Masilia\IbexaConsent\Tests\Support\InMemoryStats;
-use Masilia\IbexaConsent\Stats\StatsSummary;
 use PHPUnit\Framework\TestCase;
 
 final class LogRecorderTest extends TestCase
@@ -42,7 +44,7 @@ final class LogRecorderTest extends TestCase
                 $this->kept[] = $entry;
             }
 
-            public function purgeOlderThan(\DateTimeImmutable $date): int
+            public function purgeOlderThan(DateTimeImmutable $date): int
             {
                 return 0;
             }
@@ -100,7 +102,7 @@ final class LogRecorderTest extends TestCase
         $recorder->record('mattcch_group', 'mattcch', 3, ['necessary' => true, 'analytics' => false], null);
         $recorder->record('mattcch_group', 'mattcch', 3, ['necessary' => true, 'analytics' => true], null);
 
-        $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
         $summary = StatsSummary::of($this->stats->between('mattcch_group', $today->modify('-6 days'), $today), $today->modify('-6 days'), $today);
 
         self::assertSame(3, $summary['decisions']);

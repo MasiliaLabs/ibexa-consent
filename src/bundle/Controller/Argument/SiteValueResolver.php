@@ -10,9 +10,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-final class SiteValueResolver implements ValueResolverInterface
+final readonly class SiteValueResolver implements ValueResolverInterface
 {
-    public function __construct(private readonly SiteScope $scope)
+    public function __construct(private SiteScope $scope)
     {
     }
 
@@ -23,6 +23,7 @@ final class SiteValueResolver implements ValueResolverInterface
         if ($attributes === [] || $argument->getType() !== Site::class) {
             return [];
         }
+
         return [$this->scope->assert((string) $request->attributes->get($attributes[0]->parameter), $attributes[0]->function)];
     }
 }

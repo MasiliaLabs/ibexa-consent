@@ -7,9 +7,9 @@ namespace Masilia\IbexaConsent\Language;
 /** The language of a siteaccess as Ibexa names it ("fre-FR") and as a browser does ("fr"). */
 final class LanguageCodes
 {
-    private const MAP = ['eng' => 'en', 'fre' => 'fr', 'ara' => 'ar', 'ger' => 'de', 'spa' => 'es', 'ita' => 'it', 'por' => 'pt', 'dut' => 'nl', 'heb' => 'he', 'per' => 'fa', 'urd' => 'ur'];
+    private const array MAP = ['eng' => 'en', 'fre' => 'fr', 'ara' => 'ar', 'ger' => 'de', 'spa' => 'es', 'ita' => 'it', 'por' => 'pt', 'dut' => 'nl', 'heb' => 'he', 'per' => 'fa', 'urd' => 'ur'];
 
-    private const RTL = ['ar', 'he', 'fa', 'ur'];
+    private const array RTL = ['ar', 'he', 'fa', 'ur'];
 
     public static function toIso(string $ibexaCode): string
     {

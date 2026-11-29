@@ -14,9 +14,9 @@ use Masilia\IbexaConsent\Policy\PolicyDocuments;
  *
  * @phpstan-import-type Document from PolicyDocuments
  */
-final class SnapshotBuilder
+final readonly class SnapshotBuilder
 {
-    public function __construct(private readonly ConsentGate $gate)
+    public function __construct(private ConsentGate $gate)
     {
     }
 
@@ -46,7 +46,7 @@ final class SnapshotBuilder
                 'category' => $service['category'],
                 'cookies' => $definition->cookies,
                 'storage' => $definition->storage,
-                'settings' => array_map('strval', $service['settings'] ?? []),
+                'settings' => array_map(strval(...), $service['settings'] ?? []),
             ];
             // The keys of localStorage / sessionStorage a service uses are listed with its cookies: the visitor reads one table.
             foreach ([...$definition->cookies, ...$definition->storage] as $pattern) {
@@ -54,8 +54,8 @@ final class SnapshotBuilder
                 $listed[$service['category']][] = [
                     'name' => $pattern,
                     'provider' => $definition->label,
-                    'purpose' => $detail === null ? [] : $detail->purpose,
-                    'expiry' => $detail === null ? [] : $detail->expiry,
+                    'purpose' => $detail->purpose ?? [],
+                    'expiry' => $detail->expiry ?? [],
                 ];
             }
         }

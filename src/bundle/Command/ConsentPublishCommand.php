@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Command;
 
+use LogicException;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\IbexaConsent\Policy\PolicyPublisher;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -39,14 +40,14 @@ final class ConsentPublishCommand extends Command
 
         try {
             $problems = $this->publisher->publish($site);
-        } catch (\LogicException $e) {
-            $io->error($e->getMessage() . ' (masilia:consent:init ' . $identifier . ')');
+        } catch (LogicException $e) {
+            $io->error($e->getMessage().' (masilia:consent:init '.$identifier.')');
 
             return Command::FAILURE;
         }
         if ($problems !== []) {
             $io->error('The policy is not ready to be published:');
-            $io->listing(array_map(static fn (array $p): string => $p['path'] . ': ' . $p['message'], $problems));
+            $io->listing(array_map(static fn (array $p): string => $p['path'].': '.$p['message'], $problems));
 
             return Command::FAILURE;
         }

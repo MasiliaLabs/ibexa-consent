@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Gate;
 
+use InvalidArgumentException;
 use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 
 /**
@@ -47,7 +48,7 @@ final class ConsentGate
         }
         try {
             $provider->script($settings);
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             return $e->getMessage();
         }
 
@@ -57,7 +58,7 @@ final class ConsentGate
     /** @param array<string, string> $settings */
     public function script(string $service, array $settings = [], ?string $category = null): string
     {
-        $provider = $this->providers[$service] ?? throw new \InvalidArgumentException(sprintf('No consent service "%s" (known: %s).', $service, implode(', ', array_keys($this->providers))));
+        $provider = $this->providers[$service] ?? throw new InvalidArgumentException(sprintf('No consent service "%s" (known: %s).', $service, implode(', ', array_keys($this->providers))));
         $definition = $provider->definition();
         $spec = $provider->script($settings);
         if ($spec === null) {
@@ -72,14 +73,14 @@ final class ConsentGate
             }
         }
 
-        return '<script' . $attributes . '>' . str_ireplace('</script', '<\/script', $spec->inline) . '</script>';
+        return '<script'.$attributes.'>'.str_ireplace('</script', '<\/script', $spec->inline).'</script>';
     }
 
     /** @param array<string, string> $attributes more attributes of the frame (width, title, allow…) */
     public function iframe(string $src, string $category, array $attributes = []): string
     {
         if (preg_match('#^(https:)?//#i', $src) !== 1) {
-            throw new \InvalidArgumentException('The source of a held frame must be an absolute https address.');
+            throw new InvalidArgumentException('The source of a held frame must be an absolute https address.');
         }
         $html = sprintf('<iframe data-consent-category="%s" data-consent-src="%s"', $this->escape($category), $this->escape($src));
         foreach ($attributes as $name => $value) {
@@ -89,7 +90,7 @@ final class ConsentGate
             $html .= sprintf(' %s="%s"', $name, $this->escape($value));
         }
 
-        return $html . '></iframe>';
+        return $html.'></iframe>';
     }
 
     /**
@@ -100,7 +101,7 @@ final class ConsentGate
     public function hold(string $html, string $category): string
     {
         if (preg_match('/^[a-z][a-z0-9_]*$/', $category) !== 1) {
-            throw new \InvalidArgumentException('A category is a lower case identifier ("analytics", "marketing").');
+            throw new InvalidArgumentException('A category is a lower case identifier ("analytics", "marketing").');
         }
 
         return sprintf('<template data-consent-category="%s">%s</template>', $this->escape($category), str_ireplace('</template', '<\/template', $html));

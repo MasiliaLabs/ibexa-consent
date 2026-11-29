@@ -139,7 +139,7 @@ final class WriteCapabilitiesTest extends TestCase
         ]));
 
         self::assertSame('Edit the cookie policy: 2 change(s)', $preview->title);
-        self::assertSame([['Site', 'Mattcch (mattcch_group)'], ['fr · title', '«' . $before . '» → «Vos cookies»'], ['style · position', '«bottom» → «top»']], $preview->rows);
+        self::assertSame([['Site', 'Mattcch (mattcch_group)'], ['fr · title', '«'.$before.'» → «Vos cookies»'], ['style · position', '«bottom» → «top»']], $preview->rows);
         self::assertStringContainsString('visitors see nothing until the policy is published', $preview->toApprovalText(Risk::WRITE));
     }
 
@@ -157,7 +157,7 @@ final class WriteCapabilitiesTest extends TestCase
         self::assertSame('Edit the cookie policy: 4 change(s)', $preview->title, 'the operations on the default categories are not dropped');
         self::assertSame([['Site', 'Mattcch (mattcch_group)'], ['Applied to', 'the default policy that consent.create makes']], array_slice($preview->rows, 0, 2));
         $before = $w->initializer->defaultDocument(['en', 'fr'])['texts']['fr']['title'];
-        self::assertContains(['fr · title', '«' . $before . '» → «Vos cookies»'], $preview->rows, 'the "before" is the default text, not "(empty)"');
+        self::assertContains(['fr · title', '«'.$before.'» → «Vos cookies»'], $preview->rows, 'the "before" is the default text, not "(empty)"');
         self::assertContains(['category analytics · on by default', '«no» → «yes»'], $preview->rows);
         self::assertSame([], $w->writer->created, 'a preview writes nothing');
     }

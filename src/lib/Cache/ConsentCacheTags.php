@@ -13,6 +13,6 @@ final class ConsentCacheTags
     public static function forSite(string $site): string
     {
         // a tag is one word of an HTTP header: no space, no comma
-        return 'masilia-consent-' . preg_replace('/[^A-Za-z0-9_.-]/', '_', $site);
+        return 'masilia-consent-'.preg_replace('/[^A-Za-z0-9_.-]/', '_', $site);
     }
 }

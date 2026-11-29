@@ -45,9 +45,9 @@ final class ConsentPublishCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Publishes the working copy of the cookie policy of one site: it is frozen as the next version and visitors get it (the cache of the site is purged). '
-            . 'When the policy was published before and something changed, every visitor is asked for their choice again on their next visit: say so to the user '
-            . 'before you publish, and do not publish for a small wording change unless they want it. A policy that is not complete is refused with the fields that '
-            . 'stop it (consent.check lists them first). Publishing a working copy that is live already changes nothing.';
+            .'When the policy was published before and something changed, every visitor is asked for their choice again on their next visit: say so to the user '
+            .'before you publish, and do not publish for a small wording change unless they want it. A policy that is not complete is refused with the fields that '
+            .'stop it (consent.check lists them first). Publishing a working copy that is live already changes nothing.';
     }
 
     public function inputSchema(): array
@@ -76,7 +76,7 @@ final class ConsentPublishCapability extends ConsentSiteCapability
             return null;
         }
 
-        return 'The policy cannot be published yet: ' . implode(' ', array_map(static fn (array $p): string => sprintf('%s: %s', $p['path'], $p['message']), $problems)) . ' Fix it with consent.edit (consent.check lists these).';
+        return 'The policy cannot be published yet: '.implode(' ', array_map(static fn (array $p): string => sprintf('%s: %s', $p['path'], $p['message']), $problems)).' Fix it with consent.edit (consent.check lists these).';
     }
 
     protected function previewFor(Site $site, array $arguments): Preview

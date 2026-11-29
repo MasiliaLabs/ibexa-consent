@@ -18,8 +18,8 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class ConsentController extends Controller
 {
-    public const ROUTE_LIST = 'masilia.ibexa_consent.page';
-    public const ROUTE_EDIT = 'masilia.ibexa_consent.edit';
+    public const string ROUTE_LIST = 'masilia.ibexa_consent.page';
+    public const string ROUTE_EDIT = 'masilia.ibexa_consent.edit';
 
     public function __construct(
         private readonly PreviewAssets $previewAssets,

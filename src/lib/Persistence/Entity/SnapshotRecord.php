@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Persistence\Entity;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -31,7 +32,7 @@ class SnapshotRecord
         #[ORM\Column(type: 'json')]
         public array $payload,
         #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
-        public \DateTimeImmutable $createdAt = new \DateTimeImmutable(),
+        public DateTimeImmutable $createdAt = new DateTimeImmutable(),
     ) {
     }
 }

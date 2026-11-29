@@ -39,8 +39,8 @@ final class ConsentCreateCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Creates the cookie policy of one site, as a draft: the four categories (necessary, preferences, analytics, marketing), texts for the banner and the '
-            . 'panel in each language of the site, and the cookie settings of the project. Nothing shows to visitors until consent.publish. Only for a site that has none '
-            . '(consent.sites says which): then change it with consent.edit. In one propose_changes, consent.create then consent.edit then consent.publish works.';
+            .'panel in each language of the site, and the cookie settings of the project. Nothing shows to visitors until consent.publish. Only for a site that has none '
+            .'(consent.sites says which): then change it with consent.edit. In one propose_changes, consent.create then consent.edit then consent.publish works.';
     }
 
     public function inputSchema(): array

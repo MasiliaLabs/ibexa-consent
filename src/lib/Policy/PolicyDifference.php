@@ -22,11 +22,11 @@ final class PolicyDifference
 
         $settings = self::changedKeys(self::settings($published), self::settings($working));
         if ($settings !== []) {
-            $lines[] = 'settings: ' . implode(', ', $settings);
+            $lines[] = 'settings: '.implode(', ', $settings);
         }
         $style = self::changedKeys((array) ($published['policy']['style'] ?? []), (array) ($working['policy']['style'] ?? []));
         if ($style !== []) {
-            $lines[] = 'style: ' . implode(', ', $style);
+            $lines[] = 'style: '.implode(', ', $style);
         }
 
         $texts = [];
@@ -42,7 +42,7 @@ final class PolicyDifference
 
         foreach ([
             'categories' => static fn (array $c): string => (string) ($c['identifier'] ?? '?'),
-            'services' => static fn (array $s): string => (string) ($s['provider'] ?? '?') . (($s['instance'] ?? '') === '' ? '' : ' · ' . $s['instance']),
+            'services' => static fn (array $s): string => (string) ($s['provider'] ?? '?').(($s['instance'] ?? '') === '' ? '' : ' · '.$s['instance']),
             'cookies' => static fn (array $c): string => (string) ($c['pattern'] ?? '?'),
         ] as $part => $name) {
             $moved = self::changedItems((array) ($published[$part] ?? []), (array) ($working[$part] ?? []), $name);
@@ -56,6 +56,7 @@ final class PolicyDifference
 
     /**
      * @param array<string, mixed> $document
+     *
      * @return array<string, mixed>
      */
     private static function settings(array $document): array
@@ -82,8 +83,8 @@ final class PolicyDifference
     }
 
     /**
-     * @param array<mixed>                         $before as stored: not even sure to be a list
-     * @param array<mixed>                         $after
+     * @param array<mixed>                           $before as stored: not even sure to be a list
+     * @param array<mixed>                           $after
      * @param callable(array<string, mixed>): string $name
      *
      * @return list<string> "+added", "-removed", "~changed"
@@ -102,14 +103,14 @@ final class PolicyDifference
         $moved = [];
         foreach ($new as $key => $item) {
             if (!array_key_exists($key, $old)) {
-                $moved[] = '+' . $key;
+                $moved[] = '+'.$key;
             } elseif (json_encode($old[$key]) !== json_encode($item)) {
-                $moved[] = '~' . $key;
+                $moved[] = '~'.$key;
             }
         }
         foreach (array_keys($old) as $key) {
             if (!array_key_exists($key, $new)) {
-                $moved[] = '-' . $key;
+                $moved[] = '-'.$key;
             }
         }
 

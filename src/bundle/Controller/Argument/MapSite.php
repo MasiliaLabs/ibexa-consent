@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Controller\Argument;
 
+use Attribute;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 
 /**
@@ -13,7 +14,7 @@ use Symfony\Component\HttpKernel\Attribute\ValueResolver;
  *
  * A site the roles do not allow (or one that does not exist) makes SiteNotAllowed, which SiteNotAllowedListener turns into a 403.
  */
-#[\Attribute(\Attribute::TARGET_PARAMETER)]
+#[Attribute(Attribute::TARGET_PARAMETER)]
 final class MapSite extends ValueResolver
 {
     /**

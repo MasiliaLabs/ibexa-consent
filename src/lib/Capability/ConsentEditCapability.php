@@ -19,7 +19,7 @@ use Masilia\IbexaConsent\Policy\PolicyValidator;
 
 final class ConsentEditCapability extends ConsentSiteCapability
 {
-    private const MAX_OPERATIONS = 100;
+    private const int MAX_OPERATIONS = 100;
 
     public function __construct(
         SiteScope $scope,
@@ -50,15 +50,15 @@ final class ConsentEditCapability extends ConsentSiteCapability
     public function description(): string
     {
         return 'Changes the working copy of the cookie policy of one site with a list of operations, applied in order. Nothing is live until consent.publish: '
-            . 'visitors keep seeing the published version. One call can hold the whole policy (up to ' . self::MAX_OPERATIONS . ' operations); if one operation '
-            . 'is wrong nothing is changed. Read the policy with consent.describe first and use the identifiers it gives. Write texts in the languages of the site only '
-            . '(consent.describe says which). Operations, by "op" (every other property is the one named):' . "\n"
-            . '- set_text{language,key,value}: a text of the banner or panel. key is one of ' . implode(', ', PolicyPatch::TEXT_KEYS) . '. title, text, accept and reject are needed in every language to publish.' . "\n"
-            . '- set_style{field,value}: field is one of ' . implode(', ', PolicyPatch::STYLE_FIELDS) . ' (position: bottom, bottom-left, bottom-right, top; layout: card, bar; theme: light, dark, auto; accent: a colour like #1A56DB or empty; emphasis: equal, accept; reopen: floating, none).' . "\n"
-            . '- set_policy{field,value}: field is retentionDays (1 to 730) or cookieName.' . "\n"
-            . '- add_category{language,name}: a new category the visitor can refuse; its identifier comes from the name, and it is named in that language ONLY: give its name in every other language of the site with set_category_text (key name) in the same call, or the policy cannot be published. set_category_text{identifier,language,key,value}: key is name or description. set_category_default{identifier,enabled}: whether it is on before the visitor chooses (a required category is always on). remove_category{identifier}: not "necessary", and not one that services or cookies still use.' . "\n"
-            . '- add_service{provider,instance?,category?,settings?}: a service of consent.catalogue; settings are the ones it lists (never invent an id: ask the user). instance is needed for a provider that can be added several times. set_service{provider,instance?,enabled?,category?}, set_service_setting{provider,instance?,name,value}, remove_service{provider,instance?}.' . "\n"
-            . '- add_cookie{pattern,category}: a cookie declared by hand ("_ga_*": * allowed at the end). set_cookie{pattern,category?,vendor?,lifetime?}, set_cookie_text{pattern,language,value}: what it is for, remove_cookie{pattern}.';
+            .'visitors keep seeing the published version. One call can hold the whole policy (up to '.self::MAX_OPERATIONS.' operations); if one operation '
+            .'is wrong nothing is changed. Read the policy with consent.describe first and use the identifiers it gives. Write texts in the languages of the site only '
+            .'(consent.describe says which). Operations, by "op" (every other property is the one named):'."\n"
+            .'- set_text{language,key,value}: a text of the banner or panel. key is one of '.implode(', ', PolicyPatch::TEXT_KEYS).'. title, text, accept and reject are needed in every language to publish.'."\n"
+            .'- set_style{field,value}: field is one of '.implode(', ', PolicyPatch::STYLE_FIELDS).' (position: bottom, bottom-left, bottom-right, top; layout: card, bar; theme: light, dark, auto; accent: a colour like #1A56DB or empty; emphasis: equal, accept; reopen: floating, none).'."\n"
+            .'- set_policy{field,value}: field is retentionDays (1 to 730) or cookieName.'."\n"
+            .'- add_category{language,name}: a new category the visitor can refuse; its identifier comes from the name, and it is named in that language ONLY: give its name in every other language of the site with set_category_text (key name) in the same call, or the policy cannot be published. set_category_text{identifier,language,key,value}: key is name or description. set_category_default{identifier,enabled}: whether it is on before the visitor chooses (a required category is always on). remove_category{identifier}: not "necessary", and not one that services or cookies still use.'."\n"
+            .'- add_service{provider,instance?,category?,settings?}: a service of consent.catalogue; settings are the ones it lists (never invent an id: ask the user). instance is needed for a provider that can be added several times. set_service{provider,instance?,enabled?,category?}, set_service_setting{provider,instance?,name,value}, remove_service{provider,instance?}.'."\n"
+            .'- add_cookie{pattern,category}: a cookie declared by hand ("_ga_*": * allowed at the end). set_cookie{pattern,category?,vendor?,lifetime?}, set_cookie_text{pattern,language,value}: what it is for, remove_cookie{pattern}.';
     }
 
     public function inputSchema(): array
@@ -173,7 +173,7 @@ final class ConsentEditCapability extends ConsentSiteCapability
             [
                 'site' => $site->identifier,
                 'changes' => count($result->changes),
-                'lines' => array_map(static fn (array $line): string => $line[0] . ': ' . $line[1], $result->changes),
+                'lines' => array_map(static fn (array $line): string => $line[0].': '.$line[1], $result->changes),
                 'has_changes_since_publication' => $published === null || $published['hasChanges'],
             ],
         );
@@ -183,13 +183,13 @@ final class ConsentEditCapability extends ConsentSiteCapability
     private function refusal(PolicyPatchResult $result): ?string
     {
         if ($result->problems !== []) {
-            return implode(' ', $result->problems) . ' Nothing was changed.';
+            return implode(' ', $result->problems).' Nothing was changed.';
         }
         $problems = $this->validator->validate($result->document);
         if ($problems === []) {
             return null;
         }
 
-        return 'The policy would not be valid: ' . implode(' ', array_map(static fn (array $p): string => sprintf('%s: %s', $p['path'], $p['message']), $problems)) . ' Nothing was changed.';
+        return 'The policy would not be valid: '.implode(' ', array_map(static fn (array $p): string => sprintf('%s: %s', $p['path'], $p['message']), $problems)).' Nothing was changed.';
     }
 }

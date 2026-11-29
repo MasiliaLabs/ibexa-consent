@@ -5,6 +5,9 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 ## [Unreleased]
 
 ### Changed
+- The code is formatted by PHP CS Fixer and refactored by Rector with the presets of `masilia/ibexa-dev-tools` (`@Symfony`, PHP 8.3, typed constants, attributes of Symfony), and the CI checks both. No behaviour changes.
+
+### Changed
 - PHPStan runs at level 8 with the strict rules (the shared configuration of `masilia/ibexa-dev-tools`, a development dependency), with no baseline. The policy document has a real type (`PolicyDocuments`: `Document`, `Category`, `Service`, `Cookie`), the editor's reading of a policy too, and the docblocks that listed several `@param` on one line are written one per line, which is what made PHPStan read none of them. No behaviour changes, except that the self-test of the assistant fails with the JSON error when it cannot encode a value for its message.
 
 ### Fixed

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaConsent\Tests\Support;
 
+use Closure;
+use LogicException;
 use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\PolicyWriter;
 
@@ -39,9 +41,9 @@ final class RecordingWriter implements PolicyWriter
         $this->store->policy = null;
     }
 
-    public function publish(string $site, \Closure $snapshot): PolicyRecord
+    public function publish(string $site, Closure $snapshot): PolicyRecord
     {
-        $policy = $this->store->policy ?? throw new \LogicException('No policy: create it first.');
+        $policy = $this->store->policy ?? throw new LogicException('No policy: create it first.');
         if ($policy->status === 'published') {
             ++$policy->version;
         }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaConsent\Controller;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Masilia\Bundle\IbexaConsent\Controller\Argument\MapSite;
@@ -11,15 +13,15 @@ use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Language\SiteLanguages;
+use Masilia\IbexaConsent\Persistence\StatStore;
 use Masilia\IbexaConsent\Policy\LogRecorder;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyInitializer;
 use Masilia\IbexaConsent\Policy\PolicyList;
 use Masilia\IbexaConsent\Policy\PolicyPorter;
 use Masilia\IbexaConsent\Policy\PolicyPublisher;
-use Masilia\IbexaConsent\Persistence\StatStore;
-use Masilia\IbexaConsent\Stats\StatsSummary;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
+use Masilia\IbexaConsent\Stats\StatsSummary;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,7 +35,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/masilia/consent')]
 final class ConsentApiController extends Controller
 {
-    public const ROUTE_PREFIX = 'masilia.ibexa_consent.api.';
+    public const string ROUTE_PREFIX = 'masilia.ibexa_consent.api.';
 
     public function __construct(
         private readonly SiteScope $scope,
@@ -57,7 +59,7 @@ final class ConsentApiController extends Controller
         }
     }
 
-    #[Route('/sites', name: self::ROUTE_PREFIX . 'sites', methods: ['GET'])]
+    #[Route('/sites', name: self::ROUTE_PREFIX.'sites', methods: ['GET'])]
     public function sites(): JsonResponse
     {
         // the policies of the sites the roles of the user allow him to see, each with the address of its editor
@@ -67,13 +69,13 @@ final class ConsentApiController extends Controller
         )]);
     }
 
-    #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'read', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
+    #[Route('/sites/{site}', name: self::ROUTE_PREFIX.'read', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
     public function read(#[MapSite] Site $site): JsonResponse
     {
         return new JsonResponse($this->document($site));
     }
 
-    #[Route('/sites/{site}/init', name: self::ROUTE_PREFIX . 'init', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
+    #[Route('/sites/{site}/init', name: self::ROUTE_PREFIX.'init', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
     public function init(#[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
@@ -82,7 +84,7 @@ final class ConsentApiController extends Controller
         return new JsonResponse($this->document($site));
     }
 
-    #[Route('/sites/{site}', name: self::ROUTE_PREFIX . 'save', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['PUT'])]
+    #[Route('/sites/{site}', name: self::ROUTE_PREFIX.'save', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['PUT'])]
     public function save(Request $request, #[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
@@ -102,7 +104,7 @@ final class ConsentApiController extends Controller
         return new JsonResponse($this->document($site));
     }
 
-    #[Route('/sites/{site}/publish', name: self::ROUTE_PREFIX . 'publish', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
+    #[Route('/sites/{site}/publish', name: self::ROUTE_PREFIX.'publish', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
     public function publish(#[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
@@ -118,7 +120,7 @@ final class ConsentApiController extends Controller
     }
 
     /** Takes back the changes made since the latest publication: the working copy becomes what is live. */
-    #[Route('/sites/{site}/discard', name: self::ROUTE_PREFIX . 'discard', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
+    #[Route('/sites/{site}/discard', name: self::ROUTE_PREFIX.'discard', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
     public function discard(#[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));
@@ -129,26 +131,25 @@ final class ConsentApiController extends Controller
         return new JsonResponse($this->document($site));
     }
 
-    #[Route('/sites/{site}/log', name: self::ROUTE_PREFIX . 'log', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
+    #[Route('/sites/{site}/log', name: self::ROUTE_PREFIX.'log', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
     public function log(Request $request, #[MapSite] Site $site): JsonResponse
     {
-
         return new JsonResponse(['entries' => $this->log->recent($site->identifier, $request->query->getInt('limit', 100))]);
     }
 
     /** The counts of the choices over the last days (30 by default), per category and per day. */
-    #[Route('/sites/{site}/stats', name: self::ROUTE_PREFIX . 'stats', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
+    #[Route('/sites/{site}/stats', name: self::ROUTE_PREFIX.'stats', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
     public function stats(Request $request, #[MapSite] Site $site): JsonResponse
     {
         $days = max(1, min($request->query->getInt('days', 30), 365));
-        $to = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $to = new DateTimeImmutable('today', new DateTimeZone('UTC'));
         $from = $to->modify(sprintf('-%d days', $days - 1));
 
         return new JsonResponse(StatsSummary::of($this->stats->between($site->identifier, $from, $to), $from, $to));
     }
 
     /** The working copy as a file the editor keeps or imports on another site or environment. */
-    #[Route('/sites/{site}/export', name: self::ROUTE_PREFIX . 'export', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
+    #[Route('/sites/{site}/export', name: self::ROUTE_PREFIX.'export', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['GET'])]
     public function export(#[MapSite] Site $site): JsonResponse
     {
         $payload = $this->porter->export($site);
@@ -162,7 +163,7 @@ final class ConsentApiController extends Controller
         return $response;
     }
 
-    #[Route('/sites/{site}/import', name: self::ROUTE_PREFIX . 'import', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
+    #[Route('/sites/{site}/import', name: self::ROUTE_PREFIX.'import', requirements: ['site' => '[A-Za-z0-9_\-]+'], methods: ['POST'])]
     public function import(Request $request, #[MapSite(function: 'manage')] Site $site): JsonResponse
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_consent', 'manage'));

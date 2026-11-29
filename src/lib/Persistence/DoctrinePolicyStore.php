@@ -11,9 +11,9 @@ use Masilia\IbexaConsent\Persistence\Entity\PolicyRecord;
 use Masilia\IbexaConsent\Persistence\Entity\ServiceRecord;
 use Masilia\IbexaConsent\Persistence\Entity\TranslationRecord;
 
-final class DoctrinePolicyStore implements PolicyStore
+final readonly class DoctrinePolicyStore implements PolicyStore
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 
