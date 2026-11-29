@@ -11,7 +11,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/** A site the editor may not manage answers 403 as JSON, whichever controller asked for it. */
+/**
+ * A site the editor may not manage answers 403 as JSON, whichever controller asked for it.
+ *
+ * @internal
+ */
 final class SiteNotAllowedListener implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array

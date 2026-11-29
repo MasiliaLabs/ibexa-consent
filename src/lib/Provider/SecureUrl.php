@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Provider;
 
 use InvalidArgumentException;
 
-/** The address of a script an editor gives: https only, a real host name (no IP address, no credentials), of a sensible length. */
+/**
+ * The address of a script an editor gives: https only, a real host name (no IP address, no credentials), of a sensible length.
+ *
+ * @internal
+ */
 final class SecureUrl
 {
     /** @throws InvalidArgumentException */

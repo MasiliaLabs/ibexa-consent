@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\LogRecord;
 
+/** @internal */
 final readonly class DoctrineLogStore implements LogStore
 {
     public function __construct(private EntityManagerInterface $em)

@@ -14,7 +14,11 @@ use Masilia\IbexaConsent\Persistence\SnapshotStore;
 use Masilia\IbexaConsent\Persistence\StatStore;
 use Masilia\IbexaConsent\Settings\Settings;
 
-/** The proof of a consent: what a visitor chose, for which version of the policy. Nothing else is kept; the address is truncated unless the project says otherwise. */
+/**
+ * The proof of a consent: what a visitor chose, for which version of the policy. Nothing else is kept; the address is truncated unless the project says otherwise.
+ *
+ * @internal
+ */
 final readonly class LogRecorder
 {
     public function __construct(

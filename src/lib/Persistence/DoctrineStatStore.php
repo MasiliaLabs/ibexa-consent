@@ -9,6 +9,7 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 
+/** @internal */
 final readonly class DoctrineStatStore implements StatStore
 {
     public function __construct(private EntityManagerInterface $em)

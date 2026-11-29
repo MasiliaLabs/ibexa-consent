@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Persistence;
 
 use Masilia\IbexaConsent\Persistence\Entity\SnapshotRecord;
 
-/** Reads what was published for a site. Written by the PolicyWriter, in the transaction of the publication. */
+/**
+ * Reads what was published for a site. Written by the PolicyWriter, in the transaction of the publication.
+ *
+ * @internal
+ */
 interface SnapshotStore
 {
     /** The latest snapshot of a site, null when it was never published. */

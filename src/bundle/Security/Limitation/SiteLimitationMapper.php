@@ -9,7 +9,11 @@ use Ibexa\AdminUi\Limitation\Mapper\MultipleSelectionBasedMapper;
 use Ibexa\Contracts\Core\Repository\Values\User\Limitation;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 
-/** The "Site" limitation in the role editor: a list of the sites of the registry to choose from, and their names when shown. */
+/**
+ * The "Site" limitation in the role editor: a list of the sites of the registry to choose from, and their names when shown.
+ *
+ * @internal
+ */
 final class SiteLimitationMapper extends MultipleSelectionBasedMapper implements LimitationValueMapperInterface
 {
     public function __construct(private readonly SiteRegistry $sites)

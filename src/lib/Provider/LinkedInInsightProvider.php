@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** LinkedIn Insight Tag. */
+/**
+ * LinkedIn Insight Tag.
+ *
+ * @internal
+ */
 final class LinkedInInsightProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

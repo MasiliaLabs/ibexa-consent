@@ -13,6 +13,8 @@ use Masilia\IbexaConsent\Persistence\PolicyWriter;
  * Takes the working copy of a policy out of a site as a document and puts one in (another site, another environment): what an editor
  * wrote in development reaches production with it. The document holds the settings, the texts of every language, the categories, the
  * services with their settings (an id of measure may be another one on the target), the cookies and the style. Not the log, not the counts.
+ *
+ * @internal
  */
 final readonly class PolicyPorter
 {

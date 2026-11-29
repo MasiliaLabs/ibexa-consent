@@ -7,7 +7,11 @@ namespace Masilia\IbexaConsent\Persistence;
 use DateTimeImmutable;
 use Masilia\IbexaConsent\Persistence\Entity\StatRecord;
 
-/** The daily counts of the choices of the visitors. */
+/**
+ * The daily counts of the choices of the visitors.
+ *
+ * @internal
+ */
 interface StatStore
 {
     /**

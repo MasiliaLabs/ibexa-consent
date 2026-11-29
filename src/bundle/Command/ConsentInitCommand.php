@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:consent:init', description: 'Create the default consent policy (4 categories, texts in en/fr/ar) of a site of the registry, as a draft')]
 final class ConsentInitCommand extends Command
 {

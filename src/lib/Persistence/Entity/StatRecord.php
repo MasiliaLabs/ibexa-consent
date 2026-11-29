@@ -10,6 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * How many visitors accepted and refused a category on a day, for a version of the policy (table masilia_consent_stat). It holds numbers
  * only, so it can be kept when the log is purged. The category "*" counts the decisions themselves (one per choice, in `accepted`).
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_stat')]

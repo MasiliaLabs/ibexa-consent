@@ -21,6 +21,8 @@ use Masilia\IbexaConsent\Persistence\PolicyStore;
  * @phpstan-type Service array{provider: string, category: string, instance?: string, settings?: array<string, mixed>, enabled?: bool}
  * @phpstan-type Cookie array{pattern: string, category: string, provider?: string|null, lifetime?: string|null, texts?: array<string, array<string, string>>}
  * @phpstan-type Document array{policy: array<string, mixed>, texts: array<string, array<string, string>>, categories: list<Category>, services: list<Service>, cookies: list<Cookie>}
+ *
+ * @internal
  */
 final readonly class PolicyDocuments
 {

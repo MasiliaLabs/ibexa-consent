@@ -9,6 +9,8 @@ use Masilia\IbexaConsent\Language\LanguageCodes;
 /**
  * Chooses the texts to show: the first language of the siteaccess (then the ones content falls back to) that has a translation,
  * else the first translation there is. The page gets texts already resolved: the script knows nothing about languages.
+ *
+ * @internal
  */
 final class TextPicker
 {

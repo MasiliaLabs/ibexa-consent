@@ -12,6 +12,7 @@ use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyPublisher;
 
+/** @internal */
 final class ConsentDiscardCapability extends ConsentSiteCapability
 {
     public function __construct(SiteScope $scope, private readonly PolicyEditor $editor, private readonly PolicyPublisher $publisher)

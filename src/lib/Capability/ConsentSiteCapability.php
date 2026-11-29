@@ -14,6 +14,8 @@ use Masilia\IbexaConsent\Access\SiteScope;
  * A capability that works on the policy of one site. The role of the user can limit the policies to some sites (the "Site" limitation of
  * `masilia_consent`), so the site is looked up through {@see SiteScope}: a site that the roles do not allow, or that does not exist, is
  * answered as one thing, before and again when the capability runs (the repository stays the authority).
+ *
+ * @internal
  */
 abstract class ConsentSiteCapability extends ConsentCapability
 {

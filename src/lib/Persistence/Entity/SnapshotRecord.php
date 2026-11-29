@@ -10,6 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * What a publication froze (table masilia_consent_snapshot): the document the editor wrote (to restore it, to tell if it changed
  * since) and the configuration the visitors get. The front reads the latest snapshot, never the working copy.
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_snapshot')]

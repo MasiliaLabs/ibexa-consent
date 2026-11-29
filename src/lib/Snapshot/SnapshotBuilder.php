@@ -13,6 +13,8 @@ use Masilia\IbexaConsent\Policy\PolicyDocuments;
  * document always gives the same configuration, and the working copy can be shown as a draft the same way.
  *
  * @phpstan-import-type Document from PolicyDocuments
+ *
+ * @internal
  */
 final readonly class SnapshotBuilder
 {

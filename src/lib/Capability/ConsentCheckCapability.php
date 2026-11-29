@@ -13,6 +13,7 @@ use Masilia\IbexaConsent\Policy\PolicyDocuments;
 use Masilia\IbexaConsent\Policy\PolicyEditor;
 use Masilia\IbexaConsent\Policy\PolicyValidator;
 
+/** @internal */
 final class ConsentCheckCapability extends ConsentSiteCapability
 {
     public function __construct(SiteScope $scope, private readonly PolicyDocuments $documents, private readonly PolicyValidator $validator, private readonly PolicyEditor $editor)

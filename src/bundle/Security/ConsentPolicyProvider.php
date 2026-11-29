@@ -6,7 +6,11 @@ namespace Masilia\Bundle\IbexaConsent\Security;
 
 use Ibexa\Bundle\Core\DependencyInjection\Security\PolicyProvider\YamlPolicyProvider;
 
-/** Who may see the consent policies and who may change them, as Ibexa policies of the module "masilia_consent". */
+/**
+ * Who may see the consent policies and who may change them, as Ibexa policies of the module "masilia_consent".
+ *
+ * @internal
+ */
 final class ConsentPolicyProvider extends YamlPolicyProvider
 {
     /** @return list<string> */

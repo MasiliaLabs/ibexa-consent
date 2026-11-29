@@ -15,6 +15,8 @@ use Normalizer;
  *
  * Every operation is `{op, …}`: set_text, set_style, set_policy, add_category, set_category_text, set_category_default, remove_category,
  * add_service, set_service, set_service_setting, remove_service, add_cookie, set_cookie, set_cookie_text, remove_cookie.
+ *
+ * @internal
  */
 final readonly class PolicyPatch
 {

@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:consent:publish', description: 'Publish the working copy of the consent policy of a site (visitors are asked again when it was already published)')]
 final class ConsentPublishCommand extends Command
 {

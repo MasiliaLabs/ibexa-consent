@@ -11,6 +11,8 @@ use Psr\Cache\CacheItemPoolInterface;
 /**
  * The latest snapshot of a site, kept in the application cache: a front page reads it without a query. A site never published is
  * remembered too (as an empty value) so that the page does not ask the database each time.
+ *
+ * @internal
  */
 final readonly class CachingSnapshotStore implements SnapshotStore
 {

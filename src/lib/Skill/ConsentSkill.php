@@ -9,6 +9,8 @@ use Masilia\Contracts\IbexaAi\Os\Skill;
 /**
  * How the cookie policy of a site is handled here, told to the assistant: the order of the capabilities, what is never invented and what is
  * asked before it is done.
+ *
+ * @internal
  */
 final readonly class ConsentSkill implements Skill
 {

@@ -7,7 +7,11 @@ namespace Masilia\IbexaConsent\Persistence\Entity;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
-/** The proof of a consent given or withdrawn on a site (table masilia_consent_log). The IP address is truncated before it is stored. */
+/**
+ * The proof of a consent given or withdrawn on a site (table masilia_consent_log). The IP address is truncated before it is stored.
+ *
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_log')]
 #[ORM\Index(name: 'masilia_consent_log_site', columns: ['site_identifier', 'created_at'])]

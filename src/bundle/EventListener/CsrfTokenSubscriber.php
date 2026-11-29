@@ -17,6 +17,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 /**
  * The writes of the consent API are made by the scripts of the admin page, with the CSRF token of the admin (the one of the REST API of
  * Ibexa) in the X-CSRF-Token header. A write without a valid token is refused before the controller runs.
+ *
+ * @internal
  */
 final readonly class CsrfTokenSubscriber implements EventSubscriberInterface
 {

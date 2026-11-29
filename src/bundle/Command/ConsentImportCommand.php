@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:consent:import', description: 'Replace the working copy of the consent policy of a site by an exported document (creating the policy when the site has none)')]
 final class ConsentImportCommand extends Command
 {

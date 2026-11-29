@@ -8,7 +8,11 @@ use Masilia\Contracts\IbexaConsent\ConsentServiceProvider;
 use Masilia\Contracts\IbexaConsent\ScriptSpec;
 use Masilia\Contracts\IbexaConsent\ServiceDefinition;
 
-/** Embedded Vimeo videos: there is no script, the frames are held by masilia_consent_iframe(). */
+/**
+ * Embedded Vimeo videos: there is no script, the frames are held by masilia_consent_iframe().
+ *
+ * @internal
+ */
 final class VimeoProvider implements ConsentServiceProvider
 {
     public function definition(): ServiceDefinition

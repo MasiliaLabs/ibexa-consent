@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Provider;
 
 use Masilia\Contracts\IbexaConsent\CookieDetail;
 
-/** A short way for a provider to say what its cookies are for, in English, French and Arabic. */
+/**
+ * A short way for a provider to say what its cookies are for, in English, French and Arabic.
+ *
+ * @internal
+ */
 final class Details
 {
     /**

@@ -7,6 +7,8 @@ namespace Masilia\IbexaConsent\Cache;
 /**
  * The cache tag of what depends on the published policy of a site: the answer of the configuration endpoint, and every page that prints
  * the services it holds back. Publishing purges this tag, so a shared cache (Varnish) gives the new policy at once.
+ *
+ * @internal
  */
 final class ConsentCacheTags
 {

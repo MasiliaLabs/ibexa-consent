@@ -13,6 +13,7 @@ use Masilia\IbexaConsent\Access\SiteScope;
 use Masilia\IbexaConsent\Persistence\StatStore;
 use Masilia\IbexaConsent\Stats\StatsSummary;
 
+/** @internal */
 final class ConsentStatsCapability extends ConsentSiteCapability
 {
     private const int DEFAULT_DAYS = 30;

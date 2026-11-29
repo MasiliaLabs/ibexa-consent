@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Attribute\ValueResolver;
  *     public function read(#[MapSite] Site $site): JsonResponse
  *
  * A site the roles do not allow (or one that does not exist) makes SiteNotAllowed, which SiteNotAllowedListener turns into a 403.
+ *
+ * @internal
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
 final class MapSite extends ValueResolver

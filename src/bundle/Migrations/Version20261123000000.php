@@ -7,7 +7,11 @@ namespace Masilia\Bundle\IbexaConsent\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** The consent of the cookies, one policy per site of the registry (masilia_consent_*). A table that exists is left as it is. */
+/**
+ * The consent of the cookies, one policy per site of the registry (masilia_consent_*). A table that exists is left as it is.
+ *
+ * @internal
+ */
 final class Version20261123000000 extends AbstractMigration
 {
     public function getDescription(): string

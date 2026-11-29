@@ -15,6 +15,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * The pages of the cookies in the admin: the list of the policies the roles of the user allow him to see, and the editor of one of
  * them. Each is a shell that loads a React application, which reads and writes through ConsentApiController.
+ *
+ * @internal
  */
 final class ConsentController extends Controller
 {

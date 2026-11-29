@@ -31,6 +31,8 @@ use Symfony\Component\Routing\Attribute\Route;
  * What the consent pages of the admin ask for, as JSON. Seen with masilia_consent/view, changed with masilia_consent/manage, on the
  * sites the roles of the user allow (SiteScope): any other site answers 403. A write carries the CSRF token of
  * the page in the X-CSRF-Token header (see CsrfTokenSubscriber).
+ *
+ * @internal
  */
 #[Route('/api/masilia/consent')]
 final class ConsentApiController extends Controller

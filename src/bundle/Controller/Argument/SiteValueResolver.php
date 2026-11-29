@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
+/** @internal */
 final readonly class SiteValueResolver implements ValueResolverInterface
 {
     public function __construct(private SiteScope $scope)

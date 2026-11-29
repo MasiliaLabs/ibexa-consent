@@ -6,7 +6,11 @@ namespace Masilia\IbexaConsent\Persistence\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** A service of a provider (ga4, gtm, youtube…) switched on for a site, table masilia_consent_service. */
+/**
+ * A service of a provider (ga4, gtm, youtube…) switched on for a site, table masilia_consent_service.
+ *
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'masilia_consent_service')]
 #[ORM\UniqueConstraint(name: 'masilia_consent_service_uniq', columns: ['site_identifier', 'provider', 'instance'])]

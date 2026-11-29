@@ -19,6 +19,8 @@ use Masilia\Contracts\IbexaSites\SiteRegistry;
  * "Site": a role gives masilia_consent/view or /manage on some sites of the registry only. It is checked on a SiteResource: a
  * policy without this limitation reaches every site of the registry, from any admin siteaccess (see SiteScope): to keep an editor to
  * his own site, give him this limitation.
+ *
+ * @internal
  */
 final readonly class SiteLimitationType implements Type
 {

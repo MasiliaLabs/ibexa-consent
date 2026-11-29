@@ -13,6 +13,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:consent:export', description: 'Export the working copy of the consent policy of a site as JSON (to a file, or to the output)')]
 final class ConsentExportCommand extends Command
 {
