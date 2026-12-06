@@ -216,3 +216,7 @@ vendor/bin/phpunit && vendor/bin/phpstan analyse   # PHP
 npm ci && npm run typecheck && npm test            # the banner: types, logic, and the page as jsdom runs it with the real bundle
 ( cd src/bundle/Resources/public/admin && node --experimental-strip-types --import ./test-hooks/register.mjs --test consent/*.test.ts )
 ```
+
+## Versions and support
+
+The version follows [Semantic Versioning](https://semver.org/). What the 1.x keep: the contracts (`src/contracts`), the configuration, the console commands, the routes, the Twig function and the assistant capabilities; the classes of `src/lib` and `src/bundle` are `@internal`. [CHANGELOG.md](CHANGELOG.md) says what changes in each version, and [UPGRADE.md](UPGRADE.md) what to do when moving across a version that breaks something. [GitHub issues](https://github.com/MasiliaLabs/ibexa-consent/issues) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md).
