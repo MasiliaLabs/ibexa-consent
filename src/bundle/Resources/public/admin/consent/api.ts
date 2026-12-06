@@ -1,5 +1,5 @@
-import { request } from '@masilia-admin-kit/http';
-import type { ApiResult, Fetcher } from '@masilia-admin-kit/http';
+import { request } from '@masilia-admin-kit/lib';
+import type { ApiResult, Fetcher } from '@masilia-admin-kit/lib';
 import { toBody } from './doc';
 import type { LogEntry, SiteDocument, SitesData, StatsData } from './types';
 

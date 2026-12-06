@@ -4,18 +4,14 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+First stable version. What a project can rely on, and what the next 1.x keep: the contracts (`src/contracts`), the configuration, the console commands (`masilia:consent:*`), the routes, the policies, the Twig function `masilia_consent()`, the assistant capabilities (`consent.*`) and the data of the banner that the theme reads. The classes of `src/lib` and `src/bundle` are `@internal`. See [UPGRADE.md](UPGRADE.md) to move from 0.2.
+
 ### Changed
+- Requires `masilia/ibexa-admin-kit` `^1.0` (it was `^0.2`), `masilia/ibexa-sites` `^1.0` (it was `^0.3`) and PHP `^8.3` (it was `>=8.3`, which also allowed PHP 9). Update them together: `composer update masilia/ibexa-consent masilia/ibexa-sites masilia/ibexa-admin-kit`, then rebuild the admin (`php bin/console ibexa:encore:compile`) and hard-reload the page. The admin scripts import the kit from its entry points; nothing changes on the page.
 - The classes of the library (`src/lib`) and of the bundle (`src/bundle`) are marked `@internal`, with the exception of the bundle class: what a project can rely on is the contracts, the configuration, the console commands, the routes and the Twig functions, as it always was. Nothing changes at run time.
-- The release workflow compares the version with the previous one (`roave/backward-compatibility-check`) and reports what it finds; it never stops a release.
-
-### Changed
-- PHPStan refuses an import of a class of another Masilia package (the rule of the layers of `masilia/ibexa-dev-tools` 0.2): a package uses another through its contracts. `masilia/ibexa-dev-tools` is `^0.2`.
-
-### Changed
-- The code is formatted by PHP CS Fixer and refactored by Rector with the presets of `masilia/ibexa-dev-tools` (`@Symfony`, PHP 8.3, typed constants, attributes of Symfony), and the CI checks both. No behaviour changes.
-
-### Changed
-- PHPStan runs at level 8 with the strict rules (the shared configuration of `masilia/ibexa-dev-tools`, a development dependency), with no baseline. The policy document has a real type (`PolicyDocuments`: `Document`, `Category`, `Service`, `Cookie`), the editor's reading of a policy too, and the docblocks that listed several `@param` on one line are written one per line, which is what made PHPStan read none of them. No behaviour changes, except that the self-test of the assistant fails with the JSON error when it cannot encode a value for its message.
+- The code is formatted by PHP CS Fixer and refactored by Rector with the presets of `masilia/ibexa-dev-tools` 1.0 (`@Symfony`, PHP 8.3, typed constants, attributes of Symfony), PHPStan runs at level 8 with the strict rules (the policy document has a real type: `PolicyDocuments`, `Document`, `Category`…) and refuses an import of a class of another Masilia package (a package uses another through its contracts). The tools come from Packagist (no `repositories` entry is left), the shared workflows are pinned to a tag, the tests of the admin scripts run against the kit that Composer resolves (not a clone of it), the imports of the kit are checked, and the comparison with the previous version (`roave/backward-compatibility-check`) now stops a release that breaks the API without saying so.
 
 ### Fixed
 - The tests of the consent page declare `symfony/twig-bridge` `^7.4` (development dependency): under `--prefer-lowest` Composer picked 6.4.0, which does not work with a current Twig.
@@ -75,6 +71,7 @@ First release: the cookie consent of the front sites of Ibexa 5, one policy per 
 - The menu entry and the title of the page (heading, breadcrumb and browser tab) are **Cookie manager** ("Gestionnaire de cookies" in French). The heading of the list stays "Cookie policies".
 - Fix: the Statistics tab showed no data even though choices were recorded. Reading the counts through the ORM failed (a date cannot be part of the identifier of a managed entity: "DateTimeImmutable could not be converted to string") and the tab showed that failure as "no data". The counts are now read with a plain query (tested against a real SQLite database), and the Statistics and Log tabs show the error when their call fails instead of an empty tab.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-consent/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.2.0...1.0.0
 [0.2.0]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-consent/releases/tag/0.1.0

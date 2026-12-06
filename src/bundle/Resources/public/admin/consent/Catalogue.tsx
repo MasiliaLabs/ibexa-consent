@@ -1,11 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
-import { Dialog } from '@masilia-admin-kit/Dialog';
+import { Dialog, InfoTip, InlineInput, Notice, SearchInput } from '@masilia-admin-kit';
 import { Button, Tag } from '@masilia-admin-kit/ids';
-import { Notice } from '@masilia-admin-kit/Notice';
-import { SearchInput } from '@masilia-admin-kit/SearchInput';
-import { InfoTip } from '@masilia-admin-kit/InfoTip';
-import { InlineInput } from '@masilia-admin-kit/Field';
 import { categoryTone, filterCatalogue, instanceName } from './doc';
 import { t } from './messages';
 import type { SiteDocument } from './types';

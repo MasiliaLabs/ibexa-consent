@@ -1,9 +1,7 @@
 import React from 'react';
 
-import { ContextButton } from '@masilia-admin-kit/ContextMenu';
-import { languageLabel } from '@masilia-admin-kit/language';
-import { PopupMenuItem } from '@masilia-admin-kit/PopupMenu';
-import { SplitButton } from '@masilia-admin-kit/SplitButton';
+import { ContextButton, PopupMenuItem, SplitButton } from '@masilia-admin-kit';
+import { languageLabel } from '@masilia-admin-kit/lib';
 import { t } from './messages';
 
 interface Preview {

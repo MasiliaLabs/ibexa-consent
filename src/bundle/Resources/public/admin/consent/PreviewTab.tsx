@@ -2,10 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
 import { Button } from '@masilia-admin-kit/ids';
-import { Notice } from '@masilia-admin-kit/Notice';
-import { Section } from '@masilia-admin-kit/Section';
-import { FormStack, Toolbar, ToolbarEnd } from '@masilia-admin-kit/Layout';
-import { SegmentedField } from '@masilia-admin-kit/Segmented';
+import { FormStack, Notice, Section, SegmentedField, Toolbar, ToolbarEnd } from '@masilia-admin-kit';
 import { ConsentBanner } from '../../front/components/ConsentBanner';
 import { PreferencesModal } from '../../front/components/PreferencesModal';
 import { ReopenButton } from '../../front/components/ReopenButton';

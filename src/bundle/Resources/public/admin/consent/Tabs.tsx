@@ -1,26 +1,32 @@
 import React, { useState } from 'react';
 
-import { CheckboxField } from '@masilia-admin-kit/Checkbox';
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
-import { InlineInput, TextField } from '@masilia-admin-kit/Field';
-import { messageFor } from '@masilia-admin-kit/http';
-import type { FieldProblem } from '@masilia-admin-kit/http';
-import { IconButton } from '@masilia-admin-kit/IconButton';
+import {
+    CheckboxField,
+    DataTable,
+    DropdownField,
+    FormStack,
+    IconButton,
+    InfoTip,
+    Inline,
+    InlineInput,
+    Muted,
+    Notice,
+    Section,
+    StatTile,
+    TableHeader,
+    TextField,
+    Toolbar,
+} from '@masilia-admin-kit';
+import { languageLabel, messageFor } from '@masilia-admin-kit/lib';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button, Tag } from '@masilia-admin-kit/ids';
-import { Notice } from '@masilia-admin-kit/Notice';
-import { Section } from '@masilia-admin-kit/Section';
-import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import { CatalogueDialog } from './Catalogue';
-import type { Column } from '@masilia-admin-kit/Table';
+import type { Column } from '@masilia-admin-kit';
 import {
     addCategory, addCookie, addService, canRemoveCategory, categoryTone, incompleteLanguages, instanceName, REQUIRED_TEXTS, TEXT_KEYS, removeCategory, removeCookie, removeService, serviceKey, setBannerText,
     setCategoryDefault, setCategoryText, setCookieText, setServiceSetting, updateCookie, updateService,
 } from './doc';
 import { t } from './messages';
-import { StatTile } from '@masilia-admin-kit/StatTile';
-import { InfoTip } from '@masilia-admin-kit/InfoTip';
-import { FormStack, Inline, Muted, Toolbar } from '@masilia-admin-kit/Layout';
-import { languageLabel } from '@masilia-admin-kit/language';
 import type { LogEntry, SiteDocument, StatsData } from './types';
 
 export interface TabProps {

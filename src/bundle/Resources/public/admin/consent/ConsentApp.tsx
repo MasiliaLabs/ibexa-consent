@@ -1,18 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
-import { Alert } from '@masilia-admin-kit/Alert';
-import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { ContextButton, ContextSlot } from '@masilia-admin-kit/ContextMenu';
-import { downloadFile } from '@masilia-admin-kit/files';
-import type { FieldProblem } from '@masilia-admin-kit/http';
+import { AdminProviders, Alert, ConfirmDialog, ContextButton, ContextSlot, LinkButton, Notice, Spinner, TableHeader, Tabs } from '@masilia-admin-kit';
+import { downloadFile, notify } from '@masilia-admin-kit/lib';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button, Tag } from '@masilia-admin-kit/ids';
-import { LinkButton } from '@masilia-admin-kit/LinkButton';
-import { notify } from '@masilia-admin-kit/notify';
-import { Notice } from '@masilia-admin-kit/Notice';
-import { Spinner } from '@masilia-admin-kit/Spinner';
-import { TableHeader } from '@masilia-admin-kit/Table';
-import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
 import { isDirty, servicesToCheck } from './doc';
 import { t } from './messages';
