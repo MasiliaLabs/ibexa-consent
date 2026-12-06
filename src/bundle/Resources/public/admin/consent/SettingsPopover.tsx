@@ -1,12 +1,8 @@
 import React from 'react';
 
-import { parseHex } from '@masilia-admin-kit/color';
-import { ColorField } from '@masilia-admin-kit/ColorField';
-import { TextField } from '@masilia-admin-kit/Field';
-import { messageFor } from '@masilia-admin-kit/http';
-import type { FieldProblem } from '@masilia-admin-kit/http';
-import { Popover } from '@masilia-admin-kit/Popover';
-import { SegmentedField } from '@masilia-admin-kit/Segmented';
+import { messageFor, parseHex } from '@masilia-admin-kit/lib';
+import { ColorField, Popover, SegmentedField, TextField } from '@masilia-admin-kit';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { accentProblems, SWATCHES } from './color';
 import { EMPHASES, LAYOUTS, POSITIONS, REOPENS, setPolicyField, setStyle, THEMES } from './doc';
 import { t } from './messages';

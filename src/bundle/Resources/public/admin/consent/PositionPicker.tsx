@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 
-import { FieldFrame } from '@masilia-admin-kit/Field';
+import { FieldFrame } from '@masilia-admin-kit';
 
 interface PositionOption<T extends string> {
     value: T;

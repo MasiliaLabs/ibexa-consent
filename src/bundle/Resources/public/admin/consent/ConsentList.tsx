@@ -1,19 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
-import { CapsTag } from '@masilia-admin-kit/CapsTag';
-import { ExternalLink } from '@masilia-admin-kit/ExternalLink';
-import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
+import {
+    AdminProviders,
+    Alert,
+    CapsTag,
+    DataTable,
+    ExternalLink,
+    FilterCard,
+    FilterSelect,
+    InfoTip,
+    Inline,
+    LinkButton,
+    Muted,
+    SearchInput,
+    Spinner,
+    TableHeader,
+} from '@masilia-admin-kit';
 import { Button, Tag } from '@masilia-admin-kit/ids';
-import { notify } from '@masilia-admin-kit/notify';
-import { SearchInput } from '@masilia-admin-kit/SearchInput';
-import { Spinner } from '@masilia-admin-kit/Spinner';
-import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
-import type { Column } from '@masilia-admin-kit/Table';
-import { InfoTip } from '@masilia-admin-kit/InfoTip';
-import { Inline, Muted } from '@masilia-admin-kit/Layout';
-import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
-import { Alert } from '@masilia-admin-kit/Alert';
-import { LinkButton } from '@masilia-admin-kit/LinkButton';
+import { notify } from '@masilia-admin-kit/lib';
+import type { Column } from '@masilia-admin-kit';
 import { apiBase, createApi } from './api';
 import { t } from './messages';
 import { matches, rowStatus, ROW_STATUSES, ROW_TONES, sortRows } from './rows';

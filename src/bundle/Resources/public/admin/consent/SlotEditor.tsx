@@ -1,10 +1,9 @@
 import React from 'react';
 
-import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
-import { messageFor } from '@masilia-admin-kit/http';
-import type { FieldProblem } from '@masilia-admin-kit/http';
+import { Popover, TextAreaField, TextField } from '@masilia-admin-kit';
+import { messageFor } from '@masilia-admin-kit/lib';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button } from '@masilia-admin-kit/ids';
-import { Popover } from '@masilia-admin-kit/Popover';
 import type { TextSlot } from '../../front/types/consent.types';
 import { t } from './messages';
 import { setSlot, slotProblemPaths, slotValue } from './preview';
