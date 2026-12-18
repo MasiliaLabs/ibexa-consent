@@ -4,8 +4,10 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Changed
-- The limitation **Site** of a role (its type, its mapper in the role editor, its label and the block that shows its value) is now the one of `masilia/ibexa-sites` 1.1, shared with the other packages that limit a policy to some sites. Ibexa keeps one limitation type per name, and two packages registering `Site` would have broken each other's checks. Requires `masilia/ibexa-sites` `^1.1`. Nothing changes for the roles: the limitation has the same name and the same values.
+- The limitation **Site** of a role (its type, its mapper in the role editor, its label and the block that shows its value) is now the one of `masilia/ibexa-sites` 1.1, shared with the other packages that limit a policy to some sites. Ibexa keeps one limitation type per name, and two packages registering `Site` would have broken each other's checks. Requires `masilia/ibexa-sites` `^1.1`. Nothing changes for the roles: the limitation has the same name and the same values. The CI uses `masilia/ibexa-dev-tools` 1.0.7 and ignores the ten advisories of `api-platform/core` 4.1 that `ibexa/rest` pins.
 - The check of a site passes `Masilia\Contracts\IbexaSites\SiteResource`.
 
 ### Deprecated
@@ -78,7 +80,8 @@ First release: the cookie consent of the front sites of Ibexa 5, one policy per 
 - The menu entry and the title of the page (heading, breadcrumb and browser tab) are **Cookie manager** ("Gestionnaire de cookies" in French). The heading of the list stays "Cookie policies".
 - Fix: the Statistics tab showed no data even though choices were recorded. Reading the counts through the ORM failed (a date cannot be part of the identifier of a managed entity: "DateTimeImmutable could not be converted to string") and the tab showed that failure as "no data". The counts are now read with a plain query (tested against a real SQLite database), and the Statistics and Log tabs show the error when their call fails instead of an empty tab.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-consent/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-consent/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/MasiliaLabs/ibexa-consent/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.2.0...1.0.0
 [0.2.0]: https://github.com/MasiliaLabs/ibexa-consent/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-consent/releases/tag/0.1.0
