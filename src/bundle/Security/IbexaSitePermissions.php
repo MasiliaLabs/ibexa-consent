@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaConsent\Security;
 
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
-use Masilia\Contracts\IbexaConsent\SiteResource;
 use Masilia\Contracts\IbexaSites\Site;
+use Masilia\Contracts\IbexaSites\SiteResource;
 use Masilia\IbexaConsent\Access\SitePermissions;
 
 /**

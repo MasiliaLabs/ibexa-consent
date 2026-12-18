@@ -9,7 +9,7 @@ use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Masilia\Bundle\IbexaConsent\EventListener\MainMenuBuilderListener;
 use Masilia\Bundle\IbexaConsent\Security\ConsentAccess;
 use Masilia\Bundle\IbexaConsent\Security\IbexaSitePermissions;
-use Masilia\Contracts\IbexaConsent\SiteResource;
+use Masilia\Contracts\IbexaSites\SiteResource;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 

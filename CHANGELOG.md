@@ -4,6 +4,13 @@ All notable changes to `masilia/ibexa-consent` are documented here. The format f
 
 ## [Unreleased]
 
+### Changed
+- The limitation **Site** of a role (its type, its mapper in the role editor, its label and the block that shows its value) is now the one of `masilia/ibexa-sites` 1.1, shared with the other packages that limit a policy to some sites. Ibexa keeps one limitation type per name, and two packages registering `Site` would have broken each other's checks. Requires `masilia/ibexa-sites` `^1.1`. Nothing changes for the roles: the limitation has the same name and the same values.
+- The check of a site passes `Masilia\Contracts\IbexaSites\SiteResource`.
+
+### Deprecated
+- `Masilia\Contracts\IbexaConsent\SiteResource`: use the class of `masilia/ibexa-sites`. The limitation checks that one only.
+
 ## [1.0.0] - 2026-12-06
 
 First stable version. What a project can rely on, and what the next 1.x keep: the contracts (`src/contracts`), the configuration, the console commands (`masilia:consent:*`), the routes, the policies, the Twig function `masilia_consent()`, the assistant capabilities (`consent.*`) and the data of the banner that the theme reads. The classes of `src/lib` and `src/bundle` are `@internal`. See [UPGRADE.md](UPGRADE.md) to move from 0.2.
